@@ -181,7 +181,11 @@ function Stream() {
         const streamType = (typeof router.query.serverid === 'string' && router.query.serverid.substr(0, 6) === 'xcloud') ? 'cloud' : 'home'
         const holder = document.getElementById('streamComponentHolder')
         if(holder !== null){
-            holder.innerHTML = '<div id="streamComponent" class="size_'+settings.video_size+'"></div>'
+            const safeSize = String(settings.video_size ?? 'default').replace(/[^a-zA-Z0-9_-]/g, '')
+            const streamDiv = document.createElement('div')
+            streamDiv.id = 'streamComponent'
+            streamDiv.className = 'size_' + safeSize
+            holder.replaceChildren(streamDiv)
         }
         xPlayer.bind()
         if(settings.stream_resolution > 0){
