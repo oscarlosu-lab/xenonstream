@@ -185,7 +185,8 @@ function Stream() {
             const streamDiv = document.createElement('div')
             streamDiv.id = 'streamComponent'
             streamDiv.className = 'size_' + safeSize
-            holder.replaceChildren(streamDiv)
+            holder.innerHTML = ''
+            holder.appendChild(streamDiv)
         }
         xPlayer.bind()
         if(settings.stream_resolution > 0){
