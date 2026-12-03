@@ -45,7 +45,7 @@
     "react-i18next": "^18.0.3",
     "react-qr-code": "^2.2.0",
     "react-query": "^3.39.3",
-    "typescript-eslint": "^8.67.0",
+    "typescript-eslint": "^8.74.0",
     "uplot": "^1.6.30",
     "xal-node": "^1.1.6-beta2",
     "xbox-webapi": "^2.0.0-beta4",
