@@ -9,6 +9,8 @@ import { useAudioDevices } from '../../lib/audiodevices'
 import { useSettings } from '../../context/userContext'
 import { defaultSettings } from '../../context/userContext.defaults'
 import { normalizeUpscalerMode } from '../../../lib/videoUpscaler'
+import { normalizeFramePacingMode } from '../../../lib/framePacer'
+import { getPresetHdrValues, HdrPreset, normalizeHdrMode, normalizeHdrPreset } from '../../../lib/videoHdr'
 import { useTranslation } from 'react-i18next'
 
 
@@ -39,6 +41,35 @@ function SettingsVideo() {
     }
 
     const activeUpscaler = normalizeUpscalerMode(settings.video_upscaler, settings.clarity_boost_strength)
+    const activeFramePacing = normalizeFramePacingMode(settings.video_frame_pacing)
+    const activeHdrMode = normalizeHdrMode(settings.video_hdr_mode)
+    const activeHdrPreset = normalizeHdrPreset(settings.video_hdr_preset)
+
+    function setFramePacingMode(mode: string){
+        setSettings({
+            ...settings,
+            video_frame_pacing: normalizeFramePacingMode(mode),
+        })
+    }
+
+    function setHdrMode(mode: string){
+        setSettings({
+            ...settings,
+            video_hdr_mode: normalizeHdrMode(mode),
+        })
+    }
+
+    function setHdrPreset(preset: string){
+        const normalized = normalizeHdrPreset(preset) as HdrPreset
+        const presetValues = getPresetHdrValues(normalized)
+        setSettings({
+            ...settings,
+            video_hdr_preset: normalized,
+            video_hdr_highlight_boost: presetValues.highlightBoost,
+            video_hdr_vibrance: presetValues.vibrance,
+            video_hdr_black_crush: presetValues.blackCrush,
+        })
+    }
 
     function setClarityBoost(e){
         setSettings({
@@ -94,6 +125,14 @@ function SettingsVideo() {
             clarity_boost_strength: defaultSettings.clarity_boost_strength,
             video_upscaler: defaultSettings.video_upscaler,
             video_upscaler_sharpness: defaultSettings.video_upscaler_sharpness,
+            video_frame_pacing: defaultSettings.video_frame_pacing,
+            video_hdr_mode: defaultSettings.video_hdr_mode,
+            video_hdr_preset: defaultSettings.video_hdr_preset,
+            video_hdr_peak_nits: defaultSettings.video_hdr_peak_nits,
+            video_hdr_highlight_boost: defaultSettings.video_hdr_highlight_boost,
+            video_hdr_vibrance: defaultSettings.video_hdr_vibrance,
+            video_hdr_black_crush: defaultSettings.video_hdr_black_crush,
+            video_hdr_wayland: defaultSettings.video_hdr_wayland,
             stream_fps_overlay: defaultSettings.stream_fps_overlay,
         })
     }
@@ -165,6 +204,81 @@ function SettingsVideo() {
                             <br />
                             <small>{t('settings.videoAudio.clarityBoostDescription')}</small>
                         </p>
+                    )}
+
+                    <p>
+                        <label>{t('settings.videoAudio.framePacingLabel')}</label>
+                        <select value={ activeFramePacing } onChange={(e) => {
+                            setFramePacingMode(e.target.value)
+                        }}>
+                            <option value='off'>{t('settings.videoAudio.framePacingOff')}</option>
+                            <option value='auto'>{t('settings.videoAudio.framePacingAuto')}</option>
+                            <option value='smooth'>{t('settings.videoAudio.framePacingSmooth')}</option>
+                        </select>
+                        <br />
+                        <small>{t('settings.videoAudio.framePacingDescription')}</small>
+                    </p>
+
+                    <p>
+                        <label>{t('settings.videoAudio.hdrLabel')}</label>
+                        <select value={ activeHdrMode } onChange={(e) => {
+                            setHdrMode(e.target.value)
+                        }}>
+                            <option value='off'>{t('settings.videoAudio.hdrOff')}</option>
+                            <option value='auto'>{t('settings.videoAudio.hdrAuto')}</option>
+                            <option value='pseudo'>{t('settings.videoAudio.hdrPseudo')}</option>
+                            <option value='native'>{t('settings.videoAudio.hdrNative')}</option>
+                        </select>
+                        <br />
+                        <small>{t('settings.videoAudio.hdrDescription')}</small>
+                    </p>
+
+                    {activeHdrMode !== 'off' && (
+                        <>
+                            <p>
+                                <label>{t('settings.videoAudio.hdrPresetLabel')}</label>
+                                <select value={ activeHdrPreset } onChange={(e) => {
+                                    setHdrPreset(e.target.value)
+                                }}>
+                                    <option value='natural'>{t('settings.videoAudio.hdrPresetNatural')}</option>
+                                    <option value='balanced'>{t('settings.videoAudio.hdrPresetBalanced')}</option>
+                                    <option value='vivid'>{t('settings.videoAudio.hdrPresetVivid')}</option>
+                                </select>
+                            </p>
+
+                            <p>
+                                <label>{t('settings.videoAudio.hdrPeakNitsLabel')}</label>
+                                <input type='range' min='200' max='2000' step='50' value={settings.video_hdr_peak_nits ?? 600} onChange={(e) => {
+                                    setSettings({ ...settings, video_hdr_peak_nits: Number(e.target.value) })
+                                }} />
+                                ({ settings.video_hdr_peak_nits ?? 600 } nits)
+                            </p>
+
+                            <p>
+                                <label>{t('settings.videoAudio.hdrHighlightBoostLabel')}</label>
+                                <input type='range' min='0' max='1' step='0.05' value={settings.video_hdr_highlight_boost ?? 0.35} onChange={(e) => {
+                                    setSettings({ ...settings, video_hdr_highlight_boost: parseFloat(e.target.value) })
+                                }} />
+                                ({ settings.video_hdr_highlight_boost ?? 0.35 })
+                            </p>
+
+                            <p>
+                                <label>{t('settings.videoAudio.hdrVibranceLabel')}</label>
+                                <input type='range' min='0' max='1' step='0.05' value={settings.video_hdr_vibrance ?? 0.2} onChange={(e) => {
+                                    setSettings({ ...settings, video_hdr_vibrance: parseFloat(e.target.value) })
+                                }} />
+                                ({ settings.video_hdr_vibrance ?? 0.2 })
+                            </p>
+
+                            <p>
+                                <label>{t('settings.videoAudio.hdrWaylandLabel')}</label>
+                                <span style={{ minWidth: 0 }}>
+                                    <input type='checkbox' aria-label={t('settings.videoAudio.hdrWaylandLabel')} checked={Boolean(settings.video_hdr_wayland)} onChange={() => {
+                                        setSettings({ ...settings, video_hdr_wayland: !settings.video_hdr_wayland })
+                                    }} />
+                                </span>
+                            </p>
+                        </>
                     )}
 
                     <p>

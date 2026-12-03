@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>XenonStream — 1440p Xbox Remote Play &amp; xCloud Client (Windows, Linux, Steam Deck &amp; macOS)</title>
-  <meta name="description" content="Download XenonStream v1.0.0 for Windows, Linux, Steam Deck &amp; macOS: open-source 1440p Xbox Remote Play &amp; xCloud client with HEVC/AV1, FSR/CAS, co-op &amp; FPS HUD.">
+  <meta name="description" content="Download XenonStream v1.1.0 for Windows, Linux, Steam Deck &amp; macOS: open-source 1440p Xbox Remote Play &amp; xCloud client with HEVC/AV1, FSR/CAS, co-op &amp; FPS HUD.">
   <meta name="keywords" content="XenonStream, Xbox Remote Play 1440p, xCloud Linux Steam Deck, Xbox Cloud Gaming Windows macOS, Xbox Series X streaming, HEVC AV1 VA-API Wayland, AMD FSR 1.0, AMD CAS, RTX VSR, Clarity Boost, XenonStream oscarlosu-lab, Xbox FPS overlay, ROG Ally xCloud, Legion Go Xbox Remote Play, Flatpak Xbox streaming">
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
   <meta name="author" content="oscarlosu-lab">
@@ -32,7 +32,7 @@
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="XenonStream v1.0.0 — 1440p Xbox Remote Play &amp; xCloud">
+  <meta name="twitter:title" content="XenonStream v1.1.0 — 1440p Xbox Remote Play &amp; xCloud">
   <meta name="twitter:description" content="1440p streaming, HEVC/AV1 codecs, Linux VA-API &amp; Wayland, macOS mic entitlements, AMD FSR 1.0 / CAS (WebGL2), RTX VSR &amp; Clarity Boost, LAN low-latency, instant-collapse bar &amp; F9 draggable real-time FPS HUD.">
   <meta name="twitter:image" content="https://oscarlosu-lab.github.io/xenonstream/og-image.png">
 
@@ -45,10 +45,10 @@
     "alternateName": ["XenonStream Xbox Client", "XenonStream xCloud", "XenonStream Remote Play"],
     "operatingSystem": "Windows 10, Windows 11, Linux, SteamOS, macOS",
     "applicationCategory": "GameApplication",
-    "softwareVersion": "1.0.0",
+    "softwareVersion": "1.1.0",
     "url": "https://oscarlosu-lab.github.io/xenonstream/",
     "downloadUrl": "https://github.com/oscarlosu-lab/xenonstream/releases/latest",
-    "releaseNotes": "https://github.com/oscarlosu-lab/xenonstream/releases/tag/v1.0.0",
+    "releaseNotes": "https://github.com/oscarlosu-lab/xenonstream/releases/tag/v1.1.0",
     "screenshot": "https://oscarlosu-lab.github.io/xenonstream/og-image.png",
     "license": "https://opensource.org/licenses/MIT",
     "author": {
@@ -66,7 +66,7 @@
       "HEVC (H.265), AV1, and H.264 High codec selection with RTX/FEC resilience",
       "Linux VA-API hardware decoding and Wayland support via AppImage, DEB, and Flatpak",
       "macOS Universal DMG with microphone entitlements",
-      "AMD FSR 1.0 (EASU + RCAS) and AMD CAS WebGL2 upscalers, RTX VSR passthrough, Clarity Boost, and Obsidian Neon Emerald-Cyan UI",
+      "AMD FSR 1.0 (EASU + RCAS) and AMD CAS WebGL2 upscalers, RTX VSR passthrough, RTP Frame Pacing, Native/Pseudo HDR + A/B Split, StallWatchdog, 1-Click SHA-256 Updater, sandbox:true, and Obsidian Neon Emerald-Cyan UI",
       "Private-IPv4 host-first LAN low-latency ICE routing and configurable Remote Play public port",
       "Instant-collapse top stream bar chevron and draggable 36px green WebRTC FPS overlay",
       "DPAPI / Keychain encrypted multi-account token storage, QR login, and 401 refresh",
@@ -97,7 +97,7 @@
         "name": "How is XenonStream different from the official Xbox app or legacy clients?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "XenonStream v1.0.0 runs natively on Windows, Linux (VA-API + Wayland + Flatpak), Steam Deck, and macOS, adding 1440p streaming, HEVC/AV1 codec selection, AMD FSR 1.0 / CAS (WebGL2), RTX VSR passthrough, Clarity Boost, LAN host-first UDP routing, configurable Remote Play ports, encrypted multi-account storage, 4-player co-op, an instant-collapse top bar chevron, and an F9 draggable real-time FPS HUD."
+          "text": "XenonStream v1.1.0 runs natively on Windows, Linux (VA-API + Wayland + Flatpak), Steam Deck, and macOS, adding 1440p streaming, HEVC/AV1 codec selection, AMD FSR 1.0 / CAS (WebGL2), RTX VSR passthrough, RTP Frame Pacing, Native/Pseudo HDR + A/B Split, StallWatchdog, 1-Click SHA-256 Updater, sandbox:true, LAN host-first UDP routing, configurable Remote Play ports, encrypted multi-account storage, 4-player co-op, an instant-collapse top bar chevron, and an F9 draggable real-time FPS HUD."
         }
       },
       {
@@ -137,7 +137,7 @@
         "name": "Is XenonStream free and open source?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Yes, XenonStream is 100% free and MIT-licensed. Full source code, 98 automated tests, and cross-platform GitHub Actions workflows are open on GitHub."
+          "text": "Yes, XenonStream is 100% free and MIT-licensed. Full source code, 122 automated tests, and cross-platform GitHub Actions workflows are open on GitHub."
         }
       }
     ]
@@ -638,7 +638,7 @@
             Open-source cross-platform client for Xbox Cloud Gaming (xCloud) and Xbox Remote Play on Windows 10/11, Linux (VA-API + Wayland), Steam Deck, and macOS. Features the Obsidian Neon UI, HEVC/AV1 decoding, AMD FSR 1.0 / CAS (WebGL2), RTX VSR &amp; Clarity Boost, LAN low-latency routing, encrypted multi-account storage, instant-collapse toolbar, and F9 draggable FPS HUD.
           </p>
           <div class="cta-row">
-            <a class="btn-primary" href="https://github.com/oscarlosu-lab/xenonstream/releases/latest" target="_blank" rel="noopener" data-i18n="cta_installer">Download v1.0.0</a>
+            <a class="btn-primary" href="https://github.com/oscarlosu-lab/xenonstream/releases/latest" target="_blank" rel="noopener" data-i18n="cta_installer">Download v1.1.0</a>
             <a class="btn-secondary" href="#downloads" data-i18n="cta_zip">All OS Builds (Win / Linux / Mac)</a>
             <a class="btn-secondary" href="https://github.com/oscarlosu-lab/xenonstream" target="_blank" rel="noopener" data-i18n="cta_repo">View Source on GitHub</a>
           </div>
@@ -647,7 +647,7 @@
             <span class="spec-chip">720p / 1080p / 1440p</span>
             <span class="spec-chip">H.264 / HEVC / AV1 + VA-API</span>
             <span class="spec-chip">AMD FSR 1.0 / CAS</span>
-            <span class="spec-chip">Electron 45.3.4</span>
+            <span class="spec-chip">Electron 45.5.0</span>
             <span class="spec-chip">4-Player Co-op</span>
           </div>
         </div>
@@ -676,7 +676,7 @@
     <section id="downloads">
       <div class="container">
         <div class="section-head">
-          <h2 data-i18n="dl_title">Cross-Platform Releases (v1.0.0)</h2>
+          <h2 data-i18n="dl_title">Cross-Platform Releases (v1.1.0)</h2>
           <p data-i18n="dl_sub">Built automatically on GitHub Actions for every desktop and handheld gaming platform.</p>
         </div>
         <div class="os-grid">
@@ -763,7 +763,7 @@
     <section id="comparison">
       <div class="container">
         <div class="section-head">
-          <h2 data-i18n="cmp_title">XenonStream v1.0.0 vs Legacy Clients &amp; Official Xbox App</h2>
+          <h2 data-i18n="cmp_title">XenonStream v1.1.0 vs Legacy Clients &amp; Official Xbox App</h2>
           <p data-i18n="cmp_sub">Why players across Windows, Linux, Steam Deck, and macOS choose XenonStream for Remote Play and Xbox Cloud Gaming.</p>
         </div>
         <div class="table-wrap">
@@ -771,7 +771,7 @@
             <thead>
               <tr>
                 <th data-i18n="th_feature">Capability</th>
-                <th>XenonStream v1.0.0</th>
+                <th>XenonStream v1.1.0</th>
                 <th data-i18n="th_legacy">Legacy Clients</th>
                 <th data-i18n="th_official">Official Xbox App</th>
               </tr>
@@ -827,7 +827,7 @@
         <div class="faq-list">
           <details open>
             <summary data-i18n="q1">How is XenonStream different from the official Xbox app or legacy clients?</summary>
-            <p data-i18n="a1">XenonStream is a standalone cross-platform client shipping 1440p streaming, HEVC/AV1 decoding, Linux VA-API &amp; Wayland, macOS Universal DMG + mic entitlements, configurable Remote Play ports, AMD FSR 1.0 / CAS (WebGL2), RTX VSR passthrough, Clarity Boost, LAN host-first ICE, encrypted multi-account tokens, 4-player co-op, 13 languages, Electron 45, an instant-collapse top bar, and an F9 draggable real-time FPS HUD.</p>
+            <p data-i18n="a1">XenonStream is a standalone cross-platform client shipping 1440p streaming, HEVC/AV1 decoding, Linux VA-API &amp; Wayland, macOS Universal DMG + mic entitlements, configurable Remote Play ports, AMD FSR 1.0 / CAS (WebGL2), RTX VSR passthrough, RTP Frame Pacing, Native/Pseudo HDR + A/B Split, StallWatchdog, 1-Click SHA-256 Updater, sandbox:true, LAN host-first ICE, encrypted multi-account tokens, 4-player co-op, 13 languages, Electron 45, an instant-collapse top bar, and an F9 draggable real-time FPS HUD.</p>
           </details>
           <details>
             <summary data-i18n="q2">Does it work on Steam Deck, Linux, macOS, and Windows handhelds?</summary>
@@ -839,7 +839,7 @@
           </details>
           <details>
             <summary data-i18n="q4">Is XenonStream free and open source?</summary>
-            <p data-i18n="a4">Yes, XenonStream is 100% free and MIT-licensed. You can inspect the full source code, 98 automated tests, and cross-platform CI workflows on GitHub.</p>
+            <p data-i18n="a4">Yes, XenonStream is 100% free and MIT-licensed. You can inspect the full source code, 122 automated tests, and cross-platform CI workflows on GitHub.</p>
           </details>
         </div>
       </div>
@@ -864,12 +864,12 @@
   <footer>
     <div class="container footer-row">
       <div>
-        <strong>XenonStream</strong> • v1.0.0 • MIT License<br>
+        <strong>XenonStream</strong> • v1.1.0 • MIT License<br>
         <span data-i18n="disclaimer">Not affiliated with Microsoft, Xbox, or Moonlight. All rights belong to their respective owners.</span>
       </div>
       <div class="footer-links">
         <a href="https://github.com/oscarlosu-lab/xenonstream" target="_blank" rel="noopener">GitHub</a>
-        <a href="https://github.com/oscarlosu-lab/xenonstream/releases/tag/v1.0.0" target="_blank" rel="noopener">Releases</a>
+        <a href="https://github.com/oscarlosu-lab/xenonstream/releases/tag/v1.1.0" target="_blank" rel="noopener">Releases</a>
         <a href="https://t.me/oscarlosu_lab" target="_blank" rel="noopener">Telegram</a>
         <a href="https://ko-fi.com/oscarlosu" target="_blank" rel="noopener">Ko-fi</a>
       </div>
@@ -929,11 +929,11 @@
         hero_eyebrow: 'Xbox Remote Play y xCloud • Windows, Linux, Steam Deck y macOS',
         hero_title: 'Streaming Xbox en <span class="gradient-text">1440p de nueva generación</span> en cualquier sistema.',
         hero_sub: 'Cliente open-source multiplataforma para Xbox Cloud Gaming (xCloud) y Xbox Remote Play en Windows 10/11, Linux (VA-API + Wayland), Steam Deck y macOS. Incluye interfaz Obsidian Neon, decodificación HEVC/AV1, AMD FSR 1.0 / CAS (WebGL2), RTX VSR y Clarity Boost, baja latencia en LAN, cifrado multi-cuenta, barra plegable al instante y HUD FPS arrastrable.',
-        cta_installer: 'Descargar v1.0.0',
+        cta_installer: 'Descargar v1.1.0',
         cta_zip: 'Todas las Plataformas (Win / Linux / Mac)',
         cta_repo: 'Ver Código en GitHub',
         stage_hint: 'Vista previa interactiva: pulsa la flechita <strong>▲</strong> para esconder la barra superior al instante, o arrastra el contador verde <strong>60FPS</strong> por todo el visor.',
-        dl_title: 'Descargas Multiplataforma (v1.0.0)',
+        dl_title: 'Descargas Multiplataforma (v1.1.0)',
         dl_sub: 'Compilación automática en GitHub Actions para cada sistema de escritorio y consola portátil.',
         dl_win: 'Instalador NSIS y ZIP portable para PC, ASUS ROG Ally, Lenovo Legion Go y MSI Claw con cifrado DPAPI y prioridad ABOVE_NORMAL.',
         dl_linux: 'Decodificación por hardware VA-API y soporte nativo Wayland en AppImage, paquete DEB y Flatpak para Steam Deck.',
@@ -961,20 +961,20 @@
         f6_k: 'Entrada y Diagnóstico',
         f6_t: 'Co-op 4 mandos, Discord RPC y 13 idiomas',
         f6_d: 'Cooperativo local de hasta 4 mandos, remapeo personalizado, ratón/teclado con pointer lock, touch overlay, capturas PNG, --profile aislado, Discord RPC y 13 idiomas.',
-        cmp_title: 'XenonStream v1.0.0 frente a Clientes Clásicos y App Oficial Xbox',
+        cmp_title: 'XenonStream v1.1.0 frente a Clientes Clásicos y App Oficial Xbox',
         cmp_sub: 'Por qué los jugadores de Windows, Linux, Steam Deck y macOS eligen XenonStream para Remote Play y xCloud.',
         th_feature: 'Función',
         th_legacy: 'Clientes Clásicos',
         th_official: 'App Oficial Xbox',
         faq_title: 'Preguntas Frecuentes',
         q1: '¿En qué se diferencia XenonStream de la App oficial o clientes clásicos?',
-        a1: 'XenonStream es un cliente multiplataforma independiente con streaming 1440p, códecs HEVC/AV1, VA-API + Wayland en Linux, DMG Universal en macOS con micrófono, puerto configurable de Remote Play, AMD FSR 1.0 / CAS (WebGL2), RTX VSR passthrough, Clarity Boost, ruta LAN host-first, cifrado multi-cuenta, co-op de 4 mandos, 13 idiomas, Electron 45, barra superior plegable al instante y HUD FPS real arrastrable (F9).',
+        a1: 'XenonStream es un cliente multiplataforma independiente con streaming 1440p, códecs HEVC/AV1, VA-API + Wayland en Linux, DMG Universal en macOS con micrófono, puerto configurable de Remote Play, AMD FSR 1.0 / CAS (WebGL2), RTX VSR passthrough, RTP Frame Pacing, Native/Pseudo HDR + A/B Split, StallWatchdog, 1-Click SHA-256 Updater, sandbox:true, ruta LAN host-first, cifrado multi-cuenta, co-op de 4 mandos, 13 idiomas, Electron 45, barra superior plegable al instante y HUD FPS real arrastrable (F9).',
         q2: '¿Funciona en Steam Deck, Linux, macOS y portátiles Windows?',
         a2: 'Sí. Funciona de forma nativa en Windows 10/11 (ROG Ally, Legion Go, MSI Claw), Linux / SteamOS (Flatpak, AppImage, DEB) y macOS (DMG Universal) con navegación por mando, vibración, remapeo de botones y reescalado GPU en tiempo real (FSR 1.0 / CAS / Clarity Boost).',
         q3: '¿El contador de FPS muestra los FPS reales y puedo esconder la barra superior al instante?',
         a3: 'Sí. XenonStream consulta cada segundo las estadísticas WebRTC del stream para mostrar el framesPerSecond real en un cuadro verde arrastrable (atajo F9 y ajustado automáticamente a la ventana), e incluye una flechita ▲/▼ justo debajo de la barra superior para ocultarla o mostrarla al instante.',
         q4: '¿Es gratuito y de código abierto?',
-        a4: 'Sí, XenonStream es 100% gratuito bajo licencia MIT. Puedes revisar todo el código fuente, los 98 tests automatizados y los workflows en GitHub.',
+        a4: 'Sí, XenonStream es 100% gratuito bajo licencia MIT. Puedes revisar todo el código fuente, los 122 tests automatizados y los workflows en GitHub.',
         com_title: 'Apoya el proyecto y únete a la comunidad',
         com_sub: 'Deja una estrella en GitHub, reporta sugerencias o apoya nuevas mejoras multiplataforma en Ko-fi.',
         disclaimer: 'Sin afiliación con Microsoft, Xbox ni Moonlight. Todas las marcas pertenecen a sus respectivos propietarios.'

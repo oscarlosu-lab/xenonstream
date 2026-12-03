@@ -9,6 +9,7 @@ export const defaultSettings = {
     discord_rpc_client_id: '',
     preferred_game_language: 'en-US',
     controller_vibration: true,
+    controller_vibration_strength: 100,
     video_size: 'default',
     force_region_ip: '',
     input_touch: false,
@@ -47,11 +48,20 @@ export const defaultSettings = {
     clarity_boost_strength: 0,
     video_upscaler: 'off',
     video_upscaler_sharpness: 0.5,
+    video_frame_pacing: 'off',
+    video_hdr_mode: 'off',
+    video_hdr_preset: 'balanced',
+    video_hdr_peak_nits: 600,
+    video_hdr_highlight_boost: 0.35,
+    video_hdr_vibrance: 0.2,
+    video_hdr_black_crush: 0.02,
+    video_hdr_wayland: false,
     stream_fps_overlay: false,
     stream_fps_overlay_pos: { x: 16, y: 78 },
 
     video_enabled: true,
     audio_enabled: true,
+    stream_volume: 1,
     // Device ids from navigator.mediaDevices. '' means system default.
     audio_input_device: '',
     audio_output_device: '',
@@ -59,6 +69,7 @@ export const defaultSettings = {
     // WebUI
     webui_autostart: false,
     webui_port: 9003,
+    webui_allow_lan: false,
 
     // Remote Play public port forwarding (global default + per-console overrides)
     remote_port: 9002,

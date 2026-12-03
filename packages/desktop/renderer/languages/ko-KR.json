@@ -87,7 +87,10 @@
                 "controllerDetectedTitle": "감지된 컨트롤러",
                 "controllerDetectedDescription": "컨트롤러를 연결했는데 표시되지 않으면 컨트롤러의 버튼을 눌러 감지되도록 하세요.",
                 "noControllerDetected": "감지된 컨트롤러 없음",
-                "keyboardMappingsTitle": "키보드 매핑"
+                "keyboardMappingsTitle": "키보드 매핑",
+                "vibrationStrength": "진동 세기",
+                "vibrationStrengthDescription": "컨트롤러 진동 강도를 0%에서 100%까지 조절합니다",
+                "testVibration": "진동 테스트"
             },
             "common": {
                 "resetDefaultsBtn": "기본값으로 재설정",
@@ -177,7 +180,27 @@
                 "upscalerModeCas": "AMD FidelityFX CAS (WebGL2)",
                 "upscalerModeFsr1": "AMD FSR 1.0 — EASU + RCAS (WebGL2)",
                 "upscalerSharpnessLabel": "Sharpness",
-                "upscalerDescription": "FSR 1.0 performs WebGL2 EASU spatial upscaling + RCAS sharpening. CAS adds halo-free sharpening. RTX VSR keeps hardware overlay clean for NVIDIA/Intel AI video super resolution."
+                "upscalerDescription": "FSR 1.0 performs WebGL2 EASU spatial upscaling + RCAS sharpening. CAS adds halo-free sharpening. RTX VSR keeps hardware overlay clean for NVIDIA/Intel AI video super resolution.",
+                "framePacingLabel": "Frame Pacing (RTP Clock)",
+                "framePacingDescription": "Smooths network burst jitter using RTP timestamps (Off keeps native minimum latency)",
+                "framePacingOff": "Off (Native Low Latency)",
+                "framePacingAuto": "Auto (Balanced, max 40 ms)",
+                "framePacingSmooth": "Smooth (Ultra-even, max 100 ms)",
+                "hdrLabel": "HDR Output (Inverse Tone Mapping)",
+                "hdrDescription": "Expands highlights for HDR displays (scRGB) or OLED/SDR screens (Pseudo-HDR)",
+                "hdrOff": "Off",
+                "hdrAuto": "Auto (Native on HDR, Pseudo on SDR)",
+                "hdrPseudo": "Pseudo-HDR (SDR / OLED)",
+                "hdrNative": "Native HDR (scRGB)",
+                "hdrPresetLabel": "HDR Preset",
+                "hdrPresetNatural": "Natural",
+                "hdrPresetBalanced": "Balanced",
+                "hdrPresetVivid": "Vivid",
+                "hdrPeakNitsLabel": "Display Peak Brightness",
+                "hdrHighlightBoostLabel": "Highlight Boost",
+                "hdrVibranceLabel": "HDR Vibrance",
+                "hdrWaylandLabel": "Native HDR on Linux (Wayland)",
+                "splitCompareLabel": "Compare A/B (Native vs Enhanced)"
             },
             "webUI": {
                 "pageTitle": "설정: 웹 UI",
@@ -302,7 +325,12 @@
             "downloadBtn": "다운로드",
             "laterBtn": "나중에",
             "updateChecker": "업데이트 확인",
-            "closeBtn": "닫기"
+            "closeBtn": "닫기",
+            "installNowBtn": "업데이트 설치",
+            "downloadingUpdate": "검증된 업데이트 다운로드 중...",
+            "verifyingIntegrity": "SHA-256 체크섬 확인 중...",
+            "integrityFailed": "무결성 검사에 실패했습니다(SHA-256 불일치). 중단되었습니다.",
+            "installerReadyLinux": "검증된 설치 프로그램이 준비되었습니다:"
         },
         "errors": {
             "failedToRetrieveUserProfile": "오류: 사용자 프로필을 가져오지 못했습니다:",

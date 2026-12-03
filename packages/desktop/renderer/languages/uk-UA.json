@@ -97,7 +97,10 @@
                 "rightStickRight": "Правий стік вправо",
                 "mouseSensitivity": "Чутливість миші",
                 "mouseSensitivityDescription": "Швидкість вказівника консолі: зменште її, якщо він рухається занадто швидко. Застосовується під час наступного запуску трансляції.",
-                "keyboardMappingsTitle": "Призначення клавіш"
+                "keyboardMappingsTitle": "Призначення клавіш",
+                "vibrationStrength": "Сила вібрації",
+                "vibrationStrengthDescription": "Масштабування інтенсивності вібрації геймпада від 0% до 100%",
+                "testVibration": "Перевірити вібрацію"
             },
             "common": {
                 "resetDefaultsBtn": "Скинути до типових",
@@ -187,7 +190,27 @@
                 "upscalerModeCas": "AMD FidelityFX CAS (WebGL2)",
                 "upscalerModeFsr1": "AMD FSR 1.0 — EASU + RCAS (WebGL2)",
                 "upscalerSharpnessLabel": "Sharpness",
-                "upscalerDescription": "FSR 1.0 performs WebGL2 EASU spatial upscaling + RCAS sharpening. CAS adds halo-free sharpening. RTX VSR keeps hardware overlay clean for NVIDIA/Intel AI video super resolution."
+                "upscalerDescription": "FSR 1.0 performs WebGL2 EASU spatial upscaling + RCAS sharpening. CAS adds halo-free sharpening. RTX VSR keeps hardware overlay clean for NVIDIA/Intel AI video super resolution.",
+                "framePacingLabel": "Frame Pacing (RTP Clock)",
+                "framePacingDescription": "Smooths network burst jitter using RTP timestamps (Off keeps native minimum latency)",
+                "framePacingOff": "Off (Native Low Latency)",
+                "framePacingAuto": "Auto (Balanced, max 40 ms)",
+                "framePacingSmooth": "Smooth (Ultra-even, max 100 ms)",
+                "hdrLabel": "HDR Output (Inverse Tone Mapping)",
+                "hdrDescription": "Expands highlights for HDR displays (scRGB) or OLED/SDR screens (Pseudo-HDR)",
+                "hdrOff": "Off",
+                "hdrAuto": "Auto (Native on HDR, Pseudo on SDR)",
+                "hdrPseudo": "Pseudo-HDR (SDR / OLED)",
+                "hdrNative": "Native HDR (scRGB)",
+                "hdrPresetLabel": "HDR Preset",
+                "hdrPresetNatural": "Natural",
+                "hdrPresetBalanced": "Balanced",
+                "hdrPresetVivid": "Vivid",
+                "hdrPeakNitsLabel": "Display Peak Brightness",
+                "hdrHighlightBoostLabel": "Highlight Boost",
+                "hdrVibranceLabel": "HDR Vibrance",
+                "hdrWaylandLabel": "Native HDR on Linux (Wayland)",
+                "splitCompareLabel": "Compare A/B (Native vs Enhanced)"
             },
             "webUI": {
                 "pageTitle": "Налаштування: Web UI",
@@ -312,7 +335,12 @@
             "downloadBtn": "Завантажити",
             "laterBtn": "Пізніше",
             "updateChecker": "Перевірка оновлень",
-            "closeBtn": "Закрити"
+            "closeBtn": "Закрити",
+            "installNowBtn": "Встановити оновлення",
+            "downloadingUpdate": "Завантаження перевіреного оновлення...",
+            "verifyingIntegrity": "Перевірка контрольної суми SHA-256...",
+            "integrityFailed": "Помилка перевірки цілісності (SHA-256 не збігається). Скасовано.",
+            "installerReadyLinux": "Перевірений інсталятор готовий:"
         },
         "errors": {
             "failedToRetrieveUserProfile": "Помилка! Не вдалося отримати профіль користувача:",

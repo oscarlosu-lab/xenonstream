@@ -2,9 +2,11 @@ import Application from './application'
 import express from 'express'
 import expressWS from 'express-ws'
 import expressProxy from 'express-http-proxy'
+import rateLimit from 'express-rate-limit'
 import path from 'path'
 import Ipc from './ipc'
 import { defaultSettings } from '../renderer/context/userContext.defaults'
+import { getWebUiBindHost, isAllowedWebUiOrigin } from './helpers/webuiSecurity'
 
 export default class WebUI {
     _application:Application
@@ -25,54 +27,64 @@ export default class WebUI {
         // this._application.log('webui', 'Settings:', settings, rawSettings)
 
         if(settings.webui_autostart === true){
-            this.startServer(settings.webui_port)
+            this.startServer(settings.webui_port, settings.webui_allow_lan === true)
         } else {
             this._application._store.set('settings', {...settings, webui_enabled: false})
         }
     }
 
-    startServer(port:number = 3000){
+    startServer(port:number = 3000, allowLan:boolean = false){
         this._application.log('webui', 'Starting webserver...')
         this._express = express()
         this._ws = expressWS(this._express)
         this._ipc = this._application._ipc
 
-        // this._application._events.on('start', () => {
-        //     this._ipc.onUserLoaded()
-        // })
+        const webUiRateLimiter = rateLimit({
+            windowMs: 60 * 1000,
+            limit: 300,
+            standardHeaders: true,
+            legacyHeaders: false,
+        })
+        this._express.use(webUiRateLimiter)
 
         this._express.get('/', (req, res) => {
-            // res.send('Hello World!')
-            // res.sendFile(path.join(__dirname, "../app/", "home.html"));
             res.redirect('/home')
         })
 
-        this._express.ws('/ipc', (ws) => {
+        this._express.ws('/ipc', (ws, req) => {
+            if (!isAllowedWebUiOrigin(req?.headers?.origin, req?.headers?.host, allowLan)) {
+                this._application.log('webui:websocket', 'Rejected disallowed WebUI origin:', req?.headers?.origin)
+                ws.close(1008, 'Origin not allowed')
+                return
+            }
+
             this._activeSockets.add(ws)
 
-            // Websocket ipc hack
+            // Websocket ipc hook (wrapped once and broadcast to all active sockets)
             for(const channel in this._ipc._channels){
                 if(!(channel in this._originalChannelSend)){
                     this._originalChannelSend[channel] = this._ipc._channels[channel].send
-                }
 
-                this._ipc._channels[channel].send = (channel, args) => {
-                    console.log('HOOKED IPC:', channel, args)
-                    if(ws.readyState === 1){
-                        ws.send(JSON.stringify({
-                            channel: channel,
+                    this._ipc._channels[channel].send = (ch, args) => {
+                        const payload = JSON.stringify({
+                            channel: ch,
                             id: args.id,
                             action: args.action,
                             data: args.data,
-                        }))
-                    }
+                        })
+                        for (const client of this._activeSockets) {
+                            if (client.readyState === 1) {
+                                client.send(payload)
+                            }
+                        }
 
-                    this._application._mainWindow?.webContents?.send(channel, {
-                        action: args.action,
-                        id: args.id,
-                        data: args.data,
-                        error: args.error,
-                    })
+                        this._application._mainWindow?.webContents?.send(ch, {
+                            action: args.action,
+                            id: args.id,
+                            data: args.data,
+                            error: args.error,
+                        })
+                    }
                 }
             }
 
@@ -110,7 +122,7 @@ export default class WebUI {
             this._express.use(express.static(path.join(__dirname, '../app/')))
 
             // Express 5 (path-to-regexp v8) no longer accepts a bare '*' wildcard
-            this._express.get('/{*splat}', (req, res) => {
+            this._express.get('/{*splat}', webUiRateLimiter, (req, res) => {
                 // res.send('Hello World!')
                 res.sendFile(path.join(__dirname, '../app/', 'home.html'))
             })
@@ -119,9 +131,10 @@ export default class WebUI {
         }
 
 
-        this._server = this._express.listen(port, () => {
-            this._application.log('webui', 'Webserver running on port:', port)
-            console.log(`Webserver started on port: ${port}`)
+        const bindHost = getWebUiBindHost(allowLan)
+        this._server = this._express.listen(port, bindHost, () => {
+            this._application.log('webui', `Webserver running on ${bindHost}:${port}`)
+            console.log(`Webserver started on ${bindHost}:${port}`)
         })
     }
 

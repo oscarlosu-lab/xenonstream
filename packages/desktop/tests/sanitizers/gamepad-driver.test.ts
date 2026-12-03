@@ -1,4 +1,4 @@
-import CompactGamepadDriver from '../../renderer/lib/gamepaddriver'
+import CompactGamepadDriver, { clampVibrationStrength } from '../../renderer/lib/gamepaddriver'
 import { applyButtonRemap, sanitizeButtonRemap } from '../../shared/gamepadRemap'
 
 describe('CompactGamepadDriver sanitizers', () => {
@@ -156,6 +156,81 @@ describe('CompactGamepadDriver sanitizers', () => {
         expect(states).toHaveLength(1)
         expect(states[0].A).toBe(0)
         expect(states[0].B).toBe(1)
+
+        Object.defineProperty(global, 'navigator', { configurable: true, value: origNavigator })
+    })
+
+    test('vibration strength scales rumble magnitudes (0/50/100%) and falls back safely on trigger-rumble rejection', async () => {
+        const origNavigator = (global as any).navigator
+        const playEffect = jest.fn()
+            .mockResolvedValueOnce(undefined)
+            .mockRejectedValueOnce(new Error('Unsupported trigger rumble'))
+            .mockResolvedValueOnce(undefined)
+
+        const buttons = Array.from({ length: 17 }, () => ({ pressed: false, value: 0 }))
+        Object.defineProperty(global, 'navigator', {
+            configurable: true,
+            value: {
+                getGamepads: jest.fn(() => [
+                    {
+                        id: 'Xbox Controller',
+                        connected: true,
+                        mapping: 'standard',
+                        buttons,
+                        axes: [0, 0, 0, 0],
+                        vibrationActuator: { type: 'trigger-rumble', playEffect },
+                    },
+                ]),
+            },
+        })
+
+        expect(clampVibrationStrength(-10)).toBe(0)
+        expect(clampVibrationStrength(150)).toBe(100)
+        expect(clampVibrationStrength(undefined)).toBe(100)
+
+        const buildVibrationPacket = () => {
+            const buf = new ArrayBuffer(13)
+            const view = new DataView(buf)
+            view.setUint8(0, 128)
+            view.setUint8(3, 0) // index 0
+            view.setUint8(4, 80) // leftMotor 0.8
+            view.setUint8(5, 40) // rightMotor 0.4
+            view.setUint8(6, 60) // leftTrigger 0.6
+            view.setUint8(7, 20) // rightTrigger 0.2
+            view.setUint16(8, 100, true) // duration
+            view.setUint16(10, 0, true) // delay
+            view.setUint8(12, 0) // repeat
+            return view
+        }
+
+        // 0% -> no playEffect call
+        const driver = new CompactGamepadDriver({ vibrationStrength: 0 })
+        driver.playVibration(buildVibrationPacket())
+        expect(playEffect).not.toHaveBeenCalled()
+
+        // 50% -> scaled to half
+        driver.setVibrationStrength(50)
+        driver.playVibration(buildVibrationPacket())
+        expect(playEffect).toHaveBeenCalledTimes(1)
+        expect(playEffect.mock.calls[0][1]).toMatchObject({
+            strongMagnitude: 0.4,
+            weakMagnitude: 0.2,
+            leftTrigger: 0.3,
+            rightTrigger: 0.1,
+        })
+
+        // 100% with trigger-rumble rejection -> falls back to strong/weak only
+        driver.setVibrationStrength(100)
+        driver.playVibration(buildVibrationPacket())
+        await Promise.resolve()
+        await Promise.resolve()
+        expect(playEffect).toHaveBeenCalledTimes(3)
+        expect(playEffect.mock.calls[2][1]).toEqual({
+            startDelay: 0,
+            duration: 100,
+            strongMagnitude: 0.8,
+            weakMagnitude: 0.4,
+        })
 
         Object.defineProperty(global, 'navigator', { configurable: true, value: origNavigator })
     })

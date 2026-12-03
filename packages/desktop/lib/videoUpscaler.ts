@@ -1,3 +1,13 @@
+import {
+    clampHdrConfig,
+    computeHdrUniforms,
+    detectHdrDisplay,
+    HDR_AND_SPLIT_GLSL_SNIPPET,
+    ResolvedHdrMode,
+    resolveActiveHdrMode,
+    VideoHdrConfig,
+} from './videoHdr'
+
 export type VideoUpscalerMode = 'off' | 'rtx_vsr' | 'clarity' | 'cas' | 'fsr1'
 
 export type VideoSizeMode = 'default' | 'stretch' | 'zoom'
@@ -6,6 +16,10 @@ export interface VideoUpscalerConfig {
     mode: VideoUpscalerMode
     sharpness: number
     videoSize?: VideoSizeMode
+    hdr?: Partial<VideoHdrConfig>
+    splitCompare?: boolean
+    splitPosition?: number
+    externalFrameDriven?: boolean
 }
 
 export interface OutputViewport {
@@ -82,6 +96,7 @@ export const FULLSCREEN_VERTEX_SHADER = `#version 300 es
 precision highp float;
 uniform float u_flipY;
 out vec2 v_uv;
+out vec2 v_rawUv;
 
 void main() {
     vec2 pos = vec2(
@@ -90,7 +105,30 @@ void main() {
     );
     vec2 uv = pos * 0.5 + 0.5;
     v_uv = vec2(uv.x, mix(uv.y, 1.0 - uv.y, u_flipY));
+    v_rawUv = vec2(uv.x, 1.0 - uv.y);
     gl_Position = vec4(pos, 0.0, 1.0);
+}
+`
+
+export const PASSTHROUGH_FRAGMENT_SHADER = `#version 300 es
+precision highp float;
+uniform sampler2D u_tex;
+uniform sampler2D u_origTex;
+uniform int u_hdrMode;
+uniform float u_peakGain;
+uniform float u_highlightBoost;
+uniform float u_vibrance;
+uniform float u_blackCrush;
+uniform float u_splitPos;
+in vec2 v_uv;
+in vec2 v_rawUv;
+out vec4 fragColor;
+${HDR_AND_SPLIT_GLSL_SNIPPET}
+void main() {
+    vec3 orig = texture(u_origTex, v_rawUv).rgb;
+    vec3 src = texture(u_tex, v_uv).rgb;
+    vec3 hdr = applyXenonHdr(src, u_hdrMode, u_peakGain, u_highlightBoost, u_vibrance, u_blackCrush);
+    fragColor = vec4(applySplitCompare(v_rawUv, orig, hdr, u_splitPos), 1.0);
 }
 `
 
@@ -98,12 +136,20 @@ void main() {
 export const CAS_FRAGMENT_SHADER = `#version 300 es
 precision highp float;
 uniform sampler2D u_tex;
+uniform sampler2D u_origTex;
 uniform vec2 u_srcSize;
 uniform vec2 u_dstSize;
 uniform float u_sharpness;
+uniform int u_hdrMode;
+uniform float u_peakGain;
+uniform float u_highlightBoost;
+uniform float u_vibrance;
+uniform float u_blackCrush;
+uniform float u_splitPos;
 in vec2 v_uv;
+in vec2 v_rawUv;
 out vec4 fragColor;
-
+${HDR_AND_SPLIT_GLSL_SNIPPET}
 float luma(vec3 c) {
     return dot(c, vec3(0.299, 0.587, 0.114));
 }
@@ -126,8 +172,10 @@ void main() {
 
     float peak = -1.0 / mix(8.0, 5.0, clamp(u_sharpness, 0.0, 1.0));
     float wTap = amp * peak;
-    vec3 sharpened = (c + (n + s + w + e) * wTap) / (1.0 + 4.0 * wTap);
-    fragColor = vec4(clamp(sharpened, minRGB, maxRGB), 1.0);
+    vec3 sharpened = clamp((c + (n + s + w + e) * wTap) / (1.0 + 4.0 * wTap), minRGB, maxRGB);
+    vec3 orig = texture(u_origTex, v_rawUv).rgb;
+    vec3 hdr = applyXenonHdr(sharpened, u_hdrMode, u_peakGain, u_highlightBoost, u_vibrance, u_blackCrush);
+    fragColor = vec4(applySplitCompare(v_rawUv, orig, hdr, u_splitPos), 1.0);
 }
 `
 
@@ -259,12 +307,20 @@ void main() {
 export const FSR1_RCAS_FRAGMENT_SHADER = `#version 300 es
 precision highp float;
 uniform sampler2D u_tex;
+uniform sampler2D u_origTex;
 uniform vec2 u_srcSize;
 uniform vec2 u_dstSize;
 uniform float u_sharpness;
+uniform int u_hdrMode;
+uniform float u_peakGain;
+uniform float u_highlightBoost;
+uniform float u_vibrance;
+uniform float u_blackCrush;
+uniform float u_splitPos;
 in vec2 v_uv;
+in vec2 v_rawUv;
 out vec4 fragColor;
-
+${HDR_AND_SPLIT_GLSL_SNIPPET}
 float luma(vec3 c) {
     return dot(c, vec3(0.299, 0.587, 0.114));
 }
@@ -293,18 +349,27 @@ void main() {
     float sharpScale = mix(0.25, 1.0, clamp(u_sharpness, 0.0, 1.0));
     lobe *= sharpScale * nz;
 
-    vec3 rcas = (lobe * (b + d + f + h) + e) / (4.0 * lobe + 1.0);
-    fragColor = vec4(clamp(rcas, min(mn4, e), max(mx4, e)), 1.0);
+    vec3 rcas = clamp((lobe * (b + d + f + h) + e) / (4.0 * lobe + 1.0), min(mn4, e), max(mx4, e));
+    vec3 orig = texture(u_origTex, v_rawUv).rgb;
+    vec3 hdr = applyXenonHdr(rcas, u_hdrMode, u_peakGain, u_highlightBoost, u_vibrance, u_blackCrush);
+    fragColor = vec4(applySplitCompare(v_rawUv, orig, hdr, u_splitPos), 1.0);
 }
 `
 
 interface ShaderProgramHandles {
     program: WebGLProgram
     uTex: WebGLUniformLocation | null
+    uOrigTex: WebGLUniformLocation | null
     uSrcSize: WebGLUniformLocation | null
     uDstSize: WebGLUniformLocation | null
     uSharpness: WebGLUniformLocation | null
     uFlipY: WebGLUniformLocation | null
+    uHdrMode: WebGLUniformLocation | null
+    uPeakGain: WebGLUniformLocation | null
+    uHighlightBoost: WebGLUniformLocation | null
+    uVibrance: WebGLUniformLocation | null
+    uBlackCrush: WebGLUniformLocation | null
+    uSplitPos: WebGLUniformLocation | null
 }
 
 function compileShader(gl: WebGL2RenderingContext, type: number, source: string): WebGLShader | null {
@@ -349,11 +414,24 @@ function createProgram(gl: WebGL2RenderingContext, vertSrc: string, fragSrc: str
     return {
         program,
         uTex: gl.getUniformLocation(program, 'u_tex'),
+        uOrigTex: gl.getUniformLocation(program, 'u_origTex'),
         uSrcSize: gl.getUniformLocation(program, 'u_srcSize'),
         uDstSize: gl.getUniformLocation(program, 'u_dstSize'),
         uSharpness: gl.getUniformLocation(program, 'u_sharpness'),
         uFlipY: gl.getUniformLocation(program, 'u_flipY'),
+        uHdrMode: gl.getUniformLocation(program, 'u_hdrMode'),
+        uPeakGain: gl.getUniformLocation(program, 'u_peakGain'),
+        uHighlightBoost: gl.getUniformLocation(program, 'u_highlightBoost'),
+        uVibrance: gl.getUniformLocation(program, 'u_vibrance'),
+        uBlackCrush: gl.getUniformLocation(program, 'u_blackCrush'),
+        uSplitPos: gl.getUniformLocation(program, 'u_splitPos'),
     }
+}
+
+function clampSplitPos(enabled: boolean | undefined, pos: number | undefined): number {
+    if (!enabled) return -1.0
+    if (typeof pos !== 'number' || !Number.isFinite(pos)) return 0.5
+    return Math.min(0.95, Math.max(0.05, pos))
 }
 
 export class WebGLVideoUpscaler {
@@ -371,6 +449,11 @@ export class WebGLVideoUpscaler {
     private casProg: ShaderProgramHandles | null = null
     private easuProg: ShaderProgramHandles | null = null
     private rcasProg: ShaderProgramHandles | null = null
+    private passProg: ShaderProgramHandles | null = null
+    private resolvedHdrMode: ResolvedHdrMode = 'off'
+    private hdrConfig: VideoHdrConfig
+    private splitPos = -1.0
+    private externalFrameDriven = false
     private resizeObserver: ResizeObserver | null = null
     private windowResizeListener: (() => void) | null = null
     private canvasW = 0
@@ -385,10 +468,18 @@ export class WebGLVideoUpscaler {
     constructor(container: HTMLElement, video: HTMLVideoElement, config: VideoUpscalerConfig) {
         this.container = container
         this.video = video
+        this.hdrConfig = clampHdrConfig(config.hdr)
+        this.resolvedHdrMode = resolveActiveHdrMode(this.hdrConfig.mode, detectHdrDisplay())
+        this.splitPos = clampSplitPos(config.splitCompare, config.splitPosition)
+        this.externalFrameDriven = Boolean(config.externalFrameDriven)
         this.config = {
             mode: normalizeUpscalerMode(config.mode),
             sharpness: clampSharpness(config.sharpness),
             videoSize: config.videoSize ?? 'default',
+            hdr: this.hdrConfig,
+            splitCompare: Boolean(config.splitCompare),
+            splitPosition: config.splitPosition,
+            externalFrameDriven: this.externalFrameDriven,
         }
         this.init()
     }
@@ -397,15 +488,42 @@ export class WebGLVideoUpscaler {
         return !this.destroyed && !this.contextLost && this.gl !== null
     }
 
+    public getResolvedHdrMode(): ResolvedHdrMode {
+        return this.resolvedHdrMode
+    }
+
     public updateConfig(config: VideoUpscalerConfig): void {
+        this.hdrConfig = clampHdrConfig(config.hdr)
+        const nextResolved = resolveActiveHdrMode(this.hdrConfig.mode, detectHdrDisplay())
+        // If native HDR failed to initialize float buffer earlier, stay on pseudo
+        if (this.resolvedHdrMode === 'pseudo' && nextResolved === 'native' && this.canvas) {
+            this.resolvedHdrMode = 'pseudo'
+        } else {
+            this.resolvedHdrMode = nextResolved
+        }
+        this.splitPos = clampSplitPos(config.splitCompare, config.splitPosition)
         this.config = {
             mode: normalizeUpscalerMode(config.mode),
             sharpness: clampSharpness(config.sharpness),
             videoSize: config.videoSize ?? 'default',
+            hdr: this.hdrConfig,
+            splitCompare: Boolean(config.splitCompare),
+            splitPosition: config.splitPosition,
+            externalFrameDriven: this.externalFrameDriven,
         }
-        if (this.isActive()) {
+        if (this.isActive() && !this.externalFrameDriven) {
             this.renderFrame()
         }
+    }
+
+    public presentExternalFrame(source: TexImageSource, srcW: number, srcH: number): void {
+        if (this.destroyed || this.contextLost || !this.gl || !this.canvas || !this.vao || !this.videoTex) {
+            return
+        }
+        if (srcW <= 0 || srcH <= 0) {
+            return
+        }
+        this.renderSource(source, srcW, srcH)
     }
 
     private init(): void {
@@ -422,9 +540,10 @@ export class WebGLVideoUpscaler {
         canvas.style.zIndex = '96'
         canvas.style.pointerEvents = 'none'
 
+        const wantsNativeHdr = this.resolvedHdrMode === 'native'
         const gl = canvas.getContext('webgl2', {
             antialias: false,
-            alpha: false,
+            alpha: wantsNativeHdr,
             depth: false,
             stencil: false,
             preserveDrawingBuffer: false,
@@ -436,13 +555,31 @@ export class WebGLVideoUpscaler {
             return
         }
 
+        if (wantsNativeHdr) {
+            try {
+                const anyGl = gl as WebGL2RenderingContext & { drawingBufferStorage?: (internalformat: number, width: number, height: number) => void }
+                const anyCanvas = canvas as HTMLCanvasElement & { configureHighDynamicRange?: (opts: { mode: string }) => void }
+                if (typeof anyGl.drawingBufferStorage === 'function' && typeof anyCanvas.configureHighDynamicRange === 'function') {
+                    anyGl.drawingBufferStorage(gl.RGBA16F, Math.max(1, canvas.width), Math.max(1, canvas.height))
+                    anyCanvas.configureHighDynamicRange({ mode: 'extended' })
+                } else {
+                    this.resolvedHdrMode = 'pseudo'
+                }
+            } catch {
+                console.warn('[XenonStream HDR] Native scRGB float buffer unavailable; falling back to pseudo-HDR.')
+                this.resolvedHdrMode = 'pseudo'
+            }
+        }
+
         const casProg = createProgram(gl, FULLSCREEN_VERTEX_SHADER, CAS_FRAGMENT_SHADER)
         const easuProg = createProgram(gl, FULLSCREEN_VERTEX_SHADER, FSR1_EASU_FRAGMENT_SHADER)
         const rcasProg = createProgram(gl, FULLSCREEN_VERTEX_SHADER, FSR1_RCAS_FRAGMENT_SHADER)
-        if (!casProg || !easuProg || !rcasProg) {
+        const passProg = createProgram(gl, FULLSCREEN_VERTEX_SHADER, PASSTHROUGH_FRAGMENT_SHADER)
+        if (!casProg || !easuProg || !rcasProg || !passProg) {
             if (casProg) gl.deleteProgram(casProg.program)
             if (easuProg) gl.deleteProgram(easuProg.program)
             if (rcasProg) gl.deleteProgram(rcasProg.program)
+            if (passProg) gl.deleteProgram(passProg.program)
             return
         }
 
@@ -454,6 +591,7 @@ export class WebGLVideoUpscaler {
             gl.deleteProgram(casProg.program)
             gl.deleteProgram(easuProg.program)
             gl.deleteProgram(rcasProg.program)
+            gl.deleteProgram(passProg.program)
             return
         }
 
@@ -473,6 +611,7 @@ export class WebGLVideoUpscaler {
         this.casProg = casProg
         this.easuProg = easuProg
         this.rcasProg = rcasProg
+        this.passProg = passProg
 
         this.container.appendChild(canvas)
         this.video.style.filter = ''
@@ -488,7 +627,9 @@ export class WebGLVideoUpscaler {
             window.addEventListener('resize', this.windowResizeListener)
         }
 
-        this.scheduleNextFrame()
+        if (!this.externalFrameDriven) {
+            this.scheduleNextFrame()
+        }
     }
 
     private onContextLost = (e: Event): void => {
@@ -575,10 +716,29 @@ export class WebGLVideoUpscaler {
         if (this.video.readyState < 2 || this.video.videoWidth === 0 || this.video.videoHeight === 0) {
             return
         }
+        this.renderSource(this.video, this.video.videoWidth, this.video.videoHeight)
+    }
+
+    private bindHdrAndSplitUniforms(gl: WebGL2RenderingContext, prog: ShaderProgramHandles): void {
+        const uniforms = computeHdrUniforms(this.hdrConfig, this.resolvedHdrMode)
+        gl.activeTexture(gl.TEXTURE1)
+        gl.bindTexture(gl.TEXTURE_2D, this.videoTex)
+        gl.uniform1i(prog.uOrigTex, 1)
+        gl.uniform1i(prog.uHdrMode, uniforms.hdrModeInt)
+        gl.uniform1f(prog.uPeakGain, uniforms.peakGain)
+        gl.uniform1f(prog.uHighlightBoost, uniforms.highlightBoost)
+        gl.uniform1f(prog.uVibrance, uniforms.vibrance)
+        gl.uniform1f(prog.uBlackCrush, uniforms.blackCrush)
+        gl.uniform1f(prog.uSplitPos, this.splitPos)
+        gl.activeTexture(gl.TEXTURE0)
+    }
+
+    private renderSource(source: TexImageSource, srcW: number, srcH: number): void {
+        if (!this.gl || !this.canvas || !this.vao || !this.videoTex) {
+            return
+        }
 
         const gl = this.gl
-        const srcW = this.video.videoWidth
-        const srcH = this.video.videoHeight
         const dstW = this.canvasW || this.canvas.width
         const dstH = this.canvasH || this.canvas.height
         const vp = computeOutputViewport(srcW, srcH, dstW, dstH, this.config.videoSize ?? 'default')
@@ -587,11 +747,11 @@ export class WebGLVideoUpscaler {
         gl.activeTexture(gl.TEXTURE0)
         gl.bindTexture(gl.TEXTURE_2D, this.videoTex)
         if (this.uploadedSrcW !== srcW || this.uploadedSrcH !== srcH) {
-            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.video)
+            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source)
             this.uploadedSrcW = srcW
             this.uploadedSrcH = srcH
         } else {
-            gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, this.video)
+            gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, source)
         }
 
         const runEasu = this.config.mode === 'fsr1' && shouldRunEasuPass(srcW, srcH, vp.width, vp.height)
@@ -607,7 +767,7 @@ export class WebGLVideoUpscaler {
             gl.uniform1f(this.easuProg.uFlipY, 0.0)
             gl.drawArrays(gl.TRIANGLES, 0, 3)
 
-            // Pass 2: RCAS -> default framebuffer
+            // Pass 2: RCAS + HDR + Split -> default framebuffer
             gl.bindFramebuffer(gl.FRAMEBUFFER, null)
             gl.viewport(0, 0, dstW, dstH)
             gl.clearColor(0, 0, 0, 1)
@@ -620,9 +780,9 @@ export class WebGLVideoUpscaler {
             gl.uniform2f(this.rcasProg.uDstSize, vp.width, vp.height)
             gl.uniform1f(this.rcasProg.uSharpness, this.config.sharpness)
             gl.uniform1f(this.rcasProg.uFlipY, 1.0)
+            this.bindHdrAndSplitUniforms(gl, this.rcasProg)
             gl.drawArrays(gl.TRIANGLES, 0, 3)
         } else if (this.config.mode === 'fsr1' && this.rcasProg) {
-            // Native 1:1 fast-path: skip EASU + FBO and run single-pass RCAS directly
             gl.bindFramebuffer(gl.FRAMEBUFFER, null)
             gl.viewport(0, 0, dstW, dstH)
             gl.clearColor(0, 0, 0, 1)
@@ -634,8 +794,9 @@ export class WebGLVideoUpscaler {
             gl.uniform2f(this.rcasProg.uDstSize, vp.width, vp.height)
             gl.uniform1f(this.rcasProg.uSharpness, this.config.sharpness)
             gl.uniform1f(this.rcasProg.uFlipY, 1.0)
+            this.bindHdrAndSplitUniforms(gl, this.rcasProg)
             gl.drawArrays(gl.TRIANGLES, 0, 3)
-        } else if (this.casProg) {
+        } else if (this.config.mode === 'cas' && this.casProg) {
             gl.bindFramebuffer(gl.FRAMEBUFFER, null)
             gl.viewport(0, 0, dstW, dstH)
             gl.clearColor(0, 0, 0, 1)
@@ -647,6 +808,18 @@ export class WebGLVideoUpscaler {
             gl.uniform2f(this.casProg.uDstSize, vp.width, vp.height)
             gl.uniform1f(this.casProg.uSharpness, this.config.sharpness)
             gl.uniform1f(this.casProg.uFlipY, 1.0)
+            this.bindHdrAndSplitUniforms(gl, this.casProg)
+            gl.drawArrays(gl.TRIANGLES, 0, 3)
+        } else if (this.passProg) {
+            gl.bindFramebuffer(gl.FRAMEBUFFER, null)
+            gl.viewport(0, 0, dstW, dstH)
+            gl.clearColor(0, 0, 0, 1)
+            gl.clear(gl.COLOR_BUFFER_BIT)
+            gl.viewport(vp.x, vp.y, vp.width, vp.height)
+            gl.useProgram(this.passProg.program)
+            gl.uniform1i(this.passProg.uTex, 0)
+            gl.uniform1f(this.passProg.uFlipY, 1.0)
+            this.bindHdrAndSplitUniforms(gl, this.passProg)
             gl.drawArrays(gl.TRIANGLES, 0, 3)
         }
 
@@ -686,6 +859,7 @@ export class WebGLVideoUpscaler {
             if (this.casProg) gl.deleteProgram(this.casProg.program)
             if (this.easuProg) gl.deleteProgram(this.easuProg.program)
             if (this.rcasProg) gl.deleteProgram(this.rcasProg.program)
+            if (this.passProg) gl.deleteProgram(this.passProg.program)
             gl.getExtension('WEBGL_lose_context')?.loseContext()
         }
 

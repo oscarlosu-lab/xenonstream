@@ -24,6 +24,9 @@ updates:
     commit-message:
       prefix: "chore(deps)"
     versioning-strategy: increase
+    ignore:
+      - dependency-name: "@babel/core"
+        update-types: ["version-update:semver-major"]
     groups:
       react:
         patterns:

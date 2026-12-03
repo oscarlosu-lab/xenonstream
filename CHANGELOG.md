@@ -1,5 +1,24 @@
 # Changelog
 
+## v1.1.0 (2026-12-04) — Security, Resilience, Frame Pacing & HDR
+
+### Security & Sandbox Hardening
+- **Renderer Sandbox & Safe External URLs**: Enabled `sandbox: true` on the main `BrowserWindow` (`create-window.ts`) and moved `openExternal` behind a strict `http:`/`https:` IPC allowlist (`xenonstream:open-external` + `externalUrl.ts`).
+- **Hardened Optional WebUI (`webui.ts`)**: Added `express-rate-limit` (resolving CodeQL `js/missing-rate-limiting`), changed default bind host to `127.0.0.1` (`webui_allow_lan: false`), enforced WebSocket `Origin` validation to block CSWSH, fixed multi-client WebSocket broadcast, and removed raw IPC stdout logging.
+- **Dependencies & CI**: Updated `electron` to `45.5.0`, `electron-builder` to `26.18.0` (`app-builder-lib@26.18.0`, `builder-util-runtime@9.7.0`), moved dev-only packages out of runtime `dependencies`, and ignored `@babel/core` v8 major in `.github/dependabot.yml`.
+
+### Core Stability, Performance & Flatpak
+- **`StallWatchdog` Keyframe Recovery (`lib/stallWatchdog.ts`)**: Polls inbound WebRTC video stats every 100 ms and triggers `control.requestKeyframeRequest()` after 250 ms without decoded frames while packets arrive, cutting freeze recovery from ~3 s to ~0.5 s.
+- **Isolated `catalog-cache.json`**: Moved the ~30 MB `xcloud_catalog_cache` out of `config.json` into its own `electron-store` file (`TitleManager`) with automatic migration and cleanup, eliminating main-process JSON parse spikes.
+- **Auth Timeout & Retry Resilience**: Wrapped `xal-node` `getStreamingTokens()` (20 s timeout × 3 attempts) and `getWebToken()` (20 s timeout) to prevent indefinite loading hangs without forcing device-code re-login on transient timeouts.
+- **Flatpak Mesa 25.08 & X11/Wayland Launcher**: Uses the `org.freedesktop.Platform 25.08` runtime Mesa by default (`XENONSTREAM_PATCHED_MESA=1` opt-in), `--socket=x11`, and selects X11/Wayland in `run.sh` before Electron boots.
+
+### 1-Click SHA-256 Updater, Ergonomics & Video Pipeline
+- **1-Click Verified Updater (`updater.ts`)**: Downloads platform installers from trusted GitHub Release URLs under explicit user confirmation and verifies `SHA256SUMS.txt` (`crypto.timingSafeEqual`) before launching, preserving user config and cache.
+- **Game Ergonomics**: Added **0–100% vibration strength** slider + **Test vibration** button + trigger-rumble fallback in `CompactGamepadDriver`, suppressed standalone `Alt` menu-bar activation during gameplay, and persisted stream volume (`stream_volume`).
+- **Opt-In RTP Frame Pacing & HDR (`Off` by default)**: Added **RTP-clock Frame Pacing** (`Off / Auto / Smooth`, `lib/framePacer.ts`), **HDR Output** (`Off / Auto / Pseudo-HDR / Native scRGB` with `CanvasHDR`, `lib/videoHdr.ts`), and a live **A/B Split Compare** slider in the `✨` stream toolbar popover.
+- **Quality & Testing**: **122 automated tests** (28 Jest suites / 115 tests + 7 xCloud protocol tests), `lint:strict` 0 warnings, and live Playwright E2E verification.
+
 ## v1.0.0 (2026-11-27) — Initial Standalone Cross-Platform Release
 
 First standalone release of **XenonStream** (`oscarlosu-lab/xenonstream`) for **Windows, Linux (AppImage / DEB / Flatpak), Steam Deck, and macOS (Universal DMG)**, built on top of the MIT-licensed [`unknownskl/greenlight`](https://github.com/unknownskl/greenlight) and [`unknownskl/xbox-xcloud-player`](https://github.com/unknownskl/xbox-xcloud-player) foundations (see [NOTICE](NOTICE)).

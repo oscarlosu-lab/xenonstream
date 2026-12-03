@@ -76,7 +76,10 @@
                 "controllerDetectedTitle": "已检测到手柄",
                 "controllerDetectedDescription": "如果已连接手柄但没有显示，试着按一下手柄上的任意按键来检测。",
                 "noControllerDetected": "未检测到手柄",
-                "keyboardMappingsTitle": "键盘映射"
+                "keyboardMappingsTitle": "键盘映射",
+                "vibrationStrength": "震动强度",
+                "vibrationStrengthDescription": "将手柄震动强度从 0% 调整到 100%",
+                "testVibration": "测试震动"
             },
             "streaming": {
                 "pageTitle": "设置：串流",
@@ -151,7 +154,27 @@
                 "upscalerModeCas": "AMD FidelityFX CAS (WebGL2)",
                 "upscalerModeFsr1": "AMD FSR 1.0 — EASU + RCAS (WebGL2)",
                 "upscalerSharpnessLabel": "Sharpness",
-                "upscalerDescription": "FSR 1.0 performs WebGL2 EASU spatial upscaling + RCAS sharpening. CAS adds halo-free sharpening. RTX VSR keeps hardware overlay clean for NVIDIA/Intel AI video super resolution."
+                "upscalerDescription": "FSR 1.0 performs WebGL2 EASU spatial upscaling + RCAS sharpening. CAS adds halo-free sharpening. RTX VSR keeps hardware overlay clean for NVIDIA/Intel AI video super resolution.",
+                "framePacingLabel": "Frame Pacing (RTP Clock)",
+                "framePacingDescription": "Smooths network burst jitter using RTP timestamps (Off keeps native minimum latency)",
+                "framePacingOff": "Off (Native Low Latency)",
+                "framePacingAuto": "Auto (Balanced, max 40 ms)",
+                "framePacingSmooth": "Smooth (Ultra-even, max 100 ms)",
+                "hdrLabel": "HDR Output (Inverse Tone Mapping)",
+                "hdrDescription": "Expands highlights for HDR displays (scRGB) or OLED/SDR screens (Pseudo-HDR)",
+                "hdrOff": "Off",
+                "hdrAuto": "Auto (Native on HDR, Pseudo on SDR)",
+                "hdrPseudo": "Pseudo-HDR (SDR / OLED)",
+                "hdrNative": "Native HDR (scRGB)",
+                "hdrPresetLabel": "HDR Preset",
+                "hdrPresetNatural": "Natural",
+                "hdrPresetBalanced": "Balanced",
+                "hdrPresetVivid": "Vivid",
+                "hdrPeakNitsLabel": "Display Peak Brightness",
+                "hdrHighlightBoostLabel": "Highlight Boost",
+                "hdrVibranceLabel": "HDR Vibrance",
+                "hdrWaylandLabel": "Native HDR on Linux (Wayland)",
+                "splitCompareLabel": "Compare A/B (Native vs Enhanced)"
             },
             "webUI": {
                 "pageTitle": "设置：Web UI",
@@ -258,7 +281,12 @@
             "downloadBtn": "下载",
             "laterBtn": "稍后",
             "updateChecker": "更新检查",
-            "closeBtn": "关闭"
+            "closeBtn": "关闭",
+            "installNowBtn": "安装更新",
+            "downloadingUpdate": "正在下载已验证的更新...",
+            "verifyingIntegrity": "正在校验 SHA-256...",
+            "integrityFailed": "完整性校验失败（SHA-256 不匹配），已中止下载。",
+            "installerReadyLinux": "已验证的安装包已就绪："
         },
         "errors": {
             "failedToRetrieveUserProfile": "错误：获取用户资料失败：",

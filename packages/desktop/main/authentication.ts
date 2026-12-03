@@ -3,8 +3,12 @@ import { createWindow } from './helpers'
 import Application from './application'
 import { Msal } from 'xal-node'
 import AuthTokenStore from './helpers/tokenstore'
+import { RequestTimeoutError, retryWithTimeout, withTimeout } from './helpers/asyncTimeout'
 import type { DeviceLogin } from '../device-login'
 import i18n from 'i18next';
+
+const AUTH_REQUEST_TIMEOUT_MS = 20 * 1000
+const STREAMING_TOKEN_ATTEMPTS = 3
 
 // After a refresh, tokens refused within this time are not renewed again: the refused call was sent before
 // the refresh, or new tokens do not help (this avoids hitting the authentication servers on every call).
@@ -96,7 +100,7 @@ export default class Authentication {
                 this._appLevel = 1
             }
 
-            this._msal.getWebToken().then((webToken) => {
+            withTimeout(() => this._msal.getWebToken(), AUTH_REQUEST_TIMEOUT_MS, 'getWebToken').then((webToken) => {
                 this._application.log('authenticationV2', __filename+'[getTokens()] Web token received')
                 this._application.authenticationCompleted(streamingTokens, webToken)
 
@@ -110,11 +114,15 @@ export default class Authentication {
             })
 
         }).catch((err) => {
+            this._isAuthenticating = false
             this._application.log('authenticationV2', '[startSilentFlow()] Failed to retrieve streaming tokens:', err)
             void dialog.showMessageBox({
                 message: this.t('errors.failedToRetrieveStreamingTokens'),
                 type: 'error',
             })
+            if (err instanceof RequestTimeoutError) {
+                return
+            }
             // @TODO: If we fail to get streaming tokens, we should probably start the auth flow to let the user re-authenticate and get new tokens.
             this.startAuthflow()
         })
@@ -135,7 +143,7 @@ export default class Authentication {
         this._application.log('authenticationV2', '[refreshApiTokens()] Refreshing API tokens...')
 
         this._refreshPromise = this.getStreamingToken().then((streamingTokens) => {
-            return this._msal.getWebToken().then((webToken) => {
+            return withTimeout(() => this._msal.getWebToken(), AUTH_REQUEST_TIMEOUT_MS, 'getWebToken').then((webToken) => {
                 this._application.setApiTokens(streamingTokens, webToken, true)
                 this._lastRefresh = Date.now()
                 this._application.log('authenticationV2', '[refreshApiTokens()] API tokens refreshed')
@@ -332,7 +340,17 @@ export default class Authentication {
 
         this._application.log('authenticationV2', '[getStreamingToken()] Found local token:', userToken)
 
-        const streamingTokens = await this._msal.getStreamingTokens()
+        const streamingTokens = await retryWithTimeout(
+            () => this._msal.getStreamingTokens(),
+            {
+                timeoutMs: AUTH_REQUEST_TIMEOUT_MS,
+                attempts: STREAMING_TOKEN_ATTEMPTS,
+                label: 'getStreamingTokens',
+                onRetry: (attempt, error) => {
+                    this._application.log('authenticationV2', `[getStreamingToken()] Attempt ${attempt} failed, retrying:`, error)
+                },
+            },
+        )
         this._application.log('authenticationV2', '[getStreamingToken()] Retrieved streaming tokens:', streamingTokens)
 
         return { xHomeToken: streamingTokens.xHomeToken, xCloudToken: streamingTokens.xCloudToken }

@@ -16,6 +16,8 @@ import { applyLowLatencyReceivers, filterIceCandidates, followConsolePicture, lo
 import { configureStreamResolution } from '../../lib/streamresolution'
 import { CLARITY_SVG_FILTER_ID, getClaritySharpenKernel, getClarityVideoFilter } from '../../../lib/clarityBoost'
 import { clampSharpness, normalizeUpscalerMode, VideoSizeMode, WebGLVideoUpscaler } from '../../../lib/videoUpscaler'
+import { normalizeFramePacingMode, VideoFramePacer } from '../../../lib/framePacer'
+import { clampHdrConfig, detectHdrDisplay, normalizeHdrMode, resolveActiveHdrMode } from '../../../lib/videoHdr'
 import { applyVideoCodecPreferences, DEFAULT_H264_PROFILES } from '../../../lib/codecPreference'
 import { useTranslation } from 'react-i18next'
 
@@ -32,6 +34,10 @@ function Stream() {
     const disconnectRequestedRef = React.useRef(false)
     const streamStateIntervalRef = React.useRef<ReturnType<typeof setInterval> | undefined>(undefined)
     const upscalerRef = React.useRef<WebGLVideoUpscaler | null>(null)
+    const framePacerRef = React.useRef<VideoFramePacer | null>(null)
+    const upscalerContextFlagsRef = React.useRef<{ nativeAlpha: boolean; externalFrameDriven: boolean } | null>(null)
+    const [splitCompare, setSplitCompare] = React.useState(false)
+    const [splitPosition, setSplitPosition] = React.useState(0.5)
 
     React.useEffect(() => {
         if (!router.query.serverid || xPlayer !== undefined) {
@@ -114,6 +120,7 @@ function Stream() {
                             input_driver: new CompactGamepadDriver({
                                 localCoopEnabled: Boolean(settings.input_local_coop),
                                 buttonRemap: settings.input_gamepad_remap,
+                                vibrationStrength: settings.controller_vibration_strength,
                             }),
                             input_mousekeyboard_config: settings.input_mousekeyboard_config !== undefined ? {
                                 _keymapping: settings.input_mousekeyboard_config,
@@ -407,7 +414,14 @@ function Stream() {
         }
     }, [xPlayer])
 
-    // Live-reactive video enhancement pipeline (Off / RTX VSR / Clarity Boost / AMD CAS / AMD FSR 1.0)
+    React.useEffect(() => {
+        const driver = (xPlayer as any)?._inputDriver
+        if (driver && typeof driver.setVibrationStrength === 'function') {
+            driver.setVibrationStrength(settings.controller_vibration_strength)
+        }
+    }, [xPlayer, settings.controller_vibration_strength])
+
+    // Live-reactive video enhancement pipeline (Off / RTX VSR / Clarity / CAS / FSR 1.0 + HDR + RTP Frame Pacing + A/B Split)
     React.useEffect(() => {
         if (xPlayer === undefined || typeof document === 'undefined') {
             return
@@ -416,6 +430,21 @@ function Stream() {
         const mode = normalizeUpscalerMode(settings.video_upscaler, settings.clarity_boost_strength)
         const sharpness = clampSharpness(settings.video_upscaler_sharpness)
         const videoSize = (settings.video_size || 'default') as VideoSizeMode
+        const pacingMode = normalizeFramePacingMode(settings.video_frame_pacing)
+        const hdrConfig = clampHdrConfig({
+            mode: normalizeHdrMode(settings.video_hdr_mode),
+            preset: settings.video_hdr_preset as any,
+            peakNits: settings.video_hdr_peak_nits,
+            highlightBoost: settings.video_hdr_highlight_boost,
+            vibrance: settings.video_hdr_vibrance,
+            blackCrush: settings.video_hdr_black_crush,
+            waylandHdr: settings.video_hdr_wayland,
+        })
+        const resolvedHdr = resolveActiveHdrMode(hdrConfig.mode, detectHdrDisplay())
+        const needsWebGLCanvas = mode === 'cas' || mode === 'fsr1' || hdrConfig.mode !== 'off' || pacingMode !== 'off'
+        const externalFrameDriven = pacingMode !== 'off'
+        const nativeAlpha = resolvedHdr === 'native'
+
         const streamHolder = document.getElementById('streamComponent')
         if (!streamHolder) {
             return
@@ -441,24 +470,61 @@ function Stream() {
                 return false
             }
 
-            if (mode === 'cas' || mode === 'fsr1') {
+            if (needsWebGLCanvas) {
                 cleanupSvg()
                 videoElement.style.filter = ''
-                if (upscalerRef.current && upscalerRef.current.isActive()) {
-                    upscalerRef.current.updateConfig({ mode, sharpness, videoSize })
-                } else {
-                    upscalerRef.current?.destroy()
-                    upscalerRef.current = new WebGLVideoUpscaler(streamHolder, videoElement, { mode, sharpness, videoSize })
+
+                const prevFlags = upscalerContextFlagsRef.current
+                const mustRecreate = !upscalerRef.current
+                    || !upscalerRef.current.isActive()
+                    || prevFlags?.nativeAlpha !== nativeAlpha
+                    || prevFlags?.externalFrameDriven !== externalFrameDriven
+
+                const nextConfig = {
+                    mode,
+                    sharpness,
+                    videoSize,
+                    hdr: hdrConfig,
+                    splitCompare,
+                    splitPosition,
+                    externalFrameDriven,
                 }
-                logStreamPath(`video upscaler=${mode} sharpness=${sharpness.toFixed(2)}`)
+
+                if (mustRecreate) {
+                    upscalerRef.current?.destroy()
+                    upscalerRef.current = new WebGLVideoUpscaler(streamHolder, videoElement, nextConfig)
+                    upscalerContextFlagsRef.current = { nativeAlpha, externalFrameDriven }
+                } else {
+                    upscalerRef.current.updateConfig(nextConfig)
+                }
+
+                if (externalFrameDriven) {
+                    if (framePacerRef.current) {
+                        framePacerRef.current.setMode(pacingMode)
+                    } else {
+                        framePacerRef.current = new VideoFramePacer(videoElement, pacingMode, (frame, srcW, srcH) => {
+                            upscalerRef.current?.presentExternalFrame(frame, srcW, srcH)
+                        })
+                    }
+                } else if (framePacerRef.current) {
+                    framePacerRef.current.destroy()
+                    framePacerRef.current = null
+                }
+
+                logStreamPath(`video upscaler=${mode} hdr=${hdrConfig.mode} pacing=${pacingMode} sharpness=${sharpness.toFixed(2)}`)
                 return true
             }
 
-            // Off / RTX VSR / Clarity -> tear down any WebGL2 canvas
+            // Off / RTX VSR / Clarity -> tear down any WebGL2 canvas & frame pacer
+            if (framePacerRef.current) {
+                framePacerRef.current.destroy()
+                framePacerRef.current = null
+            }
             if (upscalerRef.current) {
                 upscalerRef.current.destroy()
                 upscalerRef.current = null
             }
+            upscalerContextFlagsRef.current = null
             videoElement.style.opacity = ''
 
             if (mode === 'clarity') {
@@ -510,16 +576,44 @@ function Stream() {
             enhancerObserver?.disconnect()
             cleanupSvg()
         }
-    }, [xPlayer, settings.video_upscaler, settings.video_upscaler_sharpness, settings.clarity_boost_strength, settings.video_size])
+    }, [
+        xPlayer,
+        settings.video_upscaler,
+        settings.video_upscaler_sharpness,
+        settings.clarity_boost_strength,
+        settings.video_size,
+        settings.video_frame_pacing,
+        settings.video_hdr_mode,
+        settings.video_hdr_preset,
+        settings.video_hdr_peak_nits,
+        settings.video_hdr_highlight_boost,
+        settings.video_hdr_vibrance,
+        settings.video_hdr_black_crush,
+        settings.video_hdr_wayland,
+        splitCompare,
+        splitPosition,
+    ])
 
     React.useEffect(() => {
         return () => {
+            if (framePacerRef.current) {
+                framePacerRef.current.destroy()
+                framePacerRef.current = null
+            }
             if (upscalerRef.current) {
                 upscalerRef.current.destroy()
                 upscalerRef.current = null
             }
+            upscalerContextFlagsRef.current = null
         }
     }, [xPlayer])
+
+    React.useEffect(() => {
+        const driver = (xPlayer as any)?._inputDriver
+        if (driver && typeof driver.setVibrationStrength === 'function') {
+            driver.setVibrationStrength(settings.controller_vibration_strength)
+        }
+    }, [xPlayer, settings.controller_vibration_strength])
 
     function gamepadSend(button){
         console.log('Pressed button:', button)
@@ -553,11 +647,19 @@ function Stream() {
                 <title>XenonStream - {t('streamWindow.pageTitle')} {router.query.serverid}</title>
             </Head>
 
-            { (xPlayer !== undefined) ? <StreamComponent onDisconnect={ () => {
-                onDisconnect()
-            }} onMenu={ () => {
-                gamepadSend('nexus')
-            } } xPlayer={ xPlayer }></StreamComponent> : (queueTime > 0) ?<StreamPreload onDisconnect={ () => {
+            { (xPlayer !== undefined) ? <StreamComponent
+                onDisconnect={ () => {
+                    onDisconnect()
+                }}
+                onMenu={ () => {
+                    gamepadSend('nexus')
+                }}
+                xPlayer={ xPlayer }
+                splitCompare={ splitCompare }
+                splitPosition={ splitPosition }
+                onSplitCompareChange={ setSplitCompare }
+                onSplitPositionChange={ setSplitPosition }
+            ></StreamComponent> : (queueTime > 0) ?<StreamPreload onDisconnect={ () => {
                 onDisconnect()
             }} waitingTime={ queueTime }></StreamPreload> : <StreamPreload onDisconnect={ () => {
                 onDisconnect()

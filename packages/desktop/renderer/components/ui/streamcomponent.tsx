@@ -13,7 +13,10 @@ import { useAudioDevices, getMicStream } from '../../lib/audiodevices'
 import { useSharedStreamStats } from '../../lib/streamStats'
 import { useSettings } from '../../context/userContext'
 import { getEstimatedPointer } from '../../lib/mousesensitivitypatch'
+import startStallWatchdog from '../../lib/stallWatchdog'
 import { clampSharpness, normalizeUpscalerMode } from '../../../lib/videoUpscaler'
+import { normalizeFramePacingMode } from '../../../lib/framePacer'
+import { normalizeHdrMode } from '../../../lib/videoHdr'
 import { useTranslation } from 'react-i18next'
 
 // Top centre of the picture where the hint tells how to free the mouse (the bar was there): the middle 40% of the
@@ -25,12 +28,20 @@ interface StreamComponentProps {
     onDisconnect?: () => void;
     onMenu?: () => void;
     xPlayer: xPlayer;
+    splitCompare?: boolean;
+    splitPosition?: number;
+    onSplitCompareChange?: (enabled: boolean) => void;
+    onSplitPositionChange?: (pos: number) => void;
 }
 
 function StreamComponent({
     onDisconnect,
     onMenu,
     xPlayer,
+    splitCompare = false,
+    splitPosition = 0.5,
+    onSplitCompareChange,
+    onSplitPositionChange,
 }: StreamComponentProps) {
     const { t } = useTranslation()
     const { settings, setSettings } = useSettings()
@@ -59,6 +70,10 @@ function StreamComponent({
     const upscalerMenuOpenRef = React.useRef(false)
     upscalerMenuOpenRef.current = upscalerMenuOpen
     const activeUpscaler = normalizeUpscalerMode(settings.video_upscaler, settings.clarity_boost_strength)
+    const activeHdr = normalizeHdrMode(settings.video_hdr_mode)
+    const activePacing = normalizeFramePacingMode(settings.video_frame_pacing)
+    const hasPipelineActive = activeUpscaler !== 'off' || activeHdr !== 'off' || activePacing !== 'off'
+    const canCompareSplit = activeUpscaler === 'cas' || activeUpscaler === 'fsr1' || activeHdr !== 'off'
     const [barManuallyHidden, setBarManuallyHidden] = React.useState(false)
     const barManuallyHiddenRef = React.useRef(false)
     barManuallyHiddenRef.current = barManuallyHidden
@@ -70,20 +85,31 @@ function StreamComponent({
 
 
 
-    //Client-side volume control
-    const [volume, setVolume] = React.useState(1.0) //without any controls, the volume has been maxed by default, let's follow this assumption and start at full for our slider
+    // Client-side volume control (persisted in settings.stream_volume)
+    const initialVolume = typeof settings.stream_volume === 'number' && Number.isFinite(settings.stream_volume)
+        ? Math.max(0, Math.min(1, settings.stream_volume))
+        : 1.0
+    const [volume, setVolume] = React.useState(initialVolume)
     const handleVolumeChange = (newVolume: number) => {
+        const clamped = Math.max(0, Math.min(1, newVolume))
+        setVolume(clamped)
+        setSettings({
+            ...settings,
+            stream_volume: clamped,
+        })
 
         const audioElement = document.getElementsByTagName('audio')[0]
-
-        if(audioElement) {
-            setVolume(newVolume)
-            audioElement.volume = newVolume
-        } else {
-            console.error('VolumeSlider: handleChange: failed to find current or lost previous audioelement. Current element:', audioElement)
+        if (audioElement) {
+            audioElement.volume = clamped
         }
-
     }
+
+    React.useEffect(() => {
+        const audioElement = document.getElementsByTagName('audio')[0]
+        if (audioElement) {
+            audioElement.volume = volume
+        }
+    }, [volume])
     const volumeIcon = ( //from https://www.svgrepo.com/svg/502904/volume-low and optimized w/ https://jakearchibald.github.io/svgomg/
         <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M7 14v-4a1 1 0 0 1 1-1h2.65a1 1 0 0 0 .624-.22l3.101-2.48A1 1 0 0 1 16 7.08v9.84a1 1 0 0 1-1.625.78l-3.101-2.48a1 1 0 0 0-.625-.22H8a1 1 0 0 1-1-1Z" /></svg>
     )
@@ -91,6 +117,7 @@ function StreamComponent({
 
     React.useEffect(() => {
         isMountedRef.current = true
+        const stopStallWatchdog = startStallWatchdog(xPlayer)
 
         const onQueueListener = Ipc.onAction('streaming', 'onQueue', (event, waitingTimes) => {
             console.log('Waiting times:', waitingTimes)
@@ -197,6 +224,7 @@ function StreamComponent({
         // cleanup this component
         return () => {
             isMountedRef.current = false
+            stopStallWatchdog()
             window.removeEventListener('mousemove', mouseEvent)
             window.removeEventListener('mousedown', mouseEvent)
             window.removeEventListener('keypress', keyboardPressEvent)
@@ -315,20 +343,20 @@ function StreamComponent({
     function streamDisconnect() {
         const holder = document.getElementById('streamComponentHolder')
         if (holder !== null) {
-            holder.innerHTML = ''
+            holder.replaceChildren()
         }
 
-        xPlayer.close()
+        xPlayer?.close?.()
     }
 
     function endStream() {
         if (confirm(t("streamWindow.endStreamConfirmMessage"))) {
             const holder = document.getElementById('streamComponentHolder')
             if (holder !== null) {
-                holder.innerHTML = ''
+                holder.replaceChildren()
             }
             onDisconnect?.()
-            xPlayer.close()
+            xPlayer?.close?.()
         }
     }
 
@@ -538,7 +566,7 @@ function StreamComponent({
                             <Button label={<i className="fa-solid fa-headphones"></i>} title={t("streamWindow.audioDevicesTitle")} ariaLabel={t("streamWindow.audioDevicesTitle")} ariaExpanded={audioMenuOpen} ariaControls="component_streamcomponent_audiodevices" autoBlur={false} className={audioMenuOpen ? 'btn-primary' : 'btn'} onClick={(e) => {
                                 e.target.blur(); setUpscalerMenuOpen(false); setAudioMenuOpen(!audioMenuOpen)
                             }}></Button> &nbsp;
-                            <Button label={<i className="fa-solid fa-wand-magic-sparkles"></i>} title={t("streamWindow.upscalerTitle", "Video Upscaler (FSR / CAS / RTX VSR)")} ariaLabel={t("streamWindow.upscalerTitle", "Video Upscaler (FSR / CAS / RTX VSR)")} ariaExpanded={upscalerMenuOpen} ariaControls="component_streamcomponent_upscaler" autoBlur={false} className={upscalerMenuOpen || activeUpscaler !== 'off' ? 'btn-primary' : 'btn'} onClick={(e) => {
+                            <Button label={<i className="fa-solid fa-wand-magic-sparkles"></i>} title={t("streamWindow.upscalerTitle", "Video Upscaler (FSR / CAS / RTX VSR)")} ariaLabel={t("streamWindow.upscalerTitle", "Video Upscaler (FSR / CAS / RTX VSR)")} ariaExpanded={upscalerMenuOpen} ariaControls="component_streamcomponent_upscaler" autoBlur={false} className={upscalerMenuOpen || hasPipelineActive ? 'btn-primary' : 'btn'} onClick={(e) => {
                                 e.target.blur(); setAudioMenuOpen(false); setUpscalerMenuOpen(!upscalerMenuOpen)
                             }}></Button>
                         </div>
@@ -641,6 +669,65 @@ function StreamComponent({
                                         })
                                     }}
                                 />
+                            </p>
+                        ) : null}
+                        <p>
+                            <label htmlFor="component_streamcomponent_hdr_mode">{t('settings.videoAudio.hdrLabel', 'HDR Output')}</label>
+                            <select
+                                id="component_streamcomponent_hdr_mode"
+                                value={activeHdr}
+                                onChange={(e) => {
+                                    setSettings({
+                                        ...settings,
+                                        video_hdr_mode: normalizeHdrMode(e.target.value),
+                                    })
+                                }}
+                            >
+                                <option value="off">{t('settings.videoAudio.hdrOff', 'Off')}</option>
+                                <option value="auto">{t('settings.videoAudio.hdrAuto', 'Auto (Native / Pseudo)')}</option>
+                                <option value="pseudo">{t('settings.videoAudio.hdrPseudo', 'Pseudo-HDR (SDR / OLED)')}</option>
+                                <option value="native">{t('settings.videoAudio.hdrNative', 'Native HDR (scRGB)')}</option>
+                            </select>
+                        </p>
+                        <p>
+                            <label htmlFor="component_streamcomponent_frame_pacing">{t('settings.videoAudio.framePacingLabel', 'Frame Pacing')}</label>
+                            <select
+                                id="component_streamcomponent_frame_pacing"
+                                value={activePacing}
+                                onChange={(e) => {
+                                    setSettings({
+                                        ...settings,
+                                        video_frame_pacing: normalizeFramePacingMode(e.target.value),
+                                    })
+                                }}
+                            >
+                                <option value="off">{t('settings.videoAudio.framePacingOff', 'Off (Low Latency)')}</option>
+                                <option value="auto">{t('settings.videoAudio.framePacingAuto', 'Auto (90% / <=40 ms)')}</option>
+                                <option value="smooth">{t('settings.videoAudio.framePacingSmooth', 'Smooth (99% / <=100 ms)')}</option>
+                            </select>
+                        </p>
+                        {canCompareSplit ? (
+                            <p>
+                                <label htmlFor="component_streamcomponent_split_compare">{t('settings.videoAudio.splitCompareLabel', 'Compare A/B')}</label>
+                                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                                    <input
+                                        id="component_streamcomponent_split_compare"
+                                        type="checkbox"
+                                        checked={splitCompare}
+                                        onChange={(e) => onSplitCompareChange?.(e.target.checked)}
+                                    />
+                                    {splitCompare ? (
+                                        <input
+                                            aria-label="A/B split position"
+                                            type="range"
+                                            min={0.1}
+                                            max={0.9}
+                                            step={0.05}
+                                            value={splitPosition}
+                                            onChange={(e) => onSplitPositionChange?.(parseFloat(e.target.value))}
+                                        />
+                                    ) : null}
+                                </span>
                             </p>
                         ) : null}
                     </div> : null}

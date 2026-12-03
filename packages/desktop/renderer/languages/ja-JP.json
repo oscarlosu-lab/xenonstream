@@ -87,7 +87,10 @@
                 "controllerDetectedTitle": "検出されたコントローラー",
                 "controllerDetectedDescription": "コントローラーを接続しても表示されない場合は、コントローラーのボタンを押して検出させてください。",
                 "noControllerDetected": "コントローラーが検出されません",
-                "keyboardMappingsTitle": "キーボードの割り当て"
+                "keyboardMappingsTitle": "キーボードの割り当て",
+                "vibrationStrength": "振動の強さ",
+                "vibrationStrengthDescription": "コントローラーの振動強度を 0%〜100% で調整します",
+                "testVibration": "振動をテスト"
             },
             "common": {
                 "resetDefaultsBtn": "初期設定に戻す",
@@ -177,7 +180,27 @@
                 "upscalerModeCas": "AMD FidelityFX CAS (WebGL2)",
                 "upscalerModeFsr1": "AMD FSR 1.0 — EASU + RCAS (WebGL2)",
                 "upscalerSharpnessLabel": "Sharpness",
-                "upscalerDescription": "FSR 1.0 performs WebGL2 EASU spatial upscaling + RCAS sharpening. CAS adds halo-free sharpening. RTX VSR keeps hardware overlay clean for NVIDIA/Intel AI video super resolution."
+                "upscalerDescription": "FSR 1.0 performs WebGL2 EASU spatial upscaling + RCAS sharpening. CAS adds halo-free sharpening. RTX VSR keeps hardware overlay clean for NVIDIA/Intel AI video super resolution.",
+                "framePacingLabel": "Frame Pacing (RTP Clock)",
+                "framePacingDescription": "Smooths network burst jitter using RTP timestamps (Off keeps native minimum latency)",
+                "framePacingOff": "Off (Native Low Latency)",
+                "framePacingAuto": "Auto (Balanced, max 40 ms)",
+                "framePacingSmooth": "Smooth (Ultra-even, max 100 ms)",
+                "hdrLabel": "HDR Output (Inverse Tone Mapping)",
+                "hdrDescription": "Expands highlights for HDR displays (scRGB) or OLED/SDR screens (Pseudo-HDR)",
+                "hdrOff": "Off",
+                "hdrAuto": "Auto (Native on HDR, Pseudo on SDR)",
+                "hdrPseudo": "Pseudo-HDR (SDR / OLED)",
+                "hdrNative": "Native HDR (scRGB)",
+                "hdrPresetLabel": "HDR Preset",
+                "hdrPresetNatural": "Natural",
+                "hdrPresetBalanced": "Balanced",
+                "hdrPresetVivid": "Vivid",
+                "hdrPeakNitsLabel": "Display Peak Brightness",
+                "hdrHighlightBoostLabel": "Highlight Boost",
+                "hdrVibranceLabel": "HDR Vibrance",
+                "hdrWaylandLabel": "Native HDR on Linux (Wayland)",
+                "splitCompareLabel": "Compare A/B (Native vs Enhanced)"
             },
             "webUI": {
                 "pageTitle": "設定: Web UI",
@@ -302,7 +325,12 @@
             "downloadBtn": "ダウンロード",
             "laterBtn": "後で",
             "updateChecker": "更新の確認",
-            "closeBtn": "閉じる"
+            "closeBtn": "閉じる",
+            "installNowBtn": "アップデートをインストール",
+            "downloadingUpdate": "検証済みアップデートをダウンロード中...",
+            "verifyingIntegrity": "SHA-256 チェックサムを確認中...",
+            "integrityFailed": "整合性チェックに失敗しました（SHA-256 不一致）。中止しました。",
+            "installerReadyLinux": "検証済みインストーラーの準備が完了しました:"
         },
         "errors": {
             "failedToRetrieveUserProfile": "エラー: ユーザー プロフィールを取得できませんでした:",

@@ -6,6 +6,7 @@ import {
     FSR1_RCAS_FRAGMENT_SHADER,
     FULLSCREEN_VERTEX_SHADER,
     normalizeUpscalerMode,
+    PASSTHROUGH_FRAGMENT_SHADER,
     shouldRunEasuPass,
     WebGLVideoUpscaler,
 } from '../../lib/videoUpscaler'
@@ -73,6 +74,7 @@ describe('videoUpscaler', () => {
     it('exports valid GLSL ES 3.00 shaders with expected uniforms', () => {
         expect(FULLSCREEN_VERTEX_SHADER).toContain('#version 300 es')
         expect(FULLSCREEN_VERTEX_SHADER).toContain('uniform float u_flipY;')
+        expect(FULLSCREEN_VERTEX_SHADER).toContain('out vec2 v_rawUv;')
 
         for (const frag of [CAS_FRAGMENT_SHADER, FSR1_EASU_FRAGMENT_SHADER, FSR1_RCAS_FRAGMENT_SHADER]) {
             expect(frag).toContain('#version 300 es')
@@ -81,6 +83,13 @@ describe('videoUpscaler', () => {
             expect(frag).toContain('uniform vec2 u_dstSize;')
             expect(frag).toContain('uniform float u_sharpness;')
             expect(frag).toContain('out vec4 fragColor;')
+        }
+
+        for (const frag of [CAS_FRAGMENT_SHADER, FSR1_RCAS_FRAGMENT_SHADER, PASSTHROUGH_FRAGMENT_SHADER]) {
+            expect(frag).toContain('uniform sampler2D u_origTex;')
+            expect(frag).toContain('uniform int u_hdrMode;')
+            expect(frag).toContain('uniform float u_splitPos;')
+            expect(frag).toContain('in vec2 v_rawUv;')
         }
     })
 

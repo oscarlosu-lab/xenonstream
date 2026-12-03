@@ -1,9 +1,11 @@
-import { app as ElectronApp, BrowserWindow, dialog } from 'electron'
+import { app as ElectronApp, BrowserWindow, dialog, ipcMain, shell } from 'electron'
 import serve from 'electron-serve'
 import Store from 'electron-store'
 import { randomUUID } from 'crypto'
 import Debug from 'debug'
 import { createWindow, xboxWorker, updater } from './helpers'
+import { parseDevServerPort } from './helpers/devServerUrl'
+import { parseSafeExternalUrl } from './helpers/externalUrl'
 import { formatInstanceWindowTitle, parseStartupFlags, resolveInstanceUserDataPath, StartupFlags } from './helpers/instanceProfile'
 import { setMainLanguage } from './helpers/i18n'
 import Authentication from './authentication'
@@ -19,32 +21,6 @@ import pkg from '../package.json'
 import i18n from 'i18next';
 
 const DEV_SERVER_ORIGIN = 'http://localhost'
-const DEV_SERVER_PORT_PATTERN = /^\d{1,5}$/
-const MIN_DEV_SERVER_PORT = 1
-const MAX_DEV_SERVER_PORT = 65535
-const DEFAULT_DEV_SERVER_PORT = 3000
-
-/**
- * Parses the renderer dev-server port that nextron hands to the main process
- * as a command line argument (`electron . <port> [options]`).
- *
- * Command line arguments can be controlled by everything that is able to
- * launch the application, so the value is strictly validated. Only plain
- * decimal numbers inside the valid port range are accepted.
- */
-const parseDevServerPort = (rawPort:string|undefined):number => {
-    if(rawPort === undefined || rawPort === ''){
-        return DEFAULT_DEV_SERVER_PORT
-    }
-
-    const port = Number.parseInt(rawPort, 10)
-
-    if(!DEV_SERVER_PORT_PATTERN.test(rawPort) || !Number.isInteger(port) || port < MIN_DEV_SERVER_PORT || port > MAX_DEV_SERVER_PORT){
-        throw new Error(`Invalid renderer dev-server port: ${rawPort}`)
-    }
-
-    return port
-}
 
 export default class Application {
 
@@ -122,6 +98,7 @@ export default class Application {
         this._authentication = new Authentication(this)
 
         this._ipc.startUp()
+        this.registerExternalUrlHandler()
         this._webUI = new WebUI(this)
         this._discord = new DiscordManager(this)
         this._discord.syncWithSettings()
@@ -133,6 +110,19 @@ export default class Application {
 
     getStartupFlags(){
         return this._startupFlags
+    }
+
+    private registerExternalUrlHandler(){
+        ipcMain.removeHandler('xenonstream:open-external')
+        ipcMain.handle('xenonstream:open-external', async (_event, rawUrl: unknown) => {
+            const safeUrl = parseSafeExternalUrl(rawUrl)
+            if (safeUrl === null) {
+                this.log('electron', 'Blocked unsafe openExternal URL:', String(rawUrl))
+                return false
+            }
+            await shell.openExternal(safeUrl)
+            return true
+        })
     }
 
     resetAutostream(){
@@ -305,6 +295,14 @@ export default class Application {
             width: 1280,
             height: 800,
             ...windowOptions,
+        })
+
+        // Prevent standalone Alt from opening/focusing the OS menu bar during gameplay
+        this._mainWindow.setMenuBarVisibility(false)
+        this._mainWindow.webContents.on('before-input-event', (event, input) => {
+            if (input.key === 'Alt' && !input.control && !input.shift && !input.meta) {
+                event.preventDefault()
+            }
         })
 
         this._mainWindow.on('show', () => {

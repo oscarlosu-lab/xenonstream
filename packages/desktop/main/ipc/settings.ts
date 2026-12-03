@@ -38,7 +38,7 @@ export default class IpcSettings extends IpcBase {
         return new Promise((resolve) => {
             const rawSettings = this._application._store.get('settings', defaultSettings) as object
             const settings = {...defaultSettings, ...rawSettings}
-            this._application._webUI.startServer(settings.webui_port)
+            this._application._webUI.startServer(settings.webui_port, settings.webui_allow_lan === true)
             resolve(true)
         })
     }

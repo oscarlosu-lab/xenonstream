@@ -106,7 +106,10 @@
                 "rightStickRight": "Palanca derecha derecha",
                 "mouseSensitivity": "Sensibilidad del ratón",
                 "mouseSensitivityDescription": "Velocidad del puntero de la consola: redúcela si se mueve demasiado rápido. Se aplica la próxima vez que se inicie una transmisión.",
-                "keyboardMappingsTitle": "Asignación de teclas"
+                "keyboardMappingsTitle": "Asignación de teclas",
+                "vibrationStrength": "Intensidad de vibración",
+                "vibrationStrengthDescription": "Ajusta la intensidad de vibración del mando del 0% al 100%",
+                "testVibration": "Probar vibración"
             },
             "common": {
                 "resetDefaultsBtn": "Restablecer valores predeterminados",
@@ -203,7 +206,27 @@
                 "upscalerModeCas": "AMD FidelityFX CAS (WebGL2)",
                 "upscalerModeFsr1": "AMD FSR 1.0 — EASU + RCAS (WebGL2)",
                 "upscalerSharpnessLabel": "Nitidez",
-                "upscalerDescription": "FSR 1.0 aplica reescalado espacial EASU + nitidez RCAS en WebGL2. CAS aporta nitidez sin halos. RTX VSR deja el vídeo en overlay de hardware para la IA de NVIDIA/Intel."
+                "upscalerDescription": "FSR 1.0 aplica reescalado espacial EASU + nitidez RCAS en WebGL2. CAS aporta nitidez sin halos. RTX VSR deja el vídeo en overlay de hardware para la IA de NVIDIA/Intel.",
+                "framePacingLabel": "Frame Pacing (Reloj RTP)",
+                "framePacingDescription": "Suaviza los micro-tirones de red usando marcas RTP (Off mantiene la latencia mínima nativa)",
+                "framePacingOff": "Desactivado (Baja latencia nativa)",
+                "framePacingAuto": "Auto (Equilibrado, máx. 40 ms)",
+                "framePacingSmooth": "Suave (Ultra fluido, máx. 100 ms)",
+                "hdrLabel": "Salida HDR (Inverse Tone Mapping)",
+                "hdrDescription": "Expande luces altas en pantallas HDR (scRGB) o OLED/SDR (Pseudo-HDR)",
+                "hdrOff": "Desactivado",
+                "hdrAuto": "Auto (Nativo en HDR, Pseudo en SDR)",
+                "hdrPseudo": "Pseudo-HDR (SDR / OLED)",
+                "hdrNative": "HDR Nativo (scRGB)",
+                "hdrPresetLabel": "Preajuste HDR",
+                "hdrPresetNatural": "Natural",
+                "hdrPresetBalanced": "Equilibrado",
+                "hdrPresetVivid": "Vívido",
+                "hdrPeakNitsLabel": "Brillo pico de pantalla",
+                "hdrHighlightBoostLabel": "Realce de altas luces",
+                "hdrVibranceLabel": "Vivacidad HDR",
+                "hdrWaylandLabel": "HDR Nativo en Linux (Wayland)",
+                "splitCompareLabel": "Comparar A/B (Nativo vs Mejorado)"
             },
             "webUI": {
                 "pageTitle": "Configuración: Interfaz Web",
@@ -338,7 +361,12 @@
             "downloadBtn": "Descargar",
             "laterBtn": "Más tarde",
             "updateChecker": "Buscador de actualizaciones",
-            "closeBtn": "Cerrar"
+            "closeBtn": "Cerrar",
+            "installNowBtn": "Instalar actualización",
+            "downloadingUpdate": "Descargando actualización verificada...",
+            "verifyingIntegrity": "Verificando suma SHA-256...",
+            "integrityFailed": "Error de integridad en la actualización (SHA-256 no coincide). Descarga cancelada.",
+            "installerReadyLinux": "El instalador verificado está listo:"
         },
         "errors": {
             "failedToRetrieveUserProfile": "Error: No se ha podido recuperar el perfil de usuario:",

@@ -10,6 +10,7 @@ import { STICK_KEYS } from '../../lib/stickkeys'
 import { MOUSE_SENSITIVITY_MAX, MOUSE_SENSITIVITY_MIN, normalizeMouseSensitivity } from '../../lib/mousesensitivity'
 import { defaultSettings } from '../../context/userContext.defaults'
 import { REMAPPABLE_BUTTONS, RemappableButton, sanitizeButtonRemap } from '../../../shared/gamepadRemap'
+import { clampVibrationStrength, testGamepadVibration } from '../../lib/gamepaddriver'
 
 import { useTranslation } from 'react-i18next'
 
@@ -117,6 +118,13 @@ function SettingsInput() {
         })
     }
 
+    function setVibrationStrength(e: React.ChangeEvent<HTMLInputElement>){
+        setSettings({
+            ...settings,
+            controller_vibration_strength: clampVibrationStrength(Number(e.target.value)),
+        })
+    }
+
     function setTouchInput(){
         setSettings({
             ...settings,
@@ -220,6 +228,7 @@ function SettingsInput() {
         setSettings({
             ...settings,
             controller_vibration: defaultSettings.controller_vibration,
+            controller_vibration_strength: defaultSettings.controller_vibration_strength,
             input_touch: defaultSettings.input_touch,
             touch_layout_preset: defaultSettings.touch_layout_preset,
             input_mousekeyboard: defaultSettings.input_mousekeyboard,
@@ -245,6 +254,29 @@ function SettingsInput() {
                         <span style={{ minWidth: 0 }}>
                             <input type='checkbox' aria-label={t('settings.input.enableVibration')} onChange={ setControllerVibration } checked={settings.controller_vibration} />
                         </span>
+                    </p>
+
+                    <p>
+                        <label>{t('settings.input.vibrationStrength')}</label>
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                            <input
+                                type='range'
+                                min='0'
+                                max='100'
+                                step='5'
+                                disabled={!settings.controller_vibration}
+                                aria-label={t('settings.input.vibrationStrength')}
+                                value={clampVibrationStrength(settings.controller_vibration_strength)}
+                                onChange={setVibrationStrength}
+                            />
+                            <span>{clampVibrationStrength(settings.controller_vibration_strength)}%</span>
+                            <Button
+                                label={t('settings.input.testVibration')}
+                                className='btn-small'
+                                onClick={() => { void testGamepadVibration(settings.controller_vibration ? settings.controller_vibration_strength : 0) }}
+                            />
+                        </span><br />
+                        <small>{t('settings.input.vibrationStrengthDescription')}</small>
                     </p>
 
                     <p>

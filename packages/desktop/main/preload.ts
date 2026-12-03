@@ -1,4 +1,4 @@
-import { contextBridge, ipcRenderer, shell } from 'electron'
+import { contextBridge, ipcRenderer } from 'electron'
 import pkg from '../package.json'
 import type { DeviceLogin } from '../device-login'
 
@@ -73,7 +73,7 @@ export const Preload = {
     },
 
     openExternal(url:string){
-        shell.openExternal(url)
+        return ipcRenderer.invoke('xenonstream:open-external', url)
     },
 
     getVersion(){

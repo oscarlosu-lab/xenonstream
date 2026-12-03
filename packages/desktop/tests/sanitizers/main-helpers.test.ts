@@ -70,6 +70,11 @@ jest.mock('express-http-proxy', () => ({
     default: jest.fn(() => jest.fn()),
 }))
 
+jest.mock('express-rate-limit', () => ({
+    __esModule: true,
+    default: jest.fn(() => jest.fn((_req: any, _res: any, next: any) => next?.())),
+}))
+
 import StreamManager from '../../main/helpers/streammanager'
 import Http from '../../main/helpers/http'
 import xboxWorker from '../../main/helpers/xboxWorker'
@@ -206,8 +211,9 @@ describe('Main helpers sanitizers', () => {
             ws: jest.fn((path: string, handler: Function) => {
                 wsHandlers[path] = handler
             }),
-            listen: jest.fn((_port: number, cb: Function) => {
-                cb()
+            listen: jest.fn((_port: number, _hostOrCb: any, cb?: Function) => {
+                const callback = typeof _hostOrCb === 'function' ? _hostOrCb : cb
+                callback?.()
                 return { close: jest.fn() }
             }),
         }

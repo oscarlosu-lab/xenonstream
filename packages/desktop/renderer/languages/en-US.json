@@ -111,7 +111,10 @@
                 "rightStickRight": "Right stick right",
                 "mouseSensitivity": "Mouse sensitivity",
                 "mouseSensitivityDescription": "Speed of the pointer of the console: lower it if it moves too fast. It applies the next time a stream is started.",
-                "keyboardMappingsTitle": "Keyboard mappings"
+                "keyboardMappingsTitle": "Keyboard mappings",
+                "vibrationStrength": "Vibration strength",
+                "vibrationStrengthDescription": "Scale controller rumble intensity from 0% to 100%",
+                "testVibration": "Test vibration"
             },
             "streaming": {
                 "pageTitle": "Settings: Streaming",
@@ -203,7 +206,27 @@
                 "upscalerModeCas": "AMD FidelityFX CAS (WebGL2)",
                 "upscalerModeFsr1": "AMD FSR 1.0 — EASU + RCAS (WebGL2)",
                 "upscalerSharpnessLabel": "Sharpness",
-                "upscalerDescription": "FSR 1.0 performs WebGL2 EASU spatial upscaling + RCAS sharpening. CAS adds halo-free sharpening. RTX VSR keeps hardware overlay clean for NVIDIA/Intel AI video super resolution."
+                "upscalerDescription": "FSR 1.0 performs WebGL2 EASU spatial upscaling + RCAS sharpening. CAS adds halo-free sharpening. RTX VSR keeps hardware overlay clean for NVIDIA/Intel AI video super resolution.",
+                "framePacingLabel": "Frame Pacing (RTP Clock)",
+                "framePacingDescription": "Smooths network burst jitter using RTP timestamps (Off keeps native minimum latency)",
+                "framePacingOff": "Off (Native Low Latency)",
+                "framePacingAuto": "Auto (Balanced, max 40 ms)",
+                "framePacingSmooth": "Smooth (Ultra-even, max 100 ms)",
+                "hdrLabel": "HDR Output (Inverse Tone Mapping)",
+                "hdrDescription": "Expands highlights for HDR displays (scRGB) or OLED/SDR screens (Pseudo-HDR)",
+                "hdrOff": "Off",
+                "hdrAuto": "Auto (Native on HDR, Pseudo on SDR)",
+                "hdrPseudo": "Pseudo-HDR (SDR / OLED)",
+                "hdrNative": "Native HDR (scRGB)",
+                "hdrPresetLabel": "HDR Preset",
+                "hdrPresetNatural": "Natural",
+                "hdrPresetBalanced": "Balanced",
+                "hdrPresetVivid": "Vivid",
+                "hdrPeakNitsLabel": "Display Peak Brightness",
+                "hdrHighlightBoostLabel": "Highlight Boost",
+                "hdrVibranceLabel": "HDR Vibrance",
+                "hdrWaylandLabel": "Native HDR on Linux (Wayland)",
+                "splitCompareLabel": "Compare A/B (Native vs Enhanced)"
             },
             "webUI": {
                 "pageTitle": "Settings: Web UI",
@@ -338,7 +361,12 @@
             "downloadBtn": "Download",
             "laterBtn": "Later",
             "updateChecker": "Update Checker",
-            "closeBtn": "Close"
+            "closeBtn": "Close",
+            "installNowBtn": "Install update",
+            "downloadingUpdate": "Downloading verified update...",
+            "verifyingIntegrity": "Verifying SHA-256 checksum...",
+            "integrityFailed": "Update integrity check failed (SHA-256 mismatch). Download aborted.",
+            "installerReadyLinux": "Verified installer is ready:"
         },
         "errors": {
             "failedToRetrieveUserProfile": "Error: Failed to retrieve user profile:",

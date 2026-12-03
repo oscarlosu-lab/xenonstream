@@ -22,6 +22,15 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="1.1.0" date="2026-12-04">
+      <description>
+        <ul>
+          <li>Security &amp; Sandbox: Electron sandbox enabled on main window, strict http/https openExternal allowlist, WebUI rate-limiting and 127.0.0.1 default bind with CSWSH origin validation, Electron 45.5.0, and electron-builder 26.18.0.</li>
+          <li>Stability &amp; Flatpak: StallWatchdog (~250 ms keyframe recovery), isolated catalog-cache.json, 20 s xal-node auth timeouts/retries, and Flatpak runtime Mesa 25.08 default with X11/Wayland launcher selection.</li>
+          <li>1-Click Verified Updater (SHA256SUMS.txt), vibration strength slider (0-100%) + Test button, Alt menu-bar suppression, RTP Frame Pacing (Off/Auto/Smooth), Native scRGB / Pseudo-HDR, and live A/B Split Compare.</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.0.0" date="2026-11-27">
       <description>
         <ul>

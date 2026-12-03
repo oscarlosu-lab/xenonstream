@@ -1,6 +1,7 @@
 import Application from '../application'
 import HTTP from './http'
 import Store from 'electron-store'
+import path from 'node:path'
 
 const CATALOG_BATCH_SIZE = 100
 const CATALOG_CONCURRENCY = 3
@@ -44,9 +45,30 @@ export default class TitleManager {
 
     constructor(application){
         this._application = application
-        // Share the application store: separate instances cache the file and overwrite each other's writes
-        this._store = application?._store ?? new Store()
+        // Keep the ~30 MB catalog cache out of config.json so main-process settings reads stay fast
+        const mainStore = application?._store
+        const cwd = typeof mainStore?.path === 'string' && mainStore.path.length > 0
+            ? path.dirname(mainStore.path)
+            : undefined
+        this._store = new Store(cwd ? { name: 'catalog-cache', cwd } : { name: 'catalog-cache' })
         this._http = new HTTP(this._application)
+
+        if (mainStore && mainStore !== this._store) {
+            try {
+                const legacyCache = mainStore.get?.('xcloud_catalog_cache')
+                if (legacyCache && typeof legacyCache === 'object' && Object.keys(legacyCache).length > 0) {
+                    const currentCache = this._store.get('xcloud_catalog_cache', {}) as Record<string, titleInfoArgs>
+                    if (!currentCache || Object.keys(currentCache).length === 0) {
+                        this._store.set('xcloud_catalog_cache', legacyCache)
+                    }
+                    mainStore.delete?.('xcloud_catalog_cache')
+                } else if (legacyCache !== undefined) {
+                    mainStore.delete?.('xcloud_catalog_cache')
+                }
+            } catch (error) {
+                this._application?.log?.('TitleManager', 'Unable to migrate legacy title cache:', error)
+            }
+        }
     }
 
     setCloudTitles(titles){

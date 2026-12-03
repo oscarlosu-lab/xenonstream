@@ -4,6 +4,44 @@ import { applyButtonRemap, GamepadButtonMap, sanitizeButtonRemap } from '../../s
 // Report type of vibration messages on the input channel (see Channel/Input in the library)
 const VIBRATION_REPORT = 128
 
+export function clampVibrationStrength(value: unknown): number {
+    if (typeof value !== 'number' || !Number.isFinite(value)) {
+        return 100
+    }
+    return Math.max(0, Math.min(100, Math.round(value)))
+}
+
+export async function testGamepadVibration(strength: number): Promise<boolean> {
+    if (typeof navigator === 'undefined' || typeof navigator.getGamepads !== 'function') {
+        return false
+    }
+    const scale = clampVibrationStrength(strength) / 100
+    if (scale <= 0) {
+        return false
+    }
+
+    const gamepads = navigator.getGamepads().filter((gamepad) => gamepad?.connected && gamepad.buttons.length >= 4)
+    let triggered = false
+    for (const gamepad of gamepads) {
+        const actuator = gamepad?.vibrationActuator as any
+        if (!actuator || typeof actuator.playEffect !== 'function') {
+            continue
+        }
+        try {
+            await actuator.playEffect(actuator.type, {
+                startDelay: 0,
+                duration: 220,
+                strongMagnitude: Math.min(1, 0.7 * scale),
+                weakMagnitude: Math.min(1, 0.7 * scale),
+            })
+            triggered = true
+        } catch {
+            // Ignore unsupported or disconnected actuators
+        }
+    }
+    return triggered
+}
+
 // The console only knows controller 0 until more are announced, but navigator.getGamepads() can
 // leave slot 0 empty (macOS with Electron 42 puts the first controller in slot 1 or 2).
 // Renumber the connected controllers 0, 1, 2... instead of sending the browser slot index.
@@ -13,11 +51,17 @@ export default class CompactGamepadDriver extends GamepadDriver {
     _runTimeout: ReturnType<typeof setTimeout>
     localCoopEnabled = false
     _buttonRemap: GamepadButtonMap = {}
+    _vibrationStrength = 100
 
-    constructor(options?: { localCoopEnabled?: boolean, buttonRemap?: GamepadButtonMap }){
+    constructor(options?: { localCoopEnabled?: boolean, buttonRemap?: GamepadButtonMap, vibrationStrength?: number }){
         super()
         this.localCoopEnabled = Boolean(options?.localCoopEnabled)
         this._buttonRemap = sanitizeButtonRemap(options?.buttonRemap)
+        this._vibrationStrength = clampVibrationStrength(options?.vibrationStrength)
+    }
+
+    setVibrationStrength(strength: number){
+        this._vibrationStrength = clampVibrationStrength(strength)
     }
 
     mapStateLabels(buttons, axes){
@@ -111,11 +155,16 @@ export default class CompactGamepadDriver extends GamepadDriver {
     }
 
     playVibration(data: DataView){
+        const scale = this._vibrationStrength / 100
+        if (scale <= 0) {
+            return
+        }
+
         const index = data.getUint8(3)
-        const leftMotor = data.getUint8(4) / 100
-        const rightMotor = data.getUint8(5) / 100
-        const leftTrigger = data.getUint8(6) / 100
-        const rightTrigger = data.getUint8(7) / 100
+        const leftMotor = Math.min(1, (data.getUint8(4) / 100) * scale)
+        const rightMotor = Math.min(1, (data.getUint8(5) / 100) * scale)
+        const leftTrigger = Math.min(1, (data.getUint8(6) / 100) * scale)
+        const rightTrigger = Math.min(1, (data.getUint8(7) / 100) * scale)
         const duration = data.getUint16(8, true)
         const delay = data.getUint16(10, true)
         let repeat = data.getUint8(12)
@@ -135,8 +184,16 @@ export default class CompactGamepadDriver extends GamepadDriver {
                 effect.leftTrigger = 0
                 effect.rightTrigger = 0
             }
-            actuator.playEffect(actuator.type, effect).catch(() => {
-                // Controller switched off or replaced meanwhile: nothing to do
+            Promise.resolve(actuator.playEffect(actuator.type, effect)).catch(() => {
+                // Defensive fallback for actuators that reject trigger-rumble fields
+                if (effect.leftTrigger > 0 || effect.rightTrigger > 0) {
+                    Promise.resolve(actuator.playEffect(actuator.type, {
+                        startDelay: 0,
+                        duration,
+                        strongMagnitude: leftMotor,
+                        weakMagnitude: rightMotor,
+                    })).catch(() => {})
+                }
             })
         }
 
