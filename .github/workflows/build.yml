@@ -221,7 +221,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, ubuntu-latest, windows-latest]
+        os: ${{ fromJSON((startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message || '', '[build]')) && '["macos-latest", "ubuntu-latest", "windows-latest"]' || '["ubuntu-latest", "windows-latest"]') }}
 
     steps:
       - name: Checkout Git repository
@@ -295,7 +295,8 @@ jobs:
   dependabot-merge:
     name: "Dependabot Auto-Merge Check"
     runs-on: ubuntu-latest
-    if: github.event_name == 'pull_request' && github.actor == 'dependabot[bot]' && github.event.pull_request.user.login == 'dependabot[bot]'
+    # Disabled: GitHub Actions is not permitted to approve PRs; Dependabot PRs are reviewed manually
+    if: false
     needs: [flatpak, release]
     permissions:
       pull-requests: write
