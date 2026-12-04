@@ -1,5 +1,4 @@
 import axios from 'axios'
-import { spawn } from 'node:child_process'
 import electron from 'electron'
 import fs from 'node:fs'
 import os from 'node:os'
@@ -11,6 +10,7 @@ import i18n from 'i18next'
 import { parseSafeExternalUrl } from './externalUrl'
 import {
     findSha256SumsAsset,
+    getLocalInstallerFileName,
     GithubReleaseObject,
     selectReleaseAsset,
     verifyDownloadedAsset,
@@ -142,25 +142,23 @@ async function downloadVerifyAndInstall(release: GithubReleaseObject, logger): P
         return
     }
 
-    const safeTag = release.tag_name.replace(/[^a-zA-Z0-9._-]/g, '_')
-    const tempDir = path.join(os.tmpdir(), `xenonstream-update-${safeTag}`)
-    await fs.promises.mkdir(tempDir, { recursive: true })
-
-    const safeAssetName = path.basename(asset.name)
-    const installerPath = path.join(tempDir, safeAssetName)
+    const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'xenonstream-update-'))
+    const assetLookupName = path.basename(asset.name)
+    const localFileName = getLocalInstallerFileName(assetLookupName, process.platform)
+    const installerPath = path.join(tempDir, localFileName)
 
     try {
-        logger?.log?.('updater', `Downloading SHA256SUMS.txt and ${safeAssetName}...`)
+        logger?.log?.('updater', `Downloading SHA256SUMS.txt and ${assetLookupName}...`)
         const { data: sumsText } = await axios.get<string>(sumsAsset.browser_download_url, {
             responseType: 'text',
             timeout: API_TIMEOUT_MS,
         })
 
         await downloadToFile(asset.browser_download_url, installerPath)
-        const verification = await verifyDownloadedAsset(installerPath, safeAssetName, String(sumsText))
+        const verification = await verifyDownloadedAsset(installerPath, assetLookupName, String(sumsText))
 
         if (!verification.ok) {
-            await fs.promises.unlink(installerPath).catch(() => {})
+            await fs.promises.rm(tempDir, { recursive: true, force: true }).catch(() => {})
             logger?.log?.('updater', 'SHA-256 verification failed:', verification)
             showDialog(
                 `${t('updater.integrityFailed')}\nExpected: ${verification.expected ?? 'missing'}\nActual: ${verification.actual}`,
@@ -169,26 +167,28 @@ async function downloadVerifyAndInstall(release: GithubReleaseObject, logger): P
             return
         }
 
-        logger?.log?.('updater', `Verified ${safeAssetName} SHA-256: ${verification.actual}`)
+        logger?.log?.('updater', `Verified ${assetLookupName} SHA-256: ${verification.actual}`)
 
         if (process.platform === 'win32') {
-            const child = spawn(installerPath, [], {
-                detached: true,
-                stdio: 'ignore',
-            })
-            child.unref()
+            const openError = await electron.shell.openPath(installerPath)
+            if (openError) {
+                throw new Error(`Failed to launch installer: ${openError}`)
+            }
             electron.app.quit()
         } else if (process.platform === 'darwin') {
-            await electron.shell.openPath(installerPath)
+            const openError = await electron.shell.openPath(installerPath)
+            if (openError) {
+                throw new Error(`Failed to open update image: ${openError}`)
+            }
         } else {
-            if (/\.appimage$/i.test(safeAssetName)) {
+            if (localFileName.endsWith('.AppImage')) {
                 await fs.promises.chmod(installerPath, 0o755)
             }
             electron.shell.showItemInFolder(installerPath)
             showDialog(`${t('updater.installerReadyLinux')}\n${installerPath}\nSHA-256: ${verification.actual}`)
         }
     } catch (error) {
-        await fs.promises.unlink(installerPath).catch(() => {})
+        await fs.promises.rm(tempDir, { recursive: true, force: true }).catch(() => {})
         logger?.log?.('updater', 'Update download/install failed:', error)
         showDialog(t('updater.unableToCheckForUpdates'), 'error')
     }

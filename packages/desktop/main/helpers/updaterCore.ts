@@ -100,6 +100,19 @@ export function selectReleaseAsset(
     return null
 }
 
+export function getLocalInstallerFileName(assetName: string, platform: NodeJS.Platform): string {
+    if (platform === 'win32') {
+        return 'XenonStream-Setup.exe'
+    }
+    if (platform === 'darwin') {
+        return 'XenonStream-Update.dmg'
+    }
+    if (/\.appimage$/i.test(assetName)) {
+        return 'XenonStream-Update.AppImage'
+    }
+    return 'XenonStream-Update.deb'
+}
+
 export function computeFileSha256(filePath: string): Promise<string> {
     return new Promise((resolve, reject) => {
         const hash = crypto.createHash('sha256')

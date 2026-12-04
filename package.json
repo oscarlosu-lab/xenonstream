@@ -15,5 +15,27 @@
   "workspaces": [
     "packages/desktop"
   ],
+  "resolutions": {
+    "**/nextron/@babel/core": "^7.29.6",
+    "**/anymatch/picomatch": "^2.3.2",
+    "**/test-exclude/glob": "^14.0.7",
+    "**/@jest/reporters/glob": "^14.0.7",
+    "**/jest-config/glob": "^14.0.7",
+    "**/jest-runtime/glob": "^14.0.7",
+    "**/@npmcli/map-workspaces/glob": "^14.0.7",
+    "**/@npmcli/package-json/glob": "^14.0.7",
+    "**/cacache/glob": "^14.0.7",
+    "**/npm/glob": "^14.0.7",
+    "**/app-builder-lib/minimatch": "^11.0.10",
+    "**/@electron/universal/minimatch": "^11.0.10",
+    "**/test-exclude/minimatch": "^11.0.10",
+    "**/@npmcli/arborist/minimatch": "^11.0.10",
+    "**/@npmcli/map-workspaces/minimatch": "^11.0.10",
+    "**/@tufjs/models/minimatch": "^11.0.10",
+    "**/ignore-walk/minimatch": "^11.0.10",
+    "**/libnpmdiff/minimatch": "^11.0.10",
+    "**/npm/minimatch": "^11.0.10",
+    "tar": "^8.1.2"
+  },
   "packageManager": "yarn@1.22.22+sha512.a6b2f7906b721bba3d67d4aff083df04dad64c399707841b7acf00f6b133b7ac24255f2652fa22ae3534329dc6180534e98d17432037ff6fd140556e2bb3137e"
 }

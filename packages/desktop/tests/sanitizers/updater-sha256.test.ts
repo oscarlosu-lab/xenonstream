@@ -5,6 +5,7 @@ import path from 'node:path'
 import {
     computeFileSha256,
     findSha256SumsAsset,
+    getLocalInstallerFileName,
     isTrustedReleaseDownloadUrl,
     parseSha256Sums,
     selectReleaseAsset,
@@ -89,5 +90,12 @@ invalid-line
         const tampered = await verifyDownloadedAsset(filePath, 'XenonStream-Setup-1.1.0.exe', sumsText)
         expect(tampered.ok).toBe(false)
         expect(tampered.actual).not.toBe(expectedHash)
+    })
+
+    it('returns constant taint-free local installer filenames even for adversarial asset names', () => {
+        expect(getLocalInstallerFileName('../../evil; calc.exe', 'win32')).toBe('XenonStream-Setup.exe')
+        expect(getLocalInstallerFileName('../../evil`whoami`.dmg', 'darwin')).toBe('XenonStream-Update.dmg')
+        expect(getLocalInstallerFileName('$(whoami).AppImage', 'linux')).toBe('XenonStream-Update.AppImage')
+        expect(getLocalInstallerFileName('../../evil; rm -rf /.deb', 'linux')).toBe('XenonStream-Update.deb')
     })
 })
