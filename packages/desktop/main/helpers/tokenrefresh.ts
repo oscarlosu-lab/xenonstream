@@ -1,5 +1,33 @@
 import Application from '../application'
 
+export function isStreamingTokenExpired(token: any, nowMs = Date.now(), skewMs = 60_000): boolean {
+    if (!token || typeof token !== 'object') {
+        return false
+    }
+    let expiresAtMs: number | undefined
+    if (typeof token.getDateValidUntil === 'function') {
+        const until = token.getDateValidUntil()
+        if (until instanceof Date && !Number.isNaN(until.getTime())) {
+            expiresAtMs = until.getTime()
+        }
+    }
+    if (expiresAtMs === undefined) {
+        const rawExp = token.data?.expiration ?? token.data?.notAfter
+        if (typeof rawExp === 'number' && Number.isFinite(rawExp)) {
+            expiresAtMs = rawExp < 1e12 ? rawExp * 1000 : rawExp
+        } else if (typeof rawExp === 'string' && rawExp.trim() !== '') {
+            const parsed = Date.parse(rawExp)
+            if (!Number.isNaN(parsed)) {
+                expiresAtMs = parsed
+            }
+        }
+    }
+    if (expiresAtMs === undefined) {
+        return false
+    }
+    return expiresAtMs - skewMs <= nowMs
+}
+
 // True when an API call failed because its token was refused (HTTP 401).
 // xCloudApi rejects with { status }, xbox-webapi with an Error whose message contains the indented JSON details ("statuscode": 401).
 export function isUnauthorizedError(error:unknown):boolean {

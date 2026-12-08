@@ -151,7 +151,7 @@ in vec2 v_rawUv;
 out vec4 fragColor;
 ${HDR_AND_SPLIT_GLSL_SNIPPET}
 float luma(vec3 c) {
-    return dot(c, vec3(0.299, 0.587, 0.114));
+    return dot(c, vec3(0.2126, 0.7152, 0.0722));
 }
 
 void main() {
@@ -167,7 +167,7 @@ void main() {
 
     float minL = luma(minRGB);
     float maxL = luma(maxRGB);
-    float amp = clamp(min(minL, 1.0 - maxL) / max(maxL, 1e-5), 0.0, 1.0);
+    float amp = clamp(min(minL, 1.0 - maxL) / max(maxL, 1e-4), 0.0, 1.0);
     amp = sqrt(amp);
 
     float peak = -1.0 / mix(8.0, 5.0, clamp(u_sharpness, 0.0, 1.0));
@@ -190,7 +190,7 @@ in vec2 v_uv;
 out vec4 fragColor;
 
 float luma(vec3 c) {
-    return dot(c, vec3(0.299, 0.587, 0.114));
+    return dot(c, vec3(0.2126, 0.7152, 0.0722));
 }
 
 void easuSet(inout vec2 dir, inout float len, vec2 pp, bool biS, bool biT, bool biU, bool biV,

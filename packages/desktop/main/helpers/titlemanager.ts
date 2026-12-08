@@ -5,6 +5,27 @@ import path from 'node:path'
 
 const CATALOG_BATCH_SIZE = 100
 const CATALOG_CONCURRENCY = 3
+const CATALOG_COLLATOR = new Intl.Collator(undefined, { sensitivity: 'base', numeric: true })
+
+export function compareTitleNames(a: string, b: string): number {
+    return CATALOG_COLLATOR.compare(a, b)
+}
+
+export function extractProductDetails(raw: any): titleInfoArgs | undefined {
+    if (!raw || typeof raw !== 'object') {
+        return undefined
+    }
+    if (raw.product && typeof raw.product === 'object' && (raw.product.XCloudTitleId || raw.product.StoreId || raw.product.ProductTitle)) {
+        return raw.product as titleInfoArgs
+    }
+    if (raw.productInfo && typeof raw.productInfo === 'object' && (raw.productInfo.XCloudTitleId || raw.productInfo.StoreId || raw.productInfo.ProductTitle)) {
+        return raw.productInfo as titleInfoArgs
+    }
+    if (raw.XCloudTitleId || raw.StoreId || raw.ProductTitle) {
+        return raw as titleInfoArgs
+    }
+    return undefined
+}
 
 interface titleInfoArgs {
     ProductTitle: string;
@@ -209,7 +230,8 @@ export default class TitleManager {
     }
 
     populateTitleInfo(titleInfo:Record<string, titleInfoArgs> | titleInfoArgs[]){
-        for(const product of Object.values(titleInfo)){
+        for(const entry of Object.values(titleInfo)){
+            const product = extractProductDetails(entry)
             if(!product){
                 continue
             }

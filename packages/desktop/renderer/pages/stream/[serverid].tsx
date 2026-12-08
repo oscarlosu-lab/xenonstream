@@ -7,6 +7,7 @@ import { useSettings } from '../../context/userContext'
 import StreamComponent from '../../components/ui/streamcomponent'
 import StreamPreload from '../../components/ui/streampreload'
 import Ipc from '../../lib/ipc'
+import { parseKeepaliveDisconnect } from '../../../shared/disconnectReason'
 import CompactGamepadDriver from '../../lib/gamepaddriver'
 import { setMouseSensitivity } from '../../lib/mousesensitivitypatch'
 import { applyKeyboardSticks } from '../../lib/keyboardsticks'
@@ -354,6 +355,16 @@ function Stream() {
                             sessionId: sessionId,
                         }).then((result) => {
                             console.log('StartStream keepalive:', result)
+                            const disconnectInfo = parseKeepaliveDisconnect(result)
+                            if (disconnectInfo.disconnected) {
+                                console.warn('StartStream server-initiated disconnect:', disconnectInfo.reason, disconnectInfo.rawReason ?? '')
+                                if (keepaliveInterval !== undefined) {
+                                    clearInterval(keepaliveInterval)
+                                    keepaliveInterval = undefined
+                                }
+                                connStatus.innerText = disconnectInfo.reason
+                                xPlayer.close()
+                            }
                         }).catch((error) => {
                             console.error('Failed to send keepalive. Error details:\n'+JSON.stringify(error))
                         })

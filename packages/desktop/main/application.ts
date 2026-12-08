@@ -4,6 +4,7 @@ import Store from 'electron-store'
 import { randomUUID } from 'crypto'
 import Debug from 'debug'
 import { createWindow, xboxWorker, updater } from './helpers'
+import { ensureMinimumVisibleSize } from './helpers/create-window'
 import { parseDevServerPort } from './helpers/devServerUrl'
 import { parseSafeExternalUrl } from './helpers/externalUrl'
 import { formatInstanceWindowTitle, parseStartupFlags, resolveInstanceUserDataPath, StartupFlags } from './helpers/instanceProfile'
@@ -62,6 +63,8 @@ export default class Application {
         if (process.platform === 'linux') {
             enabledFeatures.push('VaapiVideoDecoder', 'VaapiVideoDecodeLinuxGL', 'UseOzonePlatform')
             ElectronApp.commandLine.appendSwitch('ozone-platform-hint', 'auto')
+        } else if (process.platform === 'darwin') {
+            ElectronApp.commandLine.appendSwitch('disable-features', 'XboxUseGameControllerDataFetcherMac')
         }
         // Let WebRTC offer H.265 for receiving (and enable Linux VA-API/Wayland when on Linux)
         ElectronApp.commandLine.appendSwitch('enable-features', enabledFeatures.join(','))
@@ -84,6 +87,7 @@ export default class Application {
                 if (this._mainWindow.isMinimized()) {
                     this._mainWindow.restore()
                 }
+                ensureMinimumVisibleSize(this._mainWindow, 1280, 800)
                 this._mainWindow.show()
                 this._mainWindow.focus()
             }
@@ -202,7 +206,12 @@ export default class Application {
         })
 
         ElectronApp.on('activate', () => {
-            (this._mainWindow !== undefined) ? this._mainWindow.show() : this.openMainWindow()
+            if (this._mainWindow !== undefined) {
+                ensureMinimumVisibleSize(this._mainWindow, 1280, 800)
+                this._mainWindow.show()
+            } else {
+                this.openMainWindow()
+            }
         })
         ElectronApp.on('before-quit', () => this._isQuitting = true)
     }

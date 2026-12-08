@@ -6,6 +6,22 @@ import {
 import Store from 'electron-store'
 import path from 'node:path'
 
+export function shouldRestoreTinyWindowSize(width: number, height: number): boolean {
+    return !Number.isFinite(width) || !Number.isFinite(height) || width <= 16 || height <= 16
+}
+
+export function ensureMinimumVisibleSize(
+    win: BrowserWindow | undefined,
+    fallbackWidth = 1280,
+    fallbackHeight = 800,
+): void {
+    if (!win || win.isDestroyed()) return
+    const [width, height] = win.getSize()
+    if (shouldRestoreTinyWindowSize(width, height)) {
+        win.setSize(fallbackWidth, fallbackHeight)
+    }
+}
+
 export default (windowName: string, options: BrowserWindowConstructorOptions): BrowserWindow => {
     const key = 'window-state'
     const name = `window-state-v2-${windowName}`
