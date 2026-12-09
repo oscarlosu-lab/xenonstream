@@ -22,6 +22,15 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="1.1.1" date="2026-12-08">
+      <description>
+        <ul>
+          <li>xCloud Disconnect Reasons: Improved disconnect diagnostics and error surfacing for xCloud sessions.</li>
+          <li>Video &amp; Display: Corrected Rec. 709 luma matrix in GPU video pipeline.</li>
+          <li>Platform Resilience: Improved macOS Steam Input / gamepad compatibility and Wayland window restore state handling.</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.1.0" date="2026-12-04">
       <description>
         <ul>

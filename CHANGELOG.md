@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.1.1 (2026-12-08) — Streaming, Colorimetry & Platform Resilience
+- **xCloud Disconnect Diagnostics (`xCloudPlayer`)**: Improved handling and surfacing of xCloud disconnect reasons during session teardown.
+- **Video Colorimetry (`lib/videoPipeline`)**: Corrected Rec. 709 luma coefficients in GPU shader/color processing.
+- **macOS & Wayland Resilience**: Improved macOS Steam Input / gamepad handling and hardened Wayland window restore behavior (`Electron 45.5.0`, all sanitizer & xCloud tests passing).
+
 ## v1.1.0 (2026-12-04) — Security, Resilience, Frame Pacing & HDR
 
 ### Security & Sandbox Hardening

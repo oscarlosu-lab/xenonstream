@@ -15,7 +15,7 @@ _DISCLAIMER: XenonStream is not affiliated with Microsoft, Xbox, or Moonlight. A
 
 ---
 
-## Key Features (`v1.1.0`)
+## Key Features (`v1.1.1`)
 
 | Area | Capabilities |
 |---|---|
@@ -34,7 +34,7 @@ See [CHANGELOG.md](CHANGELOG.md), [NOTICE](NOTICE), and [the project website](ht
 
 Download the latest release from [GitHub Releases](https://github.com/oscarlosu-lab/xenonstream/releases/latest):
 
-- **Windows**: `XenonStream-Setup-1.1.0.exe` (NSIS installer) or `XenonStream-1.1.0-win.zip` (portable).
+- **Windows**: `XenonStream-Setup-1.1.1.exe` (NSIS installer) or `XenonStream-1.1.1-win.zip` (portable).
 - **Linux / Steam Deck**: `.AppImage`, `.deb`, or `.flatpak` (`io.github.oscarlosu_lab.xenonstream`).
 - **macOS**: Universal `.dmg` (Apple Silicon + Intel).
 - **Compile from source**: see [Local Development](#local-development).
