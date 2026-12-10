@@ -16,16 +16,16 @@ _DISCLAIMER: XenonStream is not affiliated with Microsoft, Xbox, or Moonlight. A
 
 ---
 
-## Key Features (`v1.1.1`)
+## Key Features (`v1.2.0`)
 
 | Area | Capabilities |
 |---|---|
 | **LAN Quality & Codecs** | Private-IPv4 `host`-first UDP ICE sorting + TCP fallback, low-latency WebRTC receivers (`playoutDelayHint=0`, `contentHint='motion'`), **`StallWatchdog`** (~250 ms decode-stall keyframe recovery), **720p / 1080p / 1440p** selector, unlimited bitrate (`0` = no SDP cap), **H.264 / HEVC (`H.265`) / AV1** codec selector with H.264 High fallback + `video/rtx`/`red`/`ulpfec` preserved, real-time **GPU Video Pipeline** (**AMD FSR 1.0 EASU+RCAS** & **AMD FidelityFX CAS** in WebGL2, **NVIDIA RTX VSR / Intel VSR Passthrough**, **Clarity Boost**, **RTP-clock Frame Pacing** `Off/Auto/Smooth`, **Native scRGB / Pseudo-HDR** + **Live A/B Split Compare** — all *Off* by default), configurable **Remote Play public port** (`remote_port` & per-console overrides), and Windows `ABOVE_NORMAL` stream priority. |
 | **Linux, Steam Deck & macOS** | Linux **VA-API** hardware video decoding (`VaapiVideoDecoder`, `VaapiVideoDecodeLinuxGL`) + **Wayland** (`UseOzonePlatform`, runtime Mesa `25.08` default with `XENONSTREAM_PATCHED_MESA=1` opt-in, launcher X11/Wayland selection) in AppImage, DEB, and Flatpak (`io.github.oscarlosu_lab.xenonstream`); **macOS Universal DMG** with microphone entitlements (`entitlements.mac.plist`) and system permission prompts. |
 | **Auth & Security** | Renderer **`sandbox: true`** + strict `http:`/`https:` IPC `openExternal` allowlist, **DPAPI / Keychain (`safeStorage`)** token encryption (`enc:v1:`), automatic **401 token refresh** + 20 s `xal-node` auth timeouts/retries, **Multi-Account** switcher, **Microsoft QR login**, isolated **Multi-Instance** profiles (`--profile=<name>`), **1-Click SHA-256 Verified Updater**, and hardened Express 5 Web UI (`127.0.0.1` default bind, rate-limiting, WS origin check). |
-| **Input & Co-op** | `CompactGamepadDriver` (standard pads prioritized first, hotplug, **0–100% vibration strength slider + Test button**, trigger-rumble fallback, clean loop stop), opt-in **Local Co-op** (up to 4 pads), opt-in **Touch Overlay** (*Standard / Racing / Minimal*), **Custom Button Remapping**, M&K mutual exclusivity + sensitivity slider + `Esc` = Xbox Home / `Shift+Esc` = `Esc`, standalone `Alt` menu-bar suppression, gamepad UI navigation, and toolbar ARIA/keyboard focus. |
+| **Input & Co-op** | `CompactGamepadDriver` (standard pads prioritized first, hotplug, **0–100% vibration strength slider + Test button**, trigger-rumble fallback, clean loop stop), **configurable Gamepad System Menu shortcut** (default `LB + RB + Menu` hold `400 ms`) + unified in-UI/in-stream overlay, **auto-focused zero-dead-zone Game Pass gamepad navigation**, **cross-platform Gyroscope aiming** (Steam Deck / DualSense / Switch Pro via WebHID, Gamepad Pose & DeviceMotion → Right Stick or Mouse), opt-in **Local Co-op** (up to 4 pads), opt-in **Touch Overlay** (*Standard / Racing / Minimal*), **Custom Button Remapping**, M&K mutual exclusivity + sensitivity slider + `Esc` = Xbox Home / `Shift+Esc` = `Esc`, and standalone `Alt` suppression. |
 | **Streaming UX & Diagnostics** | **Obsidian Neon Emerald-Cyan UI**, **instant-collapse top bar chevron (`▲`/`▼`)**, live **`✨` Pipeline popover** (Upscaler + HDR + Frame Pacing + A/B Split), **draggable 36px green real-time FPS HUD** (`F9` toggle, `<fps>FPS`, `z-index: 100`, viewport-clamped), persisted stream volume, instant **PNG Screenshots** (`p` / camera button), **In-Game Text Entry & Dialogs** (`ShowVirtualKeyboard` / `ShowMessageDialog`), hide/show video toggle, on-demand `StreamDebug`, `stream-path.log` with 5 MB rotation, and **`chrome://gpu`** + **`chrome://webrtc-internals`**. |
-| **Audio, Library & i18n** | Live **Audio Output (`setSinkId`) & Microphone** selector, Console **Power On/Off/Refresh** buttons, resilient xCloud library with isolated **`catalog-cache.json`** (~30 MB off `config.json`), **Game Pass** filter + 250 ms debounce, opt-in **Discord Rich Presence**, **13 languages**, **Electron `45.5.0`**, and **122 automated tests**. |
+| **Audio, Library & i18n** | Live **Audio Output (`setSinkId`) & Microphone** selector, Console **Power On/Off/Refresh** buttons, resilient xCloud library with isolated **`catalog-cache.json`** (~30 MB off `config.json`), **Game Pass** filter + 250 ms debounce, opt-in **Discord Rich Presence**, **16 languages** (incl. Arabic RTL & `EN ↔ System` quick toggle), **Electron `45.5.0`**, and **138 automated tests**. |
 
 See [CHANGELOG.md](CHANGELOG.md), [NOTICE](NOTICE), and [the project website](https://oscarlosu-lab.github.io/xenonstream/) for full details.
 
@@ -35,7 +35,7 @@ See [CHANGELOG.md](CHANGELOG.md), [NOTICE](NOTICE), and [the project website](ht
 
 Download the latest release from [GitHub Releases](https://github.com/oscarlosu-lab/xenonstream/releases/latest):
 
-- **Windows**: `XenonStream-Setup-1.1.1.exe` (NSIS installer) or `XenonStream-1.1.1-win.zip` (portable).
+- **Windows**: `XenonStream-Setup-1.2.0.exe` (NSIS installer) or `XenonStream-1.2.0-win.zip` (portable).
 - **Linux / Steam Deck**: `.AppImage`, `.deb`, or `.flatpak` (`io.github.oscarlosu_lab.xenonstream`).
 - **macOS**: Universal `.dmg` (Apple Silicon + Intel).
 - **Compile from source**: see [Local Development](#local-development).
@@ -46,6 +46,8 @@ Download the latest release from [GitHub Releases](https://github.com/oscarlosu-
 
 | Key / Shortcut | Action |
 |---|---|
+| `LB + RB + Menu` (hold `400 ms`, configurable) | Open / close XenonStream System Menu (UI & stream) |
+| `B` / `LB` / `RB` (UI) | Back / close modal, and Previous / Next library page |
 | `F9` | Toggle draggable real-time FPS HUD |
 | `~` | Toggle on-demand Debug stats panel |
 | `p` | Capture PNG screenshot to `Pictures\XenonStream` |

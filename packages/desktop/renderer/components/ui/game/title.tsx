@@ -7,33 +7,26 @@ interface GameTitleProps {
     name: string;
     src: string;
     titleId: string;
+    initialFocus?: boolean;
 }
 
 function GameTitle({
     name,
     src,
     titleId,
+    initialFocus = false,
 }: GameTitleProps) {
     const { t } = useTranslation()
-    // const [clientHeight, setClientHeight] = React.useState(0);
-
-    React.useEffect(() => {
-        // Mount
-
-        return () => {
-            // Unmount
-        }
-    })
 
     return (
         <React.Fragment>
             <div className='component_gametitle'>
-                <div className='component_gametitle_infopage'>
-                    <Link href={ '/xcloud/info/'+titleId } title={t("page.xCloudLibrary.viewGamePageIcon")}><i className="fa-solid fa-info" /></Link>
-                </div>
-
-                <Link href={ `/stream/xcloud_${ titleId }` }>
-
+                <Link
+                    href={ `/stream/xcloud_${ titleId }` }
+                    className="component_gametitle_link"
+                    data-gamepad-tile="true"
+                    data-gamepad-initial-focus={ initialFocus ? '' : undefined }
+                >
                     <Image src={ src } alt={ name } width='280' height='280' style={{
                         width: 140,
                         height: 140,
@@ -42,6 +35,10 @@ function GameTitle({
 
                     <div className='component_gametitle_title'><p>{ name }</p></div>
                 </Link>
+
+                <div className='component_gametitle_infopage'>
+                    <Link href={ '/xcloud/info/'+titleId } title={t("page.xCloudLibrary.viewGamePageIcon")}><i className="fa-solid fa-info" /></Link>
+                </div>
             </div>
         </React.Fragment>
     )

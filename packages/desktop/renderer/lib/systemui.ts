@@ -46,6 +46,8 @@ function showTextInputOverlay(
 
     const overlay = document.createElement('div')
     overlay.setAttribute('data-xenonstream-systemui', 'virtual-keyboard')
+    overlay.setAttribute('role', 'dialog')
+    overlay.setAttribute('aria-modal', 'true')
     overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:999999;display:flex;align-items:center;justify-content:center;'
 
     const box = document.createElement('div')
@@ -70,6 +72,7 @@ function showTextInputOverlay(
     const cancelBtn = document.createElement('button')
     cancelBtn.className = 'btn'
     cancelBtn.textContent = 'Cancel'
+    cancelBtn.setAttribute('data-gamepad-cancel', '')
 
     const okBtn = document.createElement('button')
     okBtn.className = 'btn btn-primary'
@@ -137,6 +140,8 @@ function showMessageDialogOverlay(
 
     const overlay = document.createElement('div')
     overlay.setAttribute('data-xenonstream-systemui', 'message-dialog')
+    overlay.setAttribute('role', 'dialog')
+    overlay.setAttribute('aria-modal', 'true')
     overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:999999;display:flex;align-items:center;justify-content:center;'
 
     const box = document.createElement('div')
@@ -191,6 +196,9 @@ function showMessageDialogOverlay(
         const btn = document.createElement('button')
         btn.className = (index === content.CancelIndex) ? 'btn' : 'btn btn-primary'
         btn.textContent = labelText
+        if (index === content.CancelIndex) {
+            btn.setAttribute('data-gamepad-cancel', '')
+        }
         btn.onclick = () => finish(index)
         buttonRow.appendChild(btn)
     })
@@ -200,6 +208,7 @@ function showMessageDialogOverlay(
     box.appendChild(buttonRow)
     overlay.appendChild(box)
     document.body.appendChild(overlay)
+    ;(buttonRow.children?.[0] as HTMLElement | undefined)?.focus?.()
 }
 
 export function applySystemUiSupport() {

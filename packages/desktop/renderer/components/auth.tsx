@@ -50,7 +50,7 @@ function Auth({
         <React.Fragment>
             <div id="component_auth">
 
-                <div id="component_auth_modal">
+                <div id="component_auth_modal" role="dialog" aria-modal="true" aria-label={t('auth.windowTitle')}>
                     <div className="xs-auth-brand">
                         <Image src={ XenonStreamLogo } width="60" height="60" alt="XenonStream" className="xs-auth-logo" />
                         <div className="xs-auth-brand-text">
@@ -67,7 +67,7 @@ function Auth({
                                 <h1>{ t('auth.deviceLoginTitle') }</h1>
                                 <p>{ t('auth.deviceLoginInstructions') }</p>
                                 <code className="component_auth_device_code">{ deviceLogin.userCode }</code>
-                                <Button label={ t('auth.openDeviceLogin') } className="btn-primary" onClick={ () => window.XenonStream.openExternal(deviceLogin.verificationUri) } />
+                                <Button label={ t('auth.openDeviceLogin') } className="btn-primary" initialFocus={true} onClick={ () => window.XenonStream.openExternal(deviceLogin.verificationUri) } />
                             </div>
                         </div>
                     </Card> : isLoading === false ?
@@ -85,7 +85,7 @@ function Auth({
                                     {/* <p>
                                         {t('auth.loggingIn')}
                                     </p> */}
-                                    <Button label={t('auth.loginBtn')} className='btn-primary' onClick={ () => {
+                                    <Button label={t('auth.loginBtn')} className='btn-primary' initialFocus={true} onClick={ () => {
                                         startAuthFlow()
                                     } }></Button> &nbsp;
                                     <Button label={t('auth.logoutBtn')} className='btn' onClick={ () => {
@@ -101,7 +101,7 @@ function Auth({
                                 <p>
                                     {t('auth.pleaseAuthenticate')}
                                 </p>
-                                <Button label={t('auth.loginBtn')} className='btn-primary' onClick={ () => {
+                                <Button label={t('auth.loginBtn')} className='btn-primary' initialFocus={true} onClick={ () => {
                                     startAuthFlow()
                                 } }></Button> &nbsp;
                                 <Button label={t('auth.clearDataBtn')} className='btn' onClick={ () => {

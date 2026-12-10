@@ -2,23 +2,44 @@ import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 import { resolveAvailableLanguage } from "../../shared/languageMigration";
 
+import arSA from "../languages/ar-SA.json";
+import deDE from "../languages/de-DE.json";
+import enUS from "../languages/en-US.json";
+import esES from "../languages/es-ES.json";
+import frFR from "../languages/fr-FR.json";
+import hiIN from "../languages/hi-IN.json";
+import idID from "../languages/id-ID.json";
+import itIT from "../languages/it-IT.json";
+import jaJP from "../languages/ja-JP.json";
+import koKR from "../languages/ko-KR.json";
+import plPL from "../languages/pl-PL.json";
+import ptBR from "../languages/pt-BR.json";
+import ruRU from "../languages/ru-RU.json";
+import trTR from "../languages/tr-TR.json";
+import ukUA from "../languages/uk-UA.json";
+import zhCN from "../languages/zh-CN.json";
+
 // Language used when no translation matches or when a translation is missing
 const FALLBACK_LANGUAGE = "en-US";
 
-// Import all JSON files from the languages directory
-function importAllLanguages(): Record<string, { translation: any }> {
-  const resources: Record<string, { translation: any }> = {};
-  // @ts-ignore
-  const context = require.context("../languages", false, /\.json$/);
-  context.keys().forEach((key: string) => {
-    // Get the file name without extension
-    const langCode = key.replace("./", "").replace(".json", "");
-    resources[langCode] = context(key);
-  });
-  return resources;
-}
-
-const resources = importAllLanguages();
+const resources: Record<string, { translation: any }> = {
+  "ar-SA": arSA,
+  "de-DE": deDE,
+  "en-US": enUS,
+  "es-ES": esES,
+  "fr-FR": frFR,
+  "hi-IN": hiIN,
+  "id-ID": idID,
+  "it-IT": itIT,
+  "ja-JP": jaJP,
+  "ko-KR": koKR,
+  "pl-PL": plPL,
+  "pt-BR": ptBR,
+  "ru-RU": ruRU,
+  "tr-TR": trTR,
+  "uk-UA": ukUA,
+  "zh-CN": zhCN,
+};
 
 let isInitStarted = false;
 

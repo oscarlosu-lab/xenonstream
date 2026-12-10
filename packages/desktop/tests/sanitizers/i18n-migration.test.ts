@@ -1,6 +1,6 @@
 import fs from 'fs'
 import path from 'path'
-import { normalizeLanguageCode, resolveAvailableLanguage } from '../../shared/languageMigration'
+import { isRtlLanguage, normalizeLanguageCode, resolveAvailableLanguage } from '../../shared/languageMigration'
 
 describe('i18n legacy language migration', () => {
     const available = ['en-US', 'es-ES', 'fr-FR', 'de-DE', 'it-IT']
@@ -27,34 +27,45 @@ describe('i18n legacy language migration', () => {
         expect(resolveAvailableLanguage('Greenlight_Spanish', ['en-US'], ['sv-SE'])).toBe('en-US')
     })
 
-    it('keeps all 13 locale files nested strictly under translation with upscaler and bar-toggle keys', () => {
+    it('keeps all 16 locale files nested strictly under translation with 0 BOM and 100% key parity', () => {
         const langDir = path.join(__dirname, '..', '..', 'renderer', 'languages')
-        const files = fs.readdirSync(langDir).filter((f) => f.endsWith('.json'))
-        expect(files).toHaveLength(13)
+        const files = fs.readdirSync(langDir).filter((f) => f.endsWith('.json')).sort()
+        expect(files).toHaveLength(16)
 
-        const requiredVideoAudioKeys = [
-            'upscalerLabel',
-            'upscalerModeOff',
-            'upscalerModeRtxVsr',
-            'upscalerModeClarity',
-            'upscalerModeCas',
-            'upscalerModeFsr1',
-            'upscalerSharpnessLabel',
-            'upscalerDescription',
+        const requiredLocales = [
+            'ar-SA.json', 'de-DE.json', 'en-US.json', 'es-ES.json',
+            'fr-FR.json', 'hi-IN.json', 'id-ID.json', 'it-IT.json',
+            'ja-JP.json', 'ko-KR.json', 'pl-PL.json', 'pt-BR.json',
+            'ru-RU.json', 'tr-TR.json', 'uk-UA.json', 'zh-CN.json',
         ]
-        const requiredStreamKeys = ['hideMenuBar', 'showMenuBar', 'upscalerTitle']
+        expect(files).toEqual(requiredLocales)
+
+        const collectLeaves = (obj: Record<string, any>, prefix = ''): string[] => {
+            const out: string[] = []
+            for (const key of Object.keys(obj).sort()) {
+                const next = prefix ? `${prefix}.${key}` : key
+                if (obj[key] && typeof obj[key] === 'object' && !Array.isArray(obj[key])) {
+                    out.push(...collectLeaves(obj[key], next))
+                } else {
+                    out.push(next)
+                }
+            }
+            return out
+        }
+
+        const enParsed = JSON.parse(fs.readFileSync(path.join(langDir, 'en-US.json'), 'utf8'))
+        const enLeaves = collectLeaves(enParsed.translation)
 
         for (const file of files) {
-            const parsed = JSON.parse(fs.readFileSync(path.join(langDir, file), 'utf8'))
+            const raw = fs.readFileSync(path.join(langDir, file), 'utf8')
+            expect(raw.startsWith('\uFEFF')).toBe(false)
+            const parsed = JSON.parse(raw)
             expect(Object.keys(parsed)).toEqual(['translation'])
-            for (const key of requiredVideoAudioKeys) {
-                expect(typeof parsed.translation.settings.videoAudio[key]).toBe('string')
-                expect(parsed.translation.settings.videoAudio[key].length).toBeGreaterThan(0)
-            }
-            for (const key of requiredStreamKeys) {
-                expect(typeof parsed.translation.streamWindow[key]).toBe('string')
-                expect(parsed.translation.streamWindow[key].length).toBeGreaterThan(0)
-            }
+            expect(collectLeaves(parsed.translation)).toEqual(enLeaves)
         }
+
+        expect(isRtlLanguage('ar-SA')).toBe(true)
+        expect(isRtlLanguage('en-US')).toBe(false)
+        expect(resolveAvailableLanguage('', ['en-US', 'zh-CN'], ['zh-Hans'])).toBe('zh-CN')
     })
 })

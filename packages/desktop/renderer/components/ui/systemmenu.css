@@ -1,0 +1,121 @@
+div#xenonstream_system_menu {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    background: rgba(4, 8, 12, 0.78);
+    backdrop-filter: blur(18px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+div#xenonstream_system_menu_panel {
+    width: min(680px, 94vw);
+    max-height: 88vh;
+    overflow-y: auto;
+    background: linear-gradient(160deg, rgba(10, 20, 28, 0.98) 0%, rgba(6, 12, 17, 0.98) 100%);
+    border: 1px solid rgba(74, 222, 128, 0.42);
+    border-radius: 16px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72), 0 0 32px rgba(16, 185, 129, 0.16);
+    padding: 22px 24px;
+    color: #f8fafc;
+}
+
+div.xs-sysmenu-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 14px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid rgba(74, 222, 128, 0.2);
+}
+
+div.xs-sysmenu-title-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+div.xs-sysmenu-title-group h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    color: #ecfdf5;
+}
+
+span.xs-sysmenu-shortcut-badge {
+    display: inline-block;
+    font-size: 12px;
+    color: #67e8f9;
+    opacity: 0.9;
+}
+
+div.xs-sysmenu-section {
+    margin-bottom: 16px;
+}
+
+div.xs-sysmenu-section h3 {
+    margin: 0 0 10px 0;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #94a3b8;
+}
+
+div.xs-sysmenu-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 10px;
+}
+
+div.xs-sysmenu-grid .btn {
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+div.xs-sysmenu-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+div.xs-sysmenu-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+div.xs-sysmenu-row label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #e2e8f0;
+}
+
+div.xs-sysmenu-row select,
+div.xs-sysmenu-row input[type="range"] {
+    min-width: 210px;
+    background: rgba(9, 17, 24, 0.9);
+    border: 1px solid rgba(74, 222, 128, 0.28);
+    border-radius: 8px;
+    padding: 8px 10px;
+    color: #f8fafc;
+    accent-color: #22d3ee;
+}
+
+div.xs-sysmenu-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding-top: 14px;
+    margin-top: 8px;
+    border-top: 1px solid rgba(74, 222, 128, 0.16);
+}

@@ -6,7 +6,13 @@ div.component_gametitle {
     transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-div.component_gametitle:hover {
+div.component_gametitle a.component_gametitle_link {
+    display: block;
+    border-radius: 12px;
+}
+
+div.component_gametitle:hover,
+div.component_gametitle:focus-within {
     transform: translateY(-3px) scale(1.03);
     box-shadow: 0 10px 24px rgba(16, 185, 129, 0.28);
 }
@@ -22,7 +28,8 @@ div.component_gametitle_unentitled img {
     transition: opacity 0.2s ease-in-out;
 }
 
-div.component_gametitle_unentitled:hover img {
+div.component_gametitle_unentitled:hover img,
+div.component_gametitle_unentitled:focus-within img {
     opacity: 0.65;
 }
 
@@ -40,7 +47,8 @@ div.component_gametitle div.component_gametitle_title {
     transition: opacity 0.2s ease-in-out;
 }
 
-div.component_gametitle:hover div.component_gametitle_title {
+div.component_gametitle:hover div.component_gametitle_title,
+div.component_gametitle:focus-within div.component_gametitle_title {
     opacity: 1;
 }
 
@@ -56,7 +64,8 @@ div.component_gametitle div.component_gametitle_title p {
     right: 6px;
 }
 
-div.component_gametitle:hover div.component_gametitle_title p {
+div.component_gametitle:hover div.component_gametitle_title p,
+div.component_gametitle:focus-within div.component_gametitle_title p {
     color: #ffffff;
 }
 
@@ -73,7 +82,8 @@ div.component_gametitle div.component_gametitle_infopage {
     transition: opacity 0.2s ease-in-out;
 }
 
-div.component_gametitle:hover div.component_gametitle_infopage {
+div.component_gametitle:hover div.component_gametitle_infopage,
+div.component_gametitle:focus-within div.component_gametitle_infopage {
     opacity: 1;
 }
 

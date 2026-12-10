@@ -8,11 +8,13 @@ import Header from '../components/header'
 import Footer from '../components/footer'
 import Auth from '../components/auth'
 import SidebarFriends from '../components/sidebar/friends'
+import SystemMenuOverlay from '../components/ui/systemmenu'
 import useGamepadNavigation from '../lib/use-gamepad-navigation'
+import { GamepadComboHoldDetector, clampMenuShortcutHoldMs, normalizeMenuShortcutPreset } from '../../shared/gamepadShortcut'
 import type { DeviceLogin } from '../../device-login'
 import '../lib/i18n'
 
-import { UserProvider } from '../context/userContext'
+import { UserProvider, useSettings } from '../context/userContext'
 import { LanguageProvider } from '../context/languageContext'
 
 import {
@@ -20,12 +22,79 @@ import {
     QueryClientProvider,
 } from 'react-query'
 
+function GamepadControllerShell({ children }: { children: React.ReactNode }) {
+    const router = useRouter()
+    const { settings } = useSettings()
+    const [appMenuOpen, setAppMenuOpen] = React.useState(false)
+    const isStreaming = router.pathname.startsWith('/stream/')
+    const shortcutPreset = normalizeMenuShortcutPreset(settings.input_menu_shortcut)
+    const holdMs = clampMenuShortcutHoldMs(settings.input_menu_shortcut_hold_ms)
+
+    const handleBack = React.useCallback(() => {
+        if (appMenuOpen) {
+            setAppMenuOpen(false)
+            return
+        }
+        if (router.pathname !== '/home' && router.pathname !== '/') {
+            router.back()
+        }
+    }, [appMenuOpen, router])
+
+    useGamepadNavigation(router.isReady && !isStreaming, {
+        routeKey: router.asPath,
+        menuShortcutPreset: shortcutPreset,
+        onBack: handleBack,
+    })
+
+    React.useEffect(() => {
+        if (isStreaming) {
+            setAppMenuOpen(false)
+        }
+    }, [isStreaming])
+
+    React.useEffect(() => {
+        if (!router.isReady || shortcutPreset === 'disabled' || typeof navigator === 'undefined' || !navigator.getGamepads) {
+            return
+        }
+        const detector = new GamepadComboHoldDetector()
+        const timer = window.setInterval(() => {
+            if (document.hidden || !document.hasFocus()) {
+                detector.reset()
+                return
+            }
+            const res = detector.update(navigator.getGamepads(), shortcutPreset, holdMs, performance.now())
+            if (res.triggered) {
+                if (isStreaming) {
+                    window.dispatchEvent(new CustomEvent('xenonstream:toggle-system-menu'))
+                } else {
+                    setAppMenuOpen((prev) => !prev)
+                }
+            }
+        }, 32)
+        return () => {
+            window.clearInterval(timer)
+        }
+    }, [router.isReady, isStreaming, shortcutPreset, holdMs])
+
+    return (
+        <React.Fragment>
+            {children}
+            {!isStreaming ? (
+                <SystemMenuOverlay
+                    mode="app"
+                    open={appMenuOpen}
+                    onClose={() => setAppMenuOpen(false)}
+                />
+            ) : null}
+        </React.Fragment>
+    )
+}
+
 
 // This default export is required in a new `pages/_app.js` file.
 export default function MyApp({ Component, pageProps }) {
     const router = useRouter()
     const [queryClient] = React.useState(() => new QueryClient())
-    useGamepadNavigation(router.isReady && !router.pathname.startsWith('/stream/'))
 
     const [loggedIn, setLoginState] = React.useState(false)
     const [prevUserState, setPrevUserState] = React.useState({
@@ -170,7 +239,9 @@ export default function MyApp({ Component, pageProps }) {
                 <QueryClientProvider client={queryClient}>
                     <UserProvider>
                         <LanguageProvider>
-                            {appBody}
+                            <GamepadControllerShell>
+                                {appBody}
+                            </GamepadControllerShell>
                         </LanguageProvider>
                     </UserProvider>
                 </QueryClientProvider>

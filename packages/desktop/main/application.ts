@@ -7,6 +7,7 @@ import { createWindow, xboxWorker, updater } from './helpers'
 import { ensureMinimumVisibleSize } from './helpers/create-window'
 import { parseDevServerPort } from './helpers/devServerUrl'
 import { parseSafeExternalUrl } from './helpers/externalUrl'
+import { registerGyroHidPermissions } from './helpers/hidPermissions'
 import { formatInstanceWindowTitle, parseStartupFlags, resolveInstanceUserDataPath, StartupFlags } from './helpers/instanceProfile'
 import { setMainLanguage } from './helpers/i18n'
 import Authentication from './authentication'
@@ -305,6 +306,7 @@ export default class Application {
             height: 800,
             ...windowOptions,
         })
+        registerGyroHidPermissions(this._mainWindow.webContents.session)
 
         // Prevent standalone Alt from opening/focusing the OS menu bar during gameplay
         this._mainWindow.setMenuBarVisibility(false)

@@ -45,7 +45,13 @@
                 "logout": "Abmelden",
                 "version": "Version",
                 "website": "Webseite",
-                "websiteLinkTitle": "Öffne Link in externem Browser"
+                "websiteLinkTitle": "Öffne Link in externem Browser",
+                "quickToggleLanguage": "EN ↔ System"
+            },
+            "common": {
+                "resetDefaultsBtn": "Auf Standard zurücksetzen",
+                "resetDefaultsConfirm": "Die Einstellungen auf dieser Seite auf die Standardwerte zurücksetzen?",
+                "savedNotice": "Gespeichert"
             },
             "accounts": {
                 "title": "Konten",
@@ -80,8 +86,17 @@
                 "title": "Eingabe",
                 "enableVibration": "Vibration aktivieren",
                 "enableTouch": "Toucheingabe aktivieren",
+                "touchLayoutPresetLabel": "Touch Layout Preset",
+                "touchLayoutPresetValueStandard": "Standard",
+                "touchLayoutPresetValueRacing": "Racing",
+                "touchLayoutPresetValueMinimal": "Minimal",
                 "enableMouseKeyboard": "Maus & Tastatur aktivieren",
                 "legacyWarning": "Maus & Tastatur und Tastatur zu Gamepad können nicht gleichzeitig aktiv sein",
+                "enableLocalCoop": "Enable local co-op (multi-controller)",
+                "enableLocalCoopDescription": "Allow up to 4 connected controllers during Remote Play sessions (opt-in so extra devices do not join automatically)",
+                "gamepadRemapTitle": "Gamepad Button Remapping",
+                "gamepadRemapDescription": "Remap physical controller buttons to any Xbox button (applied live inside the gamepad driver).",
+                "gamepadRemapReset": "Reset button remapping",
                 "enableLegacy": "Aktiviere Tastatur zu Gamepad",
                 "enableLegacyDescription": "Deaktivierung dieser Funktion hebt die Gamepad-Tastaturbelegung auf und gestattet nur die Steuerung per Gamepad.",
                 "controllerDetectedTitle": "Erkannte Controller",
@@ -100,12 +115,40 @@
                 "keyboardMappingsTitle": "Tastaturbelegungen",
                 "vibrationStrength": "Vibrationsstärke",
                 "vibrationStrengthDescription": "Controller-Vibration von 0% bis 100% skalieren",
-                "testVibration": "Vibration testen"
-            },
-            "common": {
-                "resetDefaultsBtn": "Auf Standard zurücksetzen",
-                "resetDefaultsConfirm": "Die Einstellungen auf dieser Seite auf die Standardwerte zurücksetzen?",
-                "savedNotice": "Gespeichert"
+                "testVibration": "Vibration testen",
+                "shortcutsTitle": "Controller- & System-Kürzel",
+                "shortcutsDescription": "Halte die gewählte Tastenkombination im Hauptmenü oder während des Streams gedrückt, um das XenonStream-Systemmenü ohne Spielstörung umzuschalten.",
+                "menuShortcutLabel": "Systemmenü-Kombination",
+                "menuShortcutPresetLbRbMenu": "LB + RB + Menu",
+                "menuShortcutPresetViewMenu": "View + Menu (Start + Select)",
+                "menuShortcutPresetLbRbView": "LB + RB + View",
+                "menuShortcutPresetLsRs": "LS + RS (L3 + R3)",
+                "menuShortcutPresetDisabled": "Deaktiviert",
+                "menuShortcutHoldLabel": "Haltedauer",
+                "menuShortcutHoldDescription": "Erforderliche Haltedauer vor dem Öffnen des Systemmenüs (200–1200 ms).",
+                "shortcutsReferenceTitle": "Aktive Kürzel",
+                "shortcutBackAction": "Zurück / Overlay schließen",
+                "gyroTitle": "Gyroskop-Zielen (Steam Deck / DualSense / Switch Pro)",
+                "gyroDescription": "Ordnet Bewegungssensoren (WebHID / Gamepad Pose / DeviceMotion) ohne native Treiber dem rechten Stick oder der Maus zu.",
+                "gyroModeLabel": "Gyro-Modus",
+                "gyroModeOff": "Aus",
+                "gyroModeRightStick": "Rechter Stick (Controller)",
+                "gyroModeMouse": "Maus (FPS / Zeiger)",
+                "gyroActivationLabel": "Gyro-Aktivierung",
+                "gyroActivationAlways": "Immer aktiv",
+                "gyroActivationLeftTrigger": "Linker Trigger (LT) halten",
+                "gyroActivationRightTrigger": "Rechter Trigger (RT) halten",
+                "gyroActivationEitherTrigger": "LT oder RT halten",
+                "gyroActivationLeftBumper": "Linken Bumper (LB) halten",
+                "gyroSensitivityLabel": "Gyro-Empfindlichkeit",
+                "gyroDeadzoneLabel": "Gyro-Totzone",
+                "gyroSmoothingLabel": "Gyro-Glättung",
+                "gyroInvertXLabel": "Gyro X invertieren",
+                "gyroInvertYLabel": "Gyro Y invertieren",
+                "gyroConnectBtn": "Gyro-Controller erkennen / koppeln",
+                "gyroStatusConnected": "Verbunden",
+                "gyroStatusDisconnected": "Noch kein WebHID-Gyro-Controller gekoppelt",
+                "gyroStatusUnsupported": "WebHID auf dieser Plattform nicht verfügbar"
             },
             "streaming": {
                 "pageTitle": "Einstellungen: Streaming",
@@ -119,6 +162,11 @@
                 "unlimitedLabel": "Unbegrenzt / Aus",
                 "mbpsLabel": "Mbps",
                 "setH264ProfileLabel": "Lege H.264-Profil fest",
+                "preferredCodecLabel": "Preferred Video Codec",
+                "preferredCodecValueH264": "H.264 (Default)",
+                "preferredCodecValueHEVC": "HEVC / H.265 (with H.264 fallback)",
+                "preferredCodecValueAV1": "AV1 (with H.264 fallback)",
+                "preferredCodecDescription": "Preferred video codec for WebRTC negotiation. Keeps H.264 fallback and RTX/RED/ULPFEC resilience active. In Remote Play the Xbox console may only send H.264: check codecId in the debug panel.",
                 "setH264ProfileValueAuto": "Automatisch aushandeln",
                 "setH264ProfileValueHigh": "Hoch",
                 "setH264ProfileValueMedium": "Mittel",
@@ -177,6 +225,8 @@
                 "forceLowResDescription": "(Diese Einstellung ist auf dem Steam Deck hilfreich und erlaubt der Anwendung, in einer niedrigen Auflösung dargestellt und mittels FSR skaliert zu werden.)",
                 "clarityBoostLabel": "Clarity Boost",
                 "clarityBoostDescription": "(Schärft das Stream-Video. Höhere Werte erhöhen Schärfe, Kontrast und Farbsättigung.)",
+                "fpsOverlayLabel": "Show real-time FPS & metrics overlay",
+                "fpsOverlayDescription": "(Displays live FPS, resolution, bitrate, RTT, packet loss, and codec in the corner. Toggle during stream with F9.)",
                 "audioTitle": "Audio",
                 "disableAudioLabel": "Audio deaktivieren",
                 "outputDeviceLabel": "Audioausgabegerät",
@@ -227,7 +277,11 @@
                 "portInvalid": "Der Port muss eine Zahl zwischen 1024 und 65535 sein."
             },
             "debug": {
-                "pageTitle": "Einstellungen: Fehlersuche"
+                "pageTitle": "Einstellungen: Fehlersuche",
+                "diagnosticsTitle": "Diagnostics",
+                "diagnosticsDescription": "Inspect hardware video decoding acceleration and live WebRTC stream metrics.",
+                "openGpuInfo": "Open GPU Info (chrome://gpu)",
+                "openWebrtcInternals": "Open WebRTC Internals"
             }
         },
         "page": {
@@ -236,7 +290,8 @@
                 "breadcrumb": "xCloud",
                 "recentGames": "Zuletzt gespielt",
                 "recentlyAdded": "Neu hinzugefügt",
-                "viewLibraryBtn": "Bibliothek anzeigen"
+                "viewLibraryBtn": "Bibliothek anzeigen",
+                "noRecentGames": "Noch keine kürzlich gespielten Spiele."
             },
             "xCloudLibrary": {
                 "pageTitle": "xCloud Bibliothek",
@@ -266,6 +321,9 @@
                 "poweringOff": "Wird ausgeschaltet...",
                 "powerOffConfirm": "{{name}} ausschalten? Ein laufendes Spiel wird beendet.",
                 "powerOffFailed": "Der Ausschaltbefehl konnte nicht an die Konsole gesendet werden.",
+                "sessionExpired": "Your Xbox session has expired. Please retry or sign in again.",
+                "loadFailed": "Could not load your consoles. Please check your connection and try again.",
+                "retryBtn": "Retry",
                 "powerOffTimeout": "Die Konsole hat sich nicht rechtzeitig ausgeschaltet. Prüfe den Status mit Aktualisieren.",
                 "powerOnUnavailable": "Die Konsole ist heruntergefahren: schalte sie mit ihrem eigenen Schalter ein.",
                 "warningLabel": "Warnung",
@@ -317,6 +375,9 @@
             "disableMic": "Deaktiviere Mikro",
             "audioDevicesTitle": "Audiogeräte",
             "debugTitle": "Fehlersuche",
+            "fpsOverlayTitle": "FPS & Metrics Overlay (F9)",
+            "toggleVideoTitle": "Hide / Show Video",
+            "screenshotTitle": "Take Screenshot",
             "itsTakingALittleLonger": "Es dauert noch einen Moment.. Dein Stream startet bald.",
             "startingConnection": "Verbindungsaufbau...",
             "connectingToConsole": "Verbinde mit Konsole...",
@@ -359,6 +420,21 @@
             "streamErrorResult": "Streaming-Fehler:",
             "details": "Details:",
             "failedToGetPlayerState": "Konnte Player-Status nicht abfragen. Details:"
+        },
+        "systemMenu": {
+            "title": "XenonStream-Systemmenü",
+            "closeBtn": "Schließen",
+            "resumeStreamBtn": "Fortsetzen",
+            "xboxGuideBtn": "Xbox-Guide (Nexus)",
+            "toggleToolbarBtn": "Obere Leiste umschalten",
+            "quickNavTitle": "Navigation",
+            "quickStreamTitle": "Stream-Steuerung",
+            "quickVideoTitle": "Audio- & Video-Pipeline",
+            "quickGyroTitle": "Gyroskop-Zielen",
+            "quitAppBtn": "XenonStream beenden",
+            "confirmQuitBtn": "Beenden bestätigen",
+            "confirmEndStreamBtn": "Stream-Ende bestätigen",
+            "shortcutHint": "Kürzel"
         }
     }
 }

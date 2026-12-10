@@ -10,7 +10,10 @@ import { STICK_KEYS } from '../../lib/stickkeys'
 import { MOUSE_SENSITIVITY_MAX, MOUSE_SENSITIVITY_MIN, normalizeMouseSensitivity } from '../../lib/mousesensitivity'
 import { defaultSettings } from '../../context/userContext.defaults'
 import { REMAPPABLE_BUTTONS, RemappableButton, sanitizeButtonRemap } from '../../../shared/gamepadRemap'
+import { clampMenuShortcutHoldMs, MENU_SHORTCUT_HOLD_MAX_MS, MENU_SHORTCUT_HOLD_MIN_MS, normalizeMenuShortcutPreset } from '../../../shared/gamepadShortcut'
+import { clampGyroDeadzone, clampGyroSensitivity, clampGyroSmoothing, normalizeGyroActivation, normalizeGyroMode } from '../../../shared/gyroProcessor'
 import { clampVibrationStrength, testGamepadVibration } from '../../lib/gamepaddriver'
+import { GyroDeviceStatus, requestGyroHidController } from '../../lib/gyroService'
 
 import { useTranslation } from 'react-i18next'
 
@@ -95,6 +98,7 @@ function KeySettings({keyConfigs, setKeyConfig}) {
 function SettingsInput() {
     const { settings, setSettings} = useSettings()
     const [ controllerPing, setControllerPing] = React.useState(0)
+    const [ gyroStatus, setGyroStatus ] = React.useState<GyroDeviceStatus | null>(null)
 
     const [controllerKeys, setControllerKeys] = React.useState(settings.input_mousekeyboard_config)
 
@@ -235,6 +239,15 @@ function SettingsInput() {
             input_newgamepad: defaultSettings.input_newgamepad,
             input_local_coop: defaultSettings.input_local_coop,
             input_gamepad_remap: {},
+            input_menu_shortcut: defaultSettings.input_menu_shortcut,
+            input_menu_shortcut_hold_ms: defaultSettings.input_menu_shortcut_hold_ms,
+            input_gyro_mode: defaultSettings.input_gyro_mode,
+            input_gyro_activation: defaultSettings.input_gyro_activation,
+            input_gyro_sensitivity: defaultSettings.input_gyro_sensitivity,
+            input_gyro_deadzone: defaultSettings.input_gyro_deadzone,
+            input_gyro_smoothing: defaultSettings.input_gyro_smoothing,
+            input_gyro_invert_x: defaultSettings.input_gyro_invert_x,
+            input_gyro_invert_y: defaultSettings.input_gyro_invert_y,
             input_mousekeyboard_config: cfg,
         })
     }
@@ -360,6 +373,181 @@ function SettingsInput() {
                                 })
                             })()
                         }
+                    </div>
+                </Card>
+
+                <Card>
+                    <div id="settings_gamepad_shortcuts">
+                    <h1>{t('settings.input.shortcutsTitle', 'Gamepad & System Shortcuts')}</h1>
+                    <p><small>{t('settings.input.shortcutsDescription', 'Hold the selected controller combo in the main UI or during streaming to toggle the XenonStream System Menu without interfering with games.')}</small></p>
+
+                    <p>
+                        <label htmlFor="setting-menu-shortcut">{t('settings.input.menuShortcutLabel', 'System Menu Combo')}</label>
+                        <select
+                            id="setting-menu-shortcut"
+                            value={normalizeMenuShortcutPreset(settings.input_menu_shortcut)}
+                            onChange={(e) => setSettings({ ...settings, input_menu_shortcut: normalizeMenuShortcutPreset(e.target.value) })}
+                        >
+                            <option value="lb_rb_menu">{t('settings.input.menuShortcutPresetLbRbMenu', 'LB + RB + Menu')}</option>
+                            <option value="view_menu">{t('settings.input.menuShortcutPresetViewMenu', 'View + Menu (Start + Select)')}</option>
+                            <option value="lb_rb_view">{t('settings.input.menuShortcutPresetLbRbView', 'LB + RB + View')}</option>
+                            <option value="ls_rs">{t('settings.input.menuShortcutPresetLsRs', 'LS + RS (L3 + R3)')}</option>
+                            <option value="disabled">{t('settings.input.menuShortcutPresetDisabled', 'Disabled')}</option>
+                        </select>
+                    </p>
+
+                    <p>
+                        <label htmlFor="setting-menu-shortcut-hold">{t('settings.input.menuShortcutHoldLabel', 'Combo Hold Duration')}</label>
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                            <input
+                                id="setting-menu-shortcut-hold"
+                                type="range"
+                                min={MENU_SHORTCUT_HOLD_MIN_MS}
+                                max={MENU_SHORTCUT_HOLD_MAX_MS}
+                                step="50"
+                                disabled={normalizeMenuShortcutPreset(settings.input_menu_shortcut) === 'disabled'}
+                                value={clampMenuShortcutHoldMs(settings.input_menu_shortcut_hold_ms)}
+                                onChange={(e) => setSettings({ ...settings, input_menu_shortcut_hold_ms: clampMenuShortcutHoldMs(Number(e.target.value)) })}
+                            />
+                            <span>{clampMenuShortcutHoldMs(settings.input_menu_shortcut_hold_ms)} ms</span>
+                        </span><br />
+                        <small>{t('settings.input.menuShortcutHoldDescription', 'Hold duration required before opening the System Menu (200–1200 ms).')}</small>
+                    </p>
+
+                    <h2 style={{ fontSize: '15px', marginBottom: '8px' }}>{t('settings.input.shortcutsReferenceTitle', 'Active Shortcuts')}</h2>
+                    <ul className="kv-list">
+                        <li><label>{t('settings.input.menuShortcutLabel', 'System Menu Combo')}:</label> {normalizeMenuShortcutPreset(settings.input_menu_shortcut)} ({clampMenuShortcutHoldMs(settings.input_menu_shortcut_hold_ms)} ms)</li>
+                        <li><label>B / Esc:</label> {t('settings.input.shortcutBackAction', 'Back / Close overlay')}</li>
+                        <li><label>F9:</label> {t('streamWindow.fpsOverlayTitle')}</li>
+                        <li><label>~ / P:</label> {t('streamWindow.debugTitle')} / {t('streamWindow.screenshotTitle')}</li>
+                    </ul>
+                    </div>
+                </Card>
+
+                <Card>
+                    <div id="settings_gyro">
+                    <h1>{t('settings.input.gyroTitle', 'Gyroscope Aiming (Steam Deck / DualSense / Switch Pro)')}</h1>
+                    <p><small>{t('settings.input.gyroDescription', 'Map controller motion sensors (WebHID / Gamepad Pose / DeviceMotion) to Right Stick or Mouse aiming without native drivers.')}</small></p>
+
+                    <p>
+                        <label htmlFor="setting-gyro-mode">{t('settings.input.gyroModeLabel', 'Gyro Mode')}</label>
+                        <select
+                            id="setting-gyro-mode"
+                            value={normalizeGyroMode(settings.input_gyro_mode)}
+                            onChange={(e) => setSettings({ ...settings, input_gyro_mode: normalizeGyroMode(e.target.value) })}
+                        >
+                            <option value="off">{t('settings.input.gyroModeOff', 'Off')}</option>
+                            <option value="right_stick">{t('settings.input.gyroModeRightStick', 'Right Stick (Controller)')}</option>
+                            <option value="mouse">{t('settings.input.gyroModeMouse', 'Mouse (FPS / Pointer)')}</option>
+                        </select>
+                    </p>
+
+                    <p>
+                        <label htmlFor="setting-gyro-activation">{t('settings.input.gyroActivationLabel', 'Gyro Activation')}</label>
+                        <select
+                            id="setting-gyro-activation"
+                            value={normalizeGyroActivation(settings.input_gyro_activation)}
+                            onChange={(e) => setSettings({ ...settings, input_gyro_activation: normalizeGyroActivation(e.target.value) })}
+                        >
+                            <option value="left_trigger">{t('settings.input.gyroActivationLeftTrigger', 'Hold Left Trigger (LT)')}</option>
+                            <option value="right_trigger">{t('settings.input.gyroActivationRightTrigger', 'Hold Right Trigger (RT)')}</option>
+                            <option value="left_or_right_trigger">{t('settings.input.gyroActivationEitherTrigger', 'Hold LT or RT')}</option>
+                            <option value="left_bumper">{t('settings.input.gyroActivationLeftBumper', 'Hold Left Bumper (LB)')}</option>
+                            <option value="always">{t('settings.input.gyroActivationAlways', 'Always On')}</option>
+                        </select>
+                    </p>
+
+                    <p>
+                        <label htmlFor="setting-gyro-sensitivity">{t('settings.input.gyroSensitivityLabel', 'Gyro Sensitivity')}</label>
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                            <input
+                                id="setting-gyro-sensitivity"
+                                type="range"
+                                min="10"
+                                max="300"
+                                step="5"
+                                value={clampGyroSensitivity(settings.input_gyro_sensitivity)}
+                                onChange={(e) => setSettings({ ...settings, input_gyro_sensitivity: clampGyroSensitivity(Number(e.target.value)) })}
+                            />
+                            <span>{clampGyroSensitivity(settings.input_gyro_sensitivity)}%</span>
+                        </span>
+                    </p>
+
+                    <p>
+                        <label htmlFor="setting-gyro-deadzone">{t('settings.input.gyroDeadzoneLabel', 'Gyro Deadzone')}</label>
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                            <input
+                                id="setting-gyro-deadzone"
+                                type="range"
+                                min="0"
+                                max="15"
+                                step="0.5"
+                                value={clampGyroDeadzone(settings.input_gyro_deadzone)}
+                                onChange={(e) => setSettings({ ...settings, input_gyro_deadzone: clampGyroDeadzone(Number(e.target.value)) })}
+                            />
+                            <span>{clampGyroDeadzone(settings.input_gyro_deadzone)} °/s</span>
+                        </span>
+                    </p>
+
+                    <p>
+                        <label htmlFor="setting-gyro-smoothing">{t('settings.input.gyroSmoothingLabel', 'Gyro Smoothing')}</label>
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                            <input
+                                id="setting-gyro-smoothing"
+                                type="range"
+                                min="0"
+                                max="80"
+                                step="5"
+                                value={clampGyroSmoothing(settings.input_gyro_smoothing)}
+                                onChange={(e) => setSettings({ ...settings, input_gyro_smoothing: clampGyroSmoothing(Number(e.target.value)) })}
+                            />
+                            <span>{clampGyroSmoothing(settings.input_gyro_smoothing)}%</span>
+                        </span>
+                    </p>
+
+                    <p>
+                        <label htmlFor="setting-gyro-invert-x">{t('settings.input.gyroInvertXLabel', 'Invert Gyro X')}</label>
+                        <span style={{ minWidth: 0 }}>
+                            <input
+                                id="setting-gyro-invert-x"
+                                type="checkbox"
+                                checked={Boolean(settings.input_gyro_invert_x)}
+                                onChange={(e) => setSettings({ ...settings, input_gyro_invert_x: e.target.checked })}
+                            />
+                        </span>
+                    </p>
+
+                    <p>
+                        <label htmlFor="setting-gyro-invert-y">{t('settings.input.gyroInvertYLabel', 'Invert Gyro Y')}</label>
+                        <span style={{ minWidth: 0 }}>
+                            <input
+                                id="setting-gyro-invert-y"
+                                type="checkbox"
+                                checked={Boolean(settings.input_gyro_invert_y)}
+                                onChange={(e) => setSettings({ ...settings, input_gyro_invert_y: e.target.checked })}
+                            />
+                        </span>
+                    </p>
+
+                    <p>
+                        <Button
+                            id="setting-gyro-connect"
+                            label={t('settings.input.gyroConnectBtn', 'Detect / Pair Gyro Controller')}
+                            className="btn-small"
+                            onClick={() => {
+                                void requestGyroHidController().then((status) => setGyroStatus(status))
+                            }}
+                        />
+                        {gyroStatus ? (
+                            <span style={{ marginLeft: '12px', fontSize: '13px', color: gyroStatus.connected ? '#4ade80' : '#94a3b8' }}>
+                                {gyroStatus.connected
+                                    ? `${t('settings.input.gyroStatusConnected', 'Connected')}: ${gyroStatus.deviceName}`
+                                    : (gyroStatus.supported
+                                        ? t('settings.input.gyroStatusDisconnected', 'No WebHID gyro controller paired yet')
+                                        : t('settings.input.gyroStatusUnsupported', 'WebHID unavailable on this platform'))}
+                            </span>
+                        ) : null}
+                    </p>
                     </div>
                 </Card>
 

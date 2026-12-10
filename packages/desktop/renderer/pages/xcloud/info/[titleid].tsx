@@ -61,8 +61,8 @@ function xCloudInfo() {
                         <Image src={ imageUrl(catalog?.Image_Poster?.URL) } alt={productName} width={ 640/4 } height={ 960/4 } /><br />
                         <br />
 
-                        {hasEntitlement ? <Link href={ '/stream/xcloud_'+router.query.titleid }>
-                            <Button label={ t('page.titleInfo.startStreamBtn') } className='btn-primary'></Button>
+                        {hasEntitlement ? <Link href={ '/stream/xcloud_'+router.query.titleid } data-gamepad-initial-focus="">
+                            <Button label={ t('page.titleInfo.startStreamBtn') } className='btn-primary' tabIndex={-1}></Button>
                         </Link> : <Button label={ t('page.titleInfo.purchaseRequiredBtn') } className='btn-primary' disabled={true}></Button>}
                     </div>
 

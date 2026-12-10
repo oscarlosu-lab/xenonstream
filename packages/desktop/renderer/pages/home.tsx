@@ -291,8 +291,8 @@ function Home() {
                                         </span> : <span></span>}
 
                                     <div style={ { display: 'flex', alignItems: 'center' } }>
-                                        <Link href={ `stream/${item.id}` }>
-                                            <Button className='btn-icon btn-primary' label={ <i className='fa-solid fa-play'></i> } title={t('page.myConsoles.startStreamBtn')} />
+                                        <Link href={ `stream/${item.id}` } data-gamepad-initial-focus={ i === 0 ? '' : undefined }>
+                                            <Button className='btn-icon btn-primary' tabIndex={-1} label={ <i className='fa-solid fa-play'></i> } title={t('page.myConsoles.startStreamBtn')} />
                                         </Link>
                                         <div style={ { marginLeft: '24px' } }>
                                             <Button className={ getPowerClass(isOn, isShutDown) }

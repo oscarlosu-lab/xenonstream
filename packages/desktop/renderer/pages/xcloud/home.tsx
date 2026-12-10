@@ -16,6 +16,9 @@ function xCloudHome() {
     const xCloudNewTitles = useQuery(['xCloudNewTitles', settings.xcloud_show_non_entitled], () => Ipc.send('xCloud', 'getNewTitles', { showNonEntitled: settings.xcloud_show_non_entitled }), { staleTime: 60*1000 })
     const xCloudRecentTitles = useQuery('xCloudRecentTitles', () => Ipc.send('xCloud', 'getRecentTitles'), { staleTime: 10*1000 })
 
+    const recentTitles = Array.isArray(xCloudRecentTitles.data) ? xCloudRecentTitles.data : []
+    const newTitles = Array.isArray(xCloudNewTitles.data) ? xCloudNewTitles.data : []
+
     return (
         <React.Fragment>
             <Head>
@@ -24,17 +27,26 @@ function xCloudHome() {
 
             <BreadcrumbBar>
                 <Link href="/xcloud/home">{t('page.xCloud.breadcrumb')}</Link>
-                {/* <Link href="/xcloud/library">Library</Link> */}
             </BreadcrumbBar>
 
-            <TitleRow titles={ (xCloudRecentTitles.isFetched) ? xCloudRecentTitles.data : [] }>{t('page.xCloud.recentGames')}</TitleRow>
-
-            <TitleRow titles={ (xCloudNewTitles.isFetched) ? xCloudNewTitles.data : [] }>
-                {t('page.xCloud.recentlyAdded')}&nbsp;
-                <Link href="/xcloud/library"><Button label={t('page.xCloud.viewLibraryBtn')} className='btn-small'></Button></Link>
+            <TitleRow
+                titles={ xCloudRecentTitles.isFetched ? recentTitles : [] }
+                loading={ !xCloudRecentTitles.isFetched }
+                initialFocusFirst={ recentTitles.length > 0 }
+            >
+                {t('page.xCloud.recentGames')}
             </TitleRow>
 
-            {/* } */}
+            <TitleRow
+                titles={ xCloudNewTitles.isFetched ? newTitles : [] }
+                loading={ !xCloudNewTitles.isFetched }
+                initialFocusFirst={ recentTitles.length === 0 }
+            >
+                {t('page.xCloud.recentlyAdded')}&nbsp;
+                <Link href="/xcloud/library">
+                    <Button label={t('page.xCloud.viewLibraryBtn')} className='btn-small' tabIndex={-1}></Button>
+                </Link>
+            </TitleRow>
 
         </React.Fragment>
     )

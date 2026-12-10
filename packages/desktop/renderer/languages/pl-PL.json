@@ -45,7 +45,13 @@
                 "logout": "Wyloguj się",
                 "version": "Wersja",
                 "website": "Strona",
-                "websiteLinkTitle": "Otwórz link w zewnętrznej przeglądarce"
+                "websiteLinkTitle": "Otwórz link w zewnętrznej przeglądarce",
+                "quickToggleLanguage": "EN ↔ System"
+            },
+            "common": {
+                "resetDefaultsBtn": "Przywróć domyślne",
+                "resetDefaultsConfirm": "Przywrócić ustawienia na tej stronie do wartości domyślnych?",
+                "savedNotice": "Zapisano"
             },
             "accounts": {
                 "title": "Konta",
@@ -80,8 +86,17 @@
                 "title": "Wejścia",
                 "enableVibration": "Włącz wibracje",
                 "enableTouch": "Włącz wejście Dotyku",
+                "touchLayoutPresetLabel": "Touch Layout Preset",
+                "touchLayoutPresetValueStandard": "Standard",
+                "touchLayoutPresetValueRacing": "Racing",
+                "touchLayoutPresetValueMinimal": "Minimal",
                 "enableMouseKeyboard": "Włącz Klawiaturę i Mysz",
                 "legacyWarning": "Klawiatura i Mysz oraz Klawiatura jako Kontroler nie mogą być włączone jednocześnie",
+                "enableLocalCoop": "Enable local co-op (multi-controller)",
+                "enableLocalCoopDescription": "Allow up to 4 connected controllers during Remote Play sessions (opt-in so extra devices do not join automatically)",
+                "gamepadRemapTitle": "Gamepad Button Remapping",
+                "gamepadRemapDescription": "Remap physical controller buttons to any Xbox button (applied live inside the gamepad driver).",
+                "gamepadRemapReset": "Reset button remapping",
                 "enableLegacy": "Włącz Klawiatura jako Kontroler",
                 "enableLegacyDescription": "Wyłączenie tej funkcji wyłączy mapowanie klawiatury do kontrolera i zezwala wyłącznie na sterowanie kontrolerem.",
                 "controllerDetectedTitle": "Wykryte kontrolery",
@@ -100,12 +115,40 @@
                 "keyboardMappingsTitle": "Mapowanie klawiatury",
                 "vibrationStrength": "Siła wibracji",
                 "vibrationStrengthDescription": "Skaluj intensywność wibracji kontrolera od 0% do 100%",
-                "testVibration": "Testuj wibracje"
-            },
-            "common": {
-                "resetDefaultsBtn": "Przywróć domyślne",
-                "resetDefaultsConfirm": "Przywrócić ustawienia na tej stronie do wartości domyślnych?",
-                "savedNotice": "Zapisano"
+                "testVibration": "Testuj wibracje",
+                "shortcutsTitle": "Skróty Kontrolera i Systemowe",
+                "shortcutsDescription": "Przytrzymaj wybraną kombinację w głównym menu lub podczas streamingu, aby przełączyć Menu Systemowe XenonStream bez zakłócania gry.",
+                "menuShortcutLabel": "Kombinacja Menu Systemowego",
+                "menuShortcutPresetLbRbMenu": "LB + RB + Menu",
+                "menuShortcutPresetViewMenu": "View + Menu (Start + Select)",
+                "menuShortcutPresetLbRbView": "LB + RB + View",
+                "menuShortcutPresetLsRs": "LS + RS (L3 + R3)",
+                "menuShortcutPresetDisabled": "Wyłączone",
+                "menuShortcutHoldLabel": "Czas przytrzymania",
+                "menuShortcutHoldDescription": "Wymagany czas przytrzymania przed otwarciem Menu Systemowego (200–1200 ms).",
+                "shortcutsReferenceTitle": "Aktywne Skróty",
+                "shortcutBackAction": "Wstecz / Zamknij",
+                "gyroTitle": "Celowanie Żyroskopem (Steam Deck / DualSense / Switch Pro)",
+                "gyroDescription": "Mapuje czujniki ruchu (WebHID / Gamepad Pose / DeviceMotion) na prawy drążek lub mysz bez natywnych sterowników.",
+                "gyroModeLabel": "Tryb Żyroskopu",
+                "gyroModeOff": "Wyłączony",
+                "gyroModeRightStick": "Prawy Drążek (Kontroler)",
+                "gyroModeMouse": "Mysz (FPS / Kursor)",
+                "gyroActivationLabel": "Aktywacja Żyroskopu",
+                "gyroActivationAlways": "Zawsze włączony",
+                "gyroActivationLeftTrigger": "Przytrzymaj Lewy Spust (LT)",
+                "gyroActivationRightTrigger": "Przytrzymaj Prawy Spust (RT)",
+                "gyroActivationEitherTrigger": "Przytrzymaj LT lub RT",
+                "gyroActivationLeftBumper": "Przytrzymaj Lewy Bumper (LB)",
+                "gyroSensitivityLabel": "Czułość Gyro",
+                "gyroDeadzoneLabel": "Martwa Strefa Gyro",
+                "gyroSmoothingLabel": "Wygładzanie Gyro",
+                "gyroInvertXLabel": "Odwróć Gyro X",
+                "gyroInvertYLabel": "Odwróć Gyro Y",
+                "gyroConnectBtn": "Wykryj / Sparuj Kontroler Gyro",
+                "gyroStatusConnected": "Połączono",
+                "gyroStatusDisconnected": "Nie sparowano kontrolera gyro WebHID",
+                "gyroStatusUnsupported": "WebHID niedostępny na tej platformie"
             },
             "streaming": {
                 "pageTitle": "Ustawienia: Strumieniowanie",
@@ -113,11 +156,17 @@
                 "description": "xHome i xCloud domyślnie nie wspierają więcej niż 20mbps. To ustawienie nie nadpisuje tego limitu.",
                 "xCloudStreamingBitrateLabel": "Bitrate Strumieniowania xCloud",
                 "xHomeStreamingBitrateLabel": "Bitrate Strumieniowania xHome",
-                "unlimitedLabel": "Nieskończony / Wył.",
-                "mbpsLabel": "mbps",
+                "showNonEntitledLabel": "Show games that require purchase",
                 "streamResolutionLabel": "Rozdzielczość streamu",
                 "streamResolutionDescription": "W trybie automatycznym konsola lub usługa w chmurze wybiera sama, jak dotąd: konsola ustawiona na 1440p lub 4K UHD przesyła obraz w 1440p. Aby uzyskać 1440p w xHome, ustaw rozdzielczość ekranu konsoli na 1440p lub 4K UHD; w xCloud potrzebny jest Game Pass Ultimate i obsługiwana gra.",
+                "unlimitedLabel": "Nieskończony / Wył.",
+                "mbpsLabel": "mbps",
                 "setH264ProfileLabel": "Ustaw Profil H.264",
+                "preferredCodecLabel": "Preferred Video Codec",
+                "preferredCodecValueH264": "H.264 (Default)",
+                "preferredCodecValueHEVC": "HEVC / H.265 (with H.264 fallback)",
+                "preferredCodecValueAV1": "AV1 (with H.264 fallback)",
+                "preferredCodecDescription": "Preferred video codec for WebRTC negotiation. Keeps H.264 fallback and RTX/RED/ULPFEC resilience active. In Remote Play the Xbox console may only send H.264: check codecId in the debug panel.",
                 "setH264ProfileValueAuto": "Autonegocjacja",
                 "setH264ProfileValueHigh": "Wysoki",
                 "setH264ProfileValueMedium": "Średni",
@@ -176,6 +225,8 @@
                 "forceLowResDescription": "(Ta opcja jest przydatna na Steam Decku i pozwala aplikacji renderować w niższej rozdzielczości aby dało się użyć FSR.)",
                 "clarityBoostLabel": "Clarity Boost",
                 "clarityBoostDescription": "(Wyostrza obraz wideo strumienia. Wyższe wartości zwiększają ostrość, kontrast i nasycenie kolorów.)",
+                "fpsOverlayLabel": "Show real-time FPS & metrics overlay",
+                "fpsOverlayDescription": "(Displays live FPS, resolution, bitrate, RTT, packet loss, and codec in the corner. Toggle during stream with F9.)",
                 "audioTitle": "Dźwięk",
                 "disableAudioLabel": "Wyłącz dźwięk",
                 "outputDeviceLabel": "Urządzenie wyjściowe audio",
@@ -226,7 +277,11 @@
                 "portInvalid": "Port musi być liczbą z zakresu od 1024 do 65535."
             },
             "debug": {
-                "pageTitle": "Ustawienia: Debugowanie"
+                "pageTitle": "Ustawienia: Debugowanie",
+                "diagnosticsTitle": "Diagnostics",
+                "diagnosticsDescription": "Inspect hardware video decoding acceleration and live WebRTC stream metrics.",
+                "openGpuInfo": "Open GPU Info (chrome://gpu)",
+                "openWebrtcInternals": "Open WebRTC Internals"
             }
         },
         "page": {
@@ -235,7 +290,8 @@
                 "breadcrumb": "xCloud",
                 "recentGames": "Ostatnie gry",
                 "recentlyAdded": "Ostatnio dodane",
-                "viewLibraryBtn": "Wyświetl Bibliotekę"
+                "viewLibraryBtn": "Wyświetl Bibliotekę",
+                "noRecentGames": "Brak ostatnich gier."
             },
             "xCloudLibrary": {
                 "pageTitle": "Biblioteka xCloud",
@@ -243,6 +299,8 @@
                 "breadcrumb2": "Biblioteka",
                 "title": "Biblioteka",
                 "searchPlaceholder": "Wyszukaj",
+                "gamePassOnly": "Game Pass Games",
+                "noGamesFound": "No games found",
                 "previousPageBtn": "Poprzednia Strona",
                 "nextPageBtn": "Następna Strona",
                 "viewGamePageIcon": "Wyświetl stronę gry"
@@ -263,6 +321,9 @@
                 "poweringOff": "Wyłączanie...",
                 "powerOffConfirm": "Wyłączyć {{name}}? Trwająca gra zostanie zamknięta.",
                 "powerOffFailed": "Nie udało się wysłać do konsoli polecenia wyłączenia.",
+                "sessionExpired": "Your Xbox session has expired. Please retry or sign in again.",
+                "loadFailed": "Could not load your consoles. Please check your connection and try again.",
+                "retryBtn": "Retry",
                 "powerOffTimeout": "Konsola nie wyłączyła się w odpowiednim czasie. Sprawdź jej stan przyciskiem Odśwież.",
                 "powerOnUnavailable": "Konsola jest wyłączona: włącz ją jej własnym przyciskiem.",
                 "warningLabel": "Ostrzeżenie",
@@ -278,7 +339,8 @@
                 "by": "od",
                 "descriptionTitle": "Opis",
                 "capabilitiesTitle": "Funkcje",
-                "startStreamBtn": "Uruchom Strumień"
+                "startStreamBtn": "Uruchom Strumień",
+                "purchaseRequiredBtn": "Purchase required"
             },
             "page404": {
                 "pageTitle": "Błąd",
@@ -313,6 +375,9 @@
             "disableMic": "Wyłącz mikrofon",
             "audioDevicesTitle": "Urządzenia audio",
             "debugTitle": "Debugowanie",
+            "fpsOverlayTitle": "FPS & Metrics Overlay (F9)",
+            "toggleVideoTitle": "Hide / Show Video",
+            "screenshotTitle": "Take Screenshot",
             "itsTakingALittleLonger": "Zajmie to chwilę dłużej.. Twój strumień może się rozpocząć za niedługo.",
             "startingConnection": "Rozpoczynanie połączenia...",
             "connectingToConsole": "Łączenie z konsolą...",
@@ -355,6 +420,21 @@
             "streamErrorResult": "Wynik błędu strumienia:",
             "details": "Szczegóły:",
             "failedToGetPlayerState": "Nie udało się uzyskać stanu gracza. Szczegóły błędu:"
+        },
+        "systemMenu": {
+            "title": "Menu Systemowe XenonStream",
+            "closeBtn": "Zamknij",
+            "resumeStreamBtn": "Wznów",
+            "xboxGuideBtn": "Przewodnik Xbox (Nexus)",
+            "toggleToolbarBtn": "Przełącz Górny Pasek",
+            "quickNavTitle": "Nawigacja",
+            "quickStreamTitle": "Sterowanie Streamem",
+            "quickVideoTitle": "Audio i Potok Wideo",
+            "quickGyroTitle": "Celowanie Żyroskopem",
+            "quitAppBtn": "Zamknij XenonStream",
+            "confirmQuitBtn": "Potwierdź Wyjście",
+            "confirmEndStreamBtn": "Potwierdź Koniec Streamu",
+            "shortcutHint": "Skrót"
         }
     }
 }

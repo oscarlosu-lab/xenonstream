@@ -1,6 +1,7 @@
 import React from 'react'
 
 interface ButtonProps {
+  id?: string;
   label: string | any;
   icon?: string;
   title?: string;
@@ -10,22 +11,33 @@ interface ButtonProps {
   autoBlur?: boolean;
   disabled?: boolean;
   className?: string;
+  tabIndex?: number;
+  initialFocus?: boolean;
+  dataGamepadCancel?: boolean;
+  dataGamepadPagePrev?: boolean;
+  dataGamepadPageNext?: boolean;
   onClick?: (e) => void;
 }
 
 function Button({
+    id,
     label,
     icon,
     title,
     ariaLabel,
     ariaExpanded,
     ariaControls,
-    autoBlur = true,
+    autoBlur = false,
     disabled,
     className,
+    tabIndex,
+    initialFocus,
+    dataGamepadCancel,
+    dataGamepadPagePrev,
+    dataGamepadPageNext,
     onClick,
 }: ButtonProps) {
-  
+
     if(label === undefined)
         label = 'Button'
 
@@ -34,11 +46,18 @@ function Button({
     return (
         <React.Fragment>
             <button
+                id={id}
+                type="button"
                 className={className}
                 title={title}
                 aria-label={ariaLabel}
                 aria-expanded={ariaExpanded}
                 aria-controls={ariaControls}
+                tabIndex={tabIndex}
+                data-gamepad-initial-focus={initialFocus ? '' : undefined}
+                data-gamepad-cancel={dataGamepadCancel ? '' : undefined}
+                data-gamepad-page-prev={dataGamepadPagePrev ? '' : undefined}
+                data-gamepad-page-next={dataGamepadPageNext ? '' : undefined}
                 onClick={onClick}
                 disabled={disabled}
                 onFocus={(e) => {

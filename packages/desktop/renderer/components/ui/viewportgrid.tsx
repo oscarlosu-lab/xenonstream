@@ -97,7 +97,7 @@ function ViewportGrid({
         const buttons = []
         const totalPages = Math.ceil(React.Children.count(children)/showItems)
 
-        buttons.push((<Button key="page_prev" onClick={ prevPage } disabled={page <= 0} className='btn-small' label={t('page.xCloudLibrary.previousPageBtn')}></Button>))
+        buttons.push((<Button key="page_prev" dataGamepadPagePrev={true} onClick={ prevPage } disabled={page <= 0} className='btn-small' label={t('page.xCloudLibrary.previousPageBtn')}></Button>))
         for(let i=1; i <= totalPages; i++){
             if(i === 1 || (i > (page-4) && i <= (page+5)) || i === totalPages){
                 buttons.push((<Button key={i} label={i.toString()} className={ page === (i-1) ? 'btn-small btn-primary': 'btn-small' } onClick={ () => {
@@ -109,7 +109,7 @@ function ViewportGrid({
                 }
             }
         }
-        buttons.push((<Button key="page_next" onClick={ nextPage } disabled={page >= totalPages-1} className='btn-small' label={t('page.xCloudLibrary.nextPageBtn')}></Button>))
+        buttons.push((<Button key="page_next" dataGamepadPageNext={true} onClick={ nextPage } disabled={page >= totalPages-1} className='btn-small' label={t('page.xCloudLibrary.nextPageBtn')}></Button>))
 
         return buttons
     }
@@ -156,7 +156,7 @@ function ViewportGrid({
                         // padding: 5,
                         // justifyContent: 'center',
                         // verticalAlign: 'middle'
-                    }}>{ React.cloneElement(child) }</div> )
+                    }}>{ React.isValidElement(child) && drawPagination && index === offset ? React.cloneElement(child as React.ReactElement<any>, { initialFocus: true }) : React.cloneElement(child as React.ReactElement<any>) }</div> )
                 }) }
             </div>
             { drawPagination === true ? <div id="component_viewportgrid_pagination">

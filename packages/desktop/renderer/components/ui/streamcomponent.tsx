@@ -9,6 +9,9 @@ import StreamFpsOverlay from './stream-fps-overlay'
 import Ipc from '../../lib/ipc'
 import AudioDeviceSelect from './audiodeviceselect'
 import TouchOverlay from './touchoverlay'
+import SystemMenuOverlay from './systemmenu'
+import useGamepadNavigation from '../../lib/use-gamepad-navigation'
+import { normalizeMenuShortcutPreset } from '../../../shared/gamepadShortcut'
 import { useAudioDevices, getMicStream } from '../../lib/audiodevices'
 import { useSharedStreamStats } from '../../lib/streamStats'
 import { useSettings } from '../../context/userContext'
@@ -79,9 +82,39 @@ function StreamComponent({
     barManuallyHiddenRef.current = barManuallyHidden
     const [barVisible, setBarVisible] = React.useState(true)
     const barVisibleRef = React.useRef(true)
+    const [streamMenuOpen, setStreamMenuOpen] = React.useState(false)
     const [pointerLocked, setPointerLocked] = React.useState(false)
     const pointerLockedRef = React.useRef(false)
     const lastMovementRef = React.useRef(Date.now())
+
+    const closeStreamMenu = React.useCallback(() => {
+        setStreamMenuOpen(false)
+    }, [])
+
+    useGamepadNavigation(streamMenuOpen, {
+        menuShortcutPreset: normalizeMenuShortcutPreset(settings.input_menu_shortcut),
+        onBack: closeStreamMenu,
+    })
+
+    React.useEffect(() => {
+        const onToggleMenu = () => {
+            setStreamMenuOpen((prev) => !prev)
+        }
+        window.addEventListener('xenonstream:toggle-system-menu', onToggleMenu)
+        return () => {
+            window.removeEventListener('xenonstream:toggle-system-menu', onToggleMenu)
+        }
+    }, [])
+
+    React.useEffect(() => {
+        const driver = (xPlayer as any)?._inputDriver
+        if (driver && typeof driver.setPaused === 'function') {
+            driver.setPaused(streamMenuOpen)
+        }
+        if (streamMenuOpen && typeof document !== 'undefined' && document.pointerLockElement && typeof document.exitPointerLock === 'function') {
+            document.exitPointerLock()
+        }
+    }, [xPlayer, streamMenuOpen])
 
 
 
@@ -349,14 +382,18 @@ function StreamComponent({
         xPlayer?.close?.()
     }
 
+    function endStreamDirect() {
+        const holder = document.getElementById('streamComponentHolder')
+        if (holder !== null) {
+            holder.replaceChildren()
+        }
+        onDisconnect?.()
+        xPlayer?.close?.()
+    }
+
     function endStream() {
         if (confirm(t("streamWindow.endStreamConfirmMessage"))) {
-            const holder = document.getElementById('streamComponentHolder')
-            if (holder !== null) {
-                holder.replaceChildren()
-            }
-            onDisconnect?.()
-            xPlayer?.close?.()
+            endStreamDirect()
         }
     }
 
@@ -598,6 +635,9 @@ function StreamComponent({
                             }}></Button> &nbsp;
                             <Button label={<i className="fa-solid fa-bug"></i>} title={t("streamWindow.debugTitle")} ariaLabel={t("streamWindow.debugTitle")} ariaExpanded={debugVisible} autoBlur={false} onClick={(e) => {
                                 e.target.blur(); toggleDebug()
+                            }}></Button> &nbsp;
+                            <Button label={<i className="fa-solid fa-sliders"></i>} title={t("systemMenu.title", "XenonStream System Menu")} ariaLabel={t("systemMenu.title", "XenonStream System Menu")} ariaExpanded={streamMenuOpen} autoBlur={false} className={streamMenuOpen ? 'btn-primary' : 'btn'} onClick={(e) => {
+                                e.target.blur(); setStreamMenuOpen((prev) => !prev)
                             }}></Button>
                         </div>
                     </div>
@@ -754,6 +794,29 @@ function StreamComponent({
                 </button>
 
                 {debugVisible && <StreamDebug player={xPlayer} sharedSnapshot={sharedStats} useSharedStats={true} />}
+
+                {streamMenuOpen ? (
+                    <SystemMenuOverlay
+                        mode="stream"
+                        open={streamMenuOpen}
+                        onClose={closeStreamMenu}
+                        onXboxGuide={() => onMenu?.()}
+                        onToggleGamebar={() => toggleGamebar()}
+                        volume={volume}
+                        onVolumeChange={handleVolumeChange}
+                        micStatus={micStatus}
+                        onToggleMic={toggleMic}
+                        fpsOverlayVisible={fpsOverlayVisible}
+                        onToggleFpsOverlay={() => setFpsOverlayVisible((v) => !v)}
+                        videoHidden={videoHidden}
+                        onToggleHideScreen={toggleHideScreen}
+                        onTakeScreenshot={takeScreenshot}
+                        debugVisible={debugVisible}
+                        onToggleDebug={toggleDebug}
+                        onDisconnect={streamDisconnect}
+                        onEndStreamDirect={endStreamDirect}
+                    />
+                ) : null}
             </div>
         </React.Fragment>
     )

@@ -1,5 +1,8 @@
 import GamepadDriver from 'xbox-xcloud-player/dist/Driver/Gamepad'
 import { applyButtonRemap, GamepadButtonMap, sanitizeButtonRemap } from '../../shared/gamepadRemap'
+import { DEFAULT_MENU_SHORTCUT_PRESET, GamepadMenuShortcutPreset, normalizeMenuShortcutPreset } from '../../shared/gamepadShortcut'
+import { DEFAULT_GYRO_CONFIG, GyroConfig, GyroProcessor, isGyroActiveForState, sanitizeGyroConfig } from '../../shared/gyroProcessor'
+import { GyroInputService } from './gyroService'
 
 // Report type of vibration messages on the input channel (see Channel/Input in the library)
 const VIBRATION_REPORT = 128
@@ -52,24 +55,82 @@ export default class CompactGamepadDriver extends GamepadDriver {
     localCoopEnabled = false
     _buttonRemap: GamepadButtonMap = {}
     _vibrationStrength = 100
+    _menuComboPreset: GamepadMenuShortcutPreset = DEFAULT_MENU_SHORTCUT_PRESET
+    _gyroConfig: GyroConfig = { ...DEFAULT_GYRO_CONFIG }
+    _gyroService: GyroInputService | null = null
+    _gyroProcessor = new GyroProcessor()
+    _paused = false
+    _sentNeutralWhilePaused = false
+    _unpauseGuardUntil = 0
+    _running = false
 
-    constructor(options?: { localCoopEnabled?: boolean, buttonRemap?: GamepadButtonMap, vibrationStrength?: number }){
+    constructor(options?: {
+        localCoopEnabled?: boolean
+        buttonRemap?: GamepadButtonMap
+        vibrationStrength?: number
+        menuComboPreset?: GamepadMenuShortcutPreset
+        gyroConfig?: Partial<GyroConfig>
+    }){
         super()
         this.localCoopEnabled = Boolean(options?.localCoopEnabled)
         this._buttonRemap = sanitizeButtonRemap(options?.buttonRemap)
         this._vibrationStrength = clampVibrationStrength(options?.vibrationStrength)
+        this._menuComboPreset = normalizeMenuShortcutPreset(options?.menuComboPreset)
+        this._gyroConfig = sanitizeGyroConfig(options?.gyroConfig as any)
     }
 
     setVibrationStrength(strength: number){
         this._vibrationStrength = clampVibrationStrength(strength)
     }
 
+    setMenuComboPreset(preset: GamepadMenuShortcutPreset){
+        this._menuComboPreset = normalizeMenuShortcutPreset(preset)
+    }
+
+    setGyroConfig(raw: Partial<Record<string, unknown>> | undefined){
+        this._gyroConfig = sanitizeGyroConfig(raw)
+        if (this._gyroConfig.mode === 'off') {
+            this._gyroService?.stop()
+            this._gyroService = null
+            this._gyroProcessor.reset()
+        } else if (this._running) {
+            if (!this._gyroService) {
+                this._gyroService = new GyroInputService()
+            }
+            this._gyroService.start()
+        }
+    }
+
+    setPaused(paused: boolean){
+        if (paused === this._paused) {
+            return
+        }
+        this._paused = paused
+        if (paused) {
+            this._sentNeutralWhilePaused = false
+            this._gyroProcessor.reset()
+        } else {
+            this._unpauseGuardUntil = performance.now() + 180
+        }
+    }
+
     mapStateLabels(buttons, axes){
         const state = super.mapStateLabels(buttons, axes)
+        // Upstream Gamepad.ts maps (buttons[8] && buttons[9]) to Nexus; suppress that when View+Menu is the XenonStream menu combo
+        if (this._menuComboPreset === 'view_menu' && !(buttons[16]?.value) && !this._shadowGamepad[0]?.Nexus) {
+            state.Nexus = 0
+        }
         return applyButtonRemap(state, this._buttonRemap)
     }
 
     start(){
+        this._running = true
+        if (this._gyroConfig.mode !== 'off') {
+            if (!this._gyroService) {
+                this._gyroService = new GyroInputService()
+            }
+            this._gyroService.start()
+        }
         this._activeGamepads = { 0: false, 1: false, 2: false, 3: false }
         this._activeGamepadsInterval = setInterval(() => {
             const control = this._application?.getChannelProcessor('control')
@@ -114,6 +175,10 @@ export default class CompactGamepadDriver extends GamepadDriver {
     }
 
     stop(){
+        this._running = false
+        this._gyroService?.stop()
+        this._gyroService = null
+        this._gyroProcessor.reset()
         super.stop()
         clearTimeout(this._runTimeout)
         for(const index in this._vibrationIntervals){
@@ -121,14 +186,89 @@ export default class CompactGamepadDriver extends GamepadDriver {
         }
     }
 
+    private neutralState(){
+        return {
+            GamepadIndex: 0,
+            Nexus: 0,
+            Menu: 0,
+            View: 0,
+            A: 0,
+            B: 0,
+            X: 0,
+            Y: 0,
+            DPadUp: 0,
+            DPadDown: 0,
+            DPadLeft: 0,
+            DPadRight: 0,
+            LeftShoulder: 0,
+            RightShoulder: 0,
+            LeftThumb: 0,
+            RightThumb: 0,
+            LeftTrigger: 0,
+            RightTrigger: 0,
+            LeftThumbXAxis: 0,
+            LeftThumbYAxis: 0,
+            RightThumbXAxis: 0,
+            RightThumbYAxis: 0,
+        }
+    }
+
     requestStates(){
+        if (this._paused) {
+            this._sentNeutralWhilePaused = true
+            return [this.neutralState()]
+        }
+
         const gamepads = this.connectedGamepads()
         const active = this.localCoopEnabled ? gamepads.slice(0, 4) : gamepads.slice(0, 1)
-        return active.map((gamepad, index) => {
+        const now = performance.now()
+        const inUnpauseGuard = now < this._unpauseGuardUntil
+
+        const states = active.map((gamepad, index) => {
             const state = this.mapStateLabels(gamepad.buttons, gamepad.axes)
             state.GamepadIndex = index
+            if (index === 0 && inUnpauseGuard) {
+                state.A = 0
+                state.B = 0
+                state.View = 0
+                state.Menu = 0
+                state.LeftShoulder = 0
+                state.RightShoulder = 0
+            }
             return state
         })
+
+        if (this._gyroConfig.mode !== 'off' && states[0] !== undefined) {
+            if (!this._gyroService) {
+                this._gyroService = new GyroInputService()
+                if (this._running) {
+                    this._gyroService.start()
+                }
+            }
+            const consumed = this._gyroService.consumeSample(active, now)
+            if (consumed) {
+                const gyroActive = isGyroActiveForState(states[0], this._gyroConfig.activation)
+                const out = this._gyroProcessor.process(consumed.sample, consumed.dtSec, this._gyroConfig, gyroActive)
+                if (this._gyroConfig.mode === 'right_stick') {
+                    states[0].RightThumbXAxis = Math.max(-1, Math.min(1, (states[0].RightThumbXAxis || 0) + out.stickX))
+                    states[0].RightThumbYAxis = Math.max(-1, Math.min(1, (states[0].RightThumbYAxis || 0) + out.stickY))
+                } else if (this._gyroConfig.mode === 'mouse' && (out.mouseX !== 0 || out.mouseY !== 0)) {
+                    const inputChannel = this._application?.getChannelProcessor('input')
+                    if (inputChannel && Array.isArray(inputChannel._mouseFrames)) {
+                        inputChannel._mouseFrames.push({
+                            X: out.mouseX,
+                            Y: out.mouseY,
+                            WheelX: 0,
+                            WheelY: 0,
+                            Buttons: 0,
+                            Relative: 0,
+                        })
+                    }
+                }
+            }
+        }
+
+        return states
     }
 
     // Vibration reports carry the console controller index, but the library looks it up in

@@ -45,7 +45,13 @@
                 "logout": "Cerrar sesión",
                 "version": "Versión",
                 "website": "Sitio web",
-                "websiteLinkTitle": "Abrir enlace en un navegador externo"
+                "websiteLinkTitle": "Abrir enlace en un navegador externo",
+                "quickToggleLanguage": "EN ↔ Sistema"
+            },
+            "common": {
+                "resetDefaultsBtn": "Restablecer valores predeterminados",
+                "resetDefaultsConfirm": "¿Restablecer los ajustes de esta página a sus valores predeterminados?",
+                "savedNotice": "Guardado"
             },
             "accounts": {
                 "title": "Cuentas",
@@ -109,12 +115,40 @@
                 "keyboardMappingsTitle": "Asignación de teclas",
                 "vibrationStrength": "Intensidad de vibración",
                 "vibrationStrengthDescription": "Ajusta la intensidad de vibración del mando del 0% al 100%",
-                "testVibration": "Probar vibración"
-            },
-            "common": {
-                "resetDefaultsBtn": "Restablecer valores predeterminados",
-                "resetDefaultsConfirm": "¿Restablecer los ajustes de esta página a sus valores predeterminados?",
-                "savedNotice": "Guardado"
+                "testVibration": "Probar vibración",
+                "shortcutsTitle": "Atajos de Mando y Sistema",
+                "shortcutsDescription": "Mantén pulsado el combo seleccionado en la interfaz principal o durante el stream para abrir/cerrar el Menú del Sistema de XenonStream sin interferir con el juego.",
+                "menuShortcutLabel": "Combo del Menú del Sistema",
+                "menuShortcutPresetLbRbMenu": "LB + RB + Menu",
+                "menuShortcutPresetViewMenu": "View + Menu (Start + Select)",
+                "menuShortcutPresetLbRbView": "LB + RB + View",
+                "menuShortcutPresetLsRs": "LS + RS (L3 + R3)",
+                "menuShortcutPresetDisabled": "Desactivado",
+                "menuShortcutHoldLabel": "Duración de pulsación",
+                "menuShortcutHoldDescription": "Tiempo que debes mantener el combo antes de abrir el Menú del Sistema (200–1200 ms).",
+                "shortcutsReferenceTitle": "Atajos Activos",
+                "shortcutBackAction": "Atrás / Cerrar menú",
+                "gyroTitle": "Apuntado por Giroscopio (Steam Deck / DualSense / Switch Pro)",
+                "gyroDescription": "Asigna los sensores de movimiento del mando (WebHID / Gamepad Pose / DeviceMotion) al stick derecho o al ratón sin drivers nativos.",
+                "gyroModeLabel": "Modo de Giroscopio",
+                "gyroModeOff": "Desactivado",
+                "gyroModeRightStick": "Stick Derecho (Mando)",
+                "gyroModeMouse": "Ratón (FPS / Puntero)",
+                "gyroActivationLabel": "Activación del Giroscopio",
+                "gyroActivationAlways": "Siempre activo",
+                "gyroActivationLeftTrigger": "Mantener Gatillo Izquierdo (LT)",
+                "gyroActivationRightTrigger": "Mantener Gatillo Derecho (RT)",
+                "gyroActivationEitherTrigger": "Mantener LT o RT",
+                "gyroActivationLeftBumper": "Mantener Botón LB",
+                "gyroSensitivityLabel": "Sensibilidad del Giroscopio",
+                "gyroDeadzoneLabel": "Zona Muerta / Umbral",
+                "gyroSmoothingLabel": "Suavizado",
+                "gyroInvertXLabel": "Invertir Eje X del Gyro",
+                "gyroInvertYLabel": "Invertir Eje Y del Gyro",
+                "gyroConnectBtn": "Detectar / Emparejar Mando Gyro",
+                "gyroStatusConnected": "Conectado",
+                "gyroStatusDisconnected": "Ningún mando gyro WebHID emparejado aún",
+                "gyroStatusUnsupported": "WebHID no disponible en esta plataforma"
             },
             "streaming": {
                 "pageTitle": "Configuración: Streaming",
@@ -256,7 +290,8 @@
                 "breadcrumb": "xCloud",
                 "recentGames": "Juegos recientes",
                 "recentlyAdded": "Añadidos recientemente",
-                "viewLibraryBtn": "Ver biblioteca"
+                "viewLibraryBtn": "Ver biblioteca",
+                "noRecentGames": "Aún no hay juegos recientes."
             },
             "xCloudLibrary": {
                 "pageTitle": "Biblioteca de xCloud",
@@ -385,6 +420,21 @@
             "streamErrorResult": "Resultado del error de streaming:",
             "details": "Detalles:",
             "failedToGetPlayerState": "Error al obtener el estado del jugador. Detalles del error:"
+        },
+        "systemMenu": {
+            "title": "Menú del Sistema XenonStream",
+            "closeBtn": "Cerrar",
+            "resumeStreamBtn": "Reanudar",
+            "xboxGuideBtn": "Guía Xbox (Nexus)",
+            "toggleToolbarBtn": "Mostrar / Ocultar Barra",
+            "quickNavTitle": "Navegación",
+            "quickStreamTitle": "Controles de Stream",
+            "quickVideoTitle": "Audio y Pipeline de Vídeo",
+            "quickGyroTitle": "Apuntado por Giroscopio",
+            "quitAppBtn": "Salir de XenonStream",
+            "confirmQuitBtn": "Confirmar Salida",
+            "confirmEndStreamBtn": "Confirmar Fin de Stream",
+            "shortcutHint": "Atajo"
         }
     }
 }

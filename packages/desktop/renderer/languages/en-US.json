@@ -45,7 +45,8 @@
                 "logout": "Logout",
                 "version": "Version",
                 "website": "Website",
-                "websiteLinkTitle": "Open link in external browser"
+                "websiteLinkTitle": "Open link in external browser",
+                "quickToggleLanguage": "EN ↔ System"
             },
             "common": {
                 "resetDefaultsBtn": "Reset to defaults",
@@ -114,7 +115,40 @@
                 "keyboardMappingsTitle": "Keyboard mappings",
                 "vibrationStrength": "Vibration strength",
                 "vibrationStrengthDescription": "Scale controller rumble intensity from 0% to 100%",
-                "testVibration": "Test vibration"
+                "testVibration": "Test vibration",
+                "shortcutsTitle": "Gamepad & System Shortcuts",
+                "shortcutsDescription": "Hold the selected controller combo in the main UI or during streaming to toggle the XenonStream System Menu without interfering with games.",
+                "menuShortcutLabel": "System Menu Combo",
+                "menuShortcutPresetLbRbMenu": "LB + RB + Menu",
+                "menuShortcutPresetViewMenu": "View + Menu (Start + Select)",
+                "menuShortcutPresetLbRbView": "LB + RB + View",
+                "menuShortcutPresetLsRs": "LS + RS (L3 + R3)",
+                "menuShortcutPresetDisabled": "Disabled",
+                "menuShortcutHoldLabel": "Combo Hold Duration",
+                "menuShortcutHoldDescription": "Hold duration required before opening the System Menu (200–1200 ms).",
+                "shortcutsReferenceTitle": "Active Shortcuts",
+                "shortcutBackAction": "Back / Close overlay",
+                "gyroTitle": "Gyroscope Aiming (Steam Deck / DualSense / Switch Pro)",
+                "gyroDescription": "Map controller motion sensors (WebHID / Gamepad Pose / DeviceMotion) to Right Stick or Mouse aiming without native drivers.",
+                "gyroModeLabel": "Gyro Mode",
+                "gyroModeOff": "Off",
+                "gyroModeRightStick": "Right Stick (Controller)",
+                "gyroModeMouse": "Mouse (FPS / Pointer)",
+                "gyroActivationLabel": "Gyro Activation",
+                "gyroActivationAlways": "Always On",
+                "gyroActivationLeftTrigger": "Hold Left Trigger (LT)",
+                "gyroActivationRightTrigger": "Hold Right Trigger (RT)",
+                "gyroActivationEitherTrigger": "Hold LT or RT",
+                "gyroActivationLeftBumper": "Hold Left Bumper (LB)",
+                "gyroSensitivityLabel": "Gyro Sensitivity",
+                "gyroDeadzoneLabel": "Gyro Deadzone",
+                "gyroSmoothingLabel": "Gyro Smoothing",
+                "gyroInvertXLabel": "Invert Gyro X",
+                "gyroInvertYLabel": "Invert Gyro Y",
+                "gyroConnectBtn": "Detect / Pair Gyro Controller",
+                "gyroStatusConnected": "Connected",
+                "gyroStatusDisconnected": "No WebHID gyro controller paired yet",
+                "gyroStatusUnsupported": "WebHID unavailable on this platform"
             },
             "streaming": {
                 "pageTitle": "Settings: Streaming",
@@ -256,7 +290,8 @@
                 "breadcrumb": "xCloud",
                 "recentGames": "Recent Games",
                 "recentlyAdded": "Recently added",
-                "viewLibraryBtn": "View Library"
+                "viewLibraryBtn": "View Library",
+                "noRecentGames": "No recent games yet."
             },
             "xCloudLibrary": {
                 "pageTitle": "xCloud Library",
@@ -385,6 +420,21 @@
             "streamErrorResult": "Stream error result:",
             "details": "Details:",
             "failedToGetPlayerState": "Failed to get player state. Error details:"
+        },
+        "systemMenu": {
+            "title": "XenonStream System Menu",
+            "closeBtn": "Close",
+            "resumeStreamBtn": "Resume",
+            "xboxGuideBtn": "Xbox Guide (Nexus)",
+            "toggleToolbarBtn": "Toggle Top Bar",
+            "quickNavTitle": "Navigation",
+            "quickStreamTitle": "Stream Controls",
+            "quickVideoTitle": "Audio & Video Pipeline",
+            "quickGyroTitle": "Gyroscope Aiming",
+            "quitAppBtn": "Quit XenonStream",
+            "confirmQuitBtn": "Confirm Quit",
+            "confirmEndStreamBtn": "Confirm End Stream",
+            "shortcutHint": "Shortcut"
         }
     }
 }

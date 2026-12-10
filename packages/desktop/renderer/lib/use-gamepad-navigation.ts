@@ -1,79 +1,389 @@
 import { useEffect } from 'react'
+import { GAMEPAD_MENU_COMBO_BUTTONS, GamepadMenuShortcutPreset } from '../../shared/gamepadShortcut'
 
-type Direction = 'up' | 'down' | 'left' | 'right'
-type NavigationInput = Direction | 'activate'
+export type Direction = 'up' | 'down' | 'left' | 'right'
+export type NavigationInput = Direction | 'activate' | 'back' | 'details' | 'page_prev' | 'page_next'
 
-const focusable = 'a[href], button, input, select, textarea, [tabindex]'
-const focusMarker = 'data-gamepad-focus'
-const stickThreshold = 0.6
+export interface GamepadNavigationOptions {
+    routeKey?: string
+    onBack?: () => void
+    menuShortcutPreset?: GamepadMenuShortcutPreset
+    suppressAutoFocus?: boolean
+}
 
-function readInput(gamepad: Gamepad): NavigationInput | undefined {
+const FOCUSABLE_SELECTOR = 'a[href], button, input, select, textarea, [tabindex]'
+const FOCUS_MARKER = 'data-gamepad-focus'
+const STICK_THRESHOLD = 0.6
+
+function isComboHeldForBumper(gamepad: Gamepad, preset?: GamepadMenuShortcutPreset): boolean {
+    if (!preset || preset === 'disabled') {
+        return false
+    }
+    const combo = GAMEPAD_MENU_COMBO_BUTTONS[preset]
+    if (!combo || combo.length === 0) {
+        return false
+    }
+    const usesLb = combo.indexOf(4) !== -1
+    const usesRb = combo.indexOf(5) !== -1
+    if (!usesLb && !usesRb) {
+        return false
+    }
+    // If both LB & RB are pressed, or Menu/View is also held, suppress LB/RB page-flip
+    const lb = Boolean(gamepad.buttons[4]?.pressed)
+    const rb = Boolean(gamepad.buttons[5]?.pressed)
+    const view = Boolean(gamepad.buttons[8]?.pressed)
+    const menu = Boolean(gamepad.buttons[9]?.pressed)
+    return (lb && rb) || ((lb || rb) && (view || menu))
+}
+
+export function readNavigationInput(
+    gamepad: Gamepad,
+    menuShortcutPreset?: GamepadMenuShortcutPreset,
+): NavigationInput | undefined {
     if (gamepad.buttons[0]?.pressed) return 'activate'
+    if (gamepad.buttons[1]?.pressed) return 'back'
+    if (gamepad.buttons[3]?.pressed) return 'details'
+    if (!isComboHeldForBumper(gamepad, menuShortcutPreset)) {
+        if (gamepad.buttons[4]?.pressed) return 'page_prev'
+        if (gamepad.buttons[5]?.pressed) return 'page_next'
+    }
     if (gamepad.buttons[12]?.pressed) return 'up'
     if (gamepad.buttons[13]?.pressed) return 'down'
     if (gamepad.buttons[14]?.pressed) return 'left'
     if (gamepad.buttons[15]?.pressed) return 'right'
 
     const [x = 0, y = 0] = gamepad.axes
-    if (Math.abs(x) > Math.abs(y) && Math.abs(x) >= stickThreshold) {
+    if (Math.abs(x) > Math.abs(y) && Math.abs(x) >= STICK_THRESHOLD) {
         return x < 0 ? 'left' : 'right'
     }
-    if (Math.abs(y) >= stickThreshold) return y < 0 ? 'up' : 'down'
+    if (Math.abs(y) >= STICK_THRESHOLD) return y < 0 ? 'up' : 'down'
+    return undefined
 }
 
-function elementsInMenu(): HTMLElement[] {
-    const scope = document.querySelector('[role="dialog"][aria-modal="true"]') ?? document
-    return Array.from(scope.querySelectorAll<HTMLElement>(focusable)).filter(element =>
-        element.tabIndex >= 0 &&
-        !element.matches(':disabled, [aria-disabled="true"]') &&
-        !element.closest('[inert], [aria-hidden="true"]') &&
-        element.getClientRects().length > 0 &&
-        getComputedStyle(element).visibility === 'visible')
+export function getActiveModalScope(doc: Document = document): HTMLElement | null {
+    const dialogs = doc.querySelectorAll<HTMLElement>('[role="dialog"][aria-modal="true"]')
+    if (dialogs.length === 0) {
+        return null
+    }
+    return dialogs[dialogs.length - 1]
 }
 
-function closestInDirection(from: HTMLElement, elements: HTMLElement[], direction: Direction) {
-    const origin = from.getBoundingClientRect()
-    const horizontal = direction === 'left' || direction === 'right'
-    const sign = direction === 'left' || direction === 'up' ? -1 : 1
-    let closest: HTMLElement | undefined
-    let best = Infinity
+function isClippedByOverflowHidden(element: HTMLElement): boolean {
+    if (typeof element.getBoundingClientRect !== 'function') {
+        return false
+    }
+    const rect = element.getBoundingClientRect()
+    if (rect.width <= 0 || rect.height <= 0) {
+        return true
+    }
+    const cx = rect.left + rect.width / 2
+    const cy = rect.top + rect.height / 2
 
-    for (const element of elements) {
-        if (element === from) continue
-        const rect = element.getBoundingClientRect()
-        const dx = rect.left + rect.width / 2 - (origin.left + origin.width / 2)
-        const dy = rect.top + rect.height / 2 - (origin.top + origin.height / 2)
-        const forward = (horizontal ? dx : dy) * sign
-        const side = Math.abs(horizontal ? dy : dx)
-        const score = forward + 3 * side
-        if (forward > 1 && score < best) {
-            closest = element
-            best = score
+    let parent = element.parentElement
+    while (parent && parent !== document.body && parent !== document.documentElement) {
+        if (typeof getComputedStyle === 'function') {
+            const style = getComputedStyle(parent)
+            const ox = style.overflowX || style.overflow
+            const oy = style.overflowY || style.overflow
+            if (ox === 'hidden' || oy === 'hidden') {
+                const pRect = parent.getBoundingClientRect()
+                if (ox === 'hidden' && (cx < pRect.left || cx > pRect.right)) {
+                    return true
+                }
+                if (oy === 'hidden' && (cy < pRect.top || cy > pRect.bottom)) {
+                    return true
+                }
+            }
+        }
+        parent = parent.parentElement
+    }
+    return false
+}
+
+export function findFocusableElements(root?: ParentNode | null): HTMLElement[] {
+    if (typeof document === 'undefined') {
+        return []
+    }
+    const scope = root ?? getActiveModalScope(document) ?? document
+    const candidates = Array.from(scope.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR))
+    return candidates.filter((element) => {
+        if (element.tabIndex < 0) return false
+        if (element.matches(':disabled, [aria-disabled="true"]')) return false
+        if (element.closest('[inert], [aria-hidden="true"]')) return false
+        if (typeof element.getClientRects === 'function' && element.getClientRects().length === 0) return false
+        if (typeof getComputedStyle === 'function') {
+            const style = getComputedStyle(element)
+            if (style.visibility !== 'visible' || style.display === 'none') return false
+        }
+        // Deduplicate <a href><button>...</button></a> nested pairs
+        if (element.tagName === 'BUTTON' && element.parentElement?.closest('a[href]')) {
+            return false
+        }
+        if (isClippedByOverflowHidden(element)) {
+            return false
+        }
+        return true
+    })
+}
+
+export function pickInitialFocusTarget(
+    items: HTMLElement[],
+    modalScope: HTMLElement | null,
+    doc: Document = document,
+): HTMLElement | undefined {
+    if (items.length === 0) {
+        return undefined
+    }
+
+    if (modalScope) {
+        const modalMarked = items.find((el) => el.hasAttribute('data-gamepad-initial-focus'))
+        return modalMarked ?? items[0]
+    }
+
+    const bodyContainer = doc.getElementById('app_body_container')
+    if (bodyContainer) {
+        const inBody = items.filter((el) => bodyContainer.contains(el))
+        if (inBody.length > 0) {
+            const marked = inBody.find((el) => el.hasAttribute('data-gamepad-initial-focus'))
+            if (marked) return marked
+
+            const nonBreadcrumb = inBody.find((el) => !el.closest('.component_breadcrumbbar'))
+            if (nonBreadcrumb) return nonBreadcrumb
+
+            return inBody[0]
         }
     }
 
-    return closest
+    const markedGlobal = items.find((el) => el.hasAttribute('data-gamepad-initial-focus'))
+    if (markedGlobal) return markedGlobal
+
+    const nonLogo = items.find((el) => el.id !== 'actionBarLogo')
+    return nonLogo ?? items[0]
 }
 
-export default function useGamepadNavigation(enabled: boolean) {
+export function closestInDirection(
+    from: HTMLElement,
+    elements: HTMLElement[],
+    direction: Direction,
+): HTMLElement | undefined {
+    const origin = from.getBoundingClientRect()
+    const originCx = origin.left + origin.width / 2
+    const originCy = origin.top + origin.height / 2
+    const horizontal = direction === 'left' || direction === 'right'
+    const sign = direction === 'left' || direction === 'up' ? -1 : 1
+    const originCrossStart = horizontal ? origin.top : origin.left
+    const originCrossEnd = horizontal ? origin.bottom : origin.right
+    const originCrossSize = horizontal ? origin.height : origin.width
+    const fromCard = typeof from.closest === 'function' ? from.closest('.component_gametitle') : null
+
+    let bestAligned: HTMLElement | undefined
+    let bestAlignedScore = Infinity
+    let bestFallback: HTMLElement | undefined
+    let bestFallbackScore = Infinity
+
+    for (let i = 0; i < elements.length; i++) {
+        const element = elements[i]
+        if (element === from) continue
+        if (fromCard && fromCard.contains(element)) continue
+
+        const rect = element.getBoundingClientRect()
+        const dx = rect.left + rect.width / 2 - originCx
+        const dy = rect.top + rect.height / 2 - originCy
+        const forward = (horizontal ? dx : dy) * sign
+        if (forward <= 1) continue
+
+        const rectCrossStart = horizontal ? rect.top : rect.left
+        const rectCrossEnd = horizontal ? rect.bottom : rect.right
+        const rectCrossSize = horizontal ? rect.height : rect.width
+
+        const overlap = Math.min(originCrossEnd, rectCrossEnd) - Math.max(originCrossStart, rectCrossStart)
+        const sideGap = overlap >= 0 ? 0 : -overlap
+        const centerSide = Math.abs(horizontal ? dy : dx)
+
+        const alignedTolerance = Math.max(originCrossSize, rectCrossSize, 32) * 1.25
+        if (sideGap <= alignedTolerance) {
+            const alignedScore = forward + 2.5 * sideGap + 0.25 * centerSide
+            if (alignedScore < bestAlignedScore) {
+                bestAlignedScore = alignedScore
+                bestAligned = element
+            }
+        }
+
+        const fallbackScore = forward + 1.5 * sideGap + 0.5 * centerSide
+        if (fallbackScore < bestFallbackScore) {
+            bestFallbackScore = fallbackScore
+            bestFallback = element
+        }
+    }
+
+    return bestAligned ?? bestFallback
+}
+
+export function adjustRangeInput(input: HTMLInputElement, deltaDirection: -1 | 1): boolean {
+    const min = input.min !== '' && Number.isFinite(Number(input.min)) ? Number(input.min) : 0
+    const max = input.max !== '' && Number.isFinite(Number(input.max)) ? Number(input.max) : 100
+    const stepRaw = input.step !== '' && input.step !== 'any' && Number.isFinite(Number(input.step)) ? Number(input.step) : 1
+    const step = stepRaw > 0 ? stepRaw : 1
+    const current = Number.isFinite(Number(input.value)) ? Number(input.value) : min
+    const next = Math.max(min, Math.min(max, Math.round((current + deltaDirection * step) * 10000) / 10000))
+    if (next === current) {
+        return false
+    }
+    const descriptor = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')
+    if (descriptor && typeof descriptor.set === 'function') {
+        descriptor.set.call(input, String(next))
+    } else {
+        input.value = String(next)
+    }
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+    input.dispatchEvent(new Event('change', { bubbles: true }))
+    return true
+}
+
+export function cycleSelectElement(select: HTMLSelectElement, step: -1 | 1 = 1): boolean {
+    const options = Array.from(select.options).filter((opt) => !opt.disabled)
+    if (options.length === 0) {
+        return false
+    }
+    const currentIdx = options.findIndex((opt) => opt.value === select.value)
+    const nextIdx = currentIdx === -1
+        ? 0
+        : (currentIdx + step + options.length) % options.length
+    const nextValue = options[nextIdx].value
+    const descriptor = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value')
+    if (descriptor && typeof descriptor.set === 'function') {
+        descriptor.set.call(select, nextValue)
+    } else {
+        select.value = nextValue
+    }
+    select.dispatchEvent(new Event('change', { bubbles: true }))
+    return true
+}
+
+export default function useGamepadNavigation(
+    enabled: boolean,
+    options?: GamepadNavigationOptions,
+) {
+    const routeKey = options?.routeKey
+    const onBack = options?.onBack
+    const menuShortcutPreset = options?.menuShortcutPreset
+    const suppressAutoFocus = options?.suppressAutoFocus
+
     useEffect(() => {
-        if (!enabled || !navigator.getGamepads) return
+        if (!enabled || typeof window === 'undefined' || !navigator.getGamepads) {
+            return
+        }
 
         let previous: NavigationInput | undefined
         let nextRepeat = 0
         let marked: HTMLElement | undefined
+        let pendingRaf = 0
+        let lastModalScope: HTMLElement | null = getActiveModalScope(document)
+        let focusBeforeModal: HTMLElement | null = null
+        let userInteractedSinceRoute = false
 
         function clearMarker() {
-            marked?.removeAttribute(focusMarker)
+            marked?.removeAttribute(FOCUS_MARKER)
             marked = undefined
         }
 
-        function focus(element: HTMLElement) {
+        function markUserInteraction() {
+            userInteractedSinceRoute = true
+            clearMarker()
+        }
+
+        function focusElement(element: HTMLElement) {
             clearMarker()
             element.focus({ preventScroll: true })
-            element.setAttribute(focusMarker, '')
-            element.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+            element.setAttribute(FOCUS_MARKER, '')
+            if (typeof element.scrollIntoView === 'function') {
+                element.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+            }
             marked = element
+        }
+
+        function ensureValidFocus(forceBodyPrefer = false) {
+            if (suppressAutoFocus) return
+            const modalScope = getActiveModalScope(document)
+            const items = findFocusableElements(modalScope ?? document)
+            if (items.length === 0) return
+
+            const active = document.activeElement as HTMLElement | null
+            const activeInItems = Boolean(active && items.indexOf(active) !== -1)
+            const headerEl = document.getElementById('component_header')
+            const activeInHeader = Boolean(active && headerEl && headerEl.contains(active))
+            const bodyContainer = document.getElementById('app_body_container')
+            const preferredInitial = !modalScope && !userInteractedSinceRoute && bodyContainer
+                ? items.find((el) => bodyContainer.contains(el) && el.hasAttribute('data-gamepad-initial-focus'))
+                : undefined
+
+            if (preferredInitial && active !== preferredInitial) {
+                focusElement(preferredInitial)
+                return
+            }
+
+            if (!activeInItems || (forceBodyPrefer && activeInHeader && !modalScope)) {
+                const target = pickInitialFocusTarget(items, modalScope, document)
+                if (target) {
+                    focusElement(target)
+                }
+            }
+        }
+
+        function scheduleInitialFocus(forceBodyPrefer = false) {
+            if (pendingRaf) {
+                window.cancelAnimationFrame(pendingRaf)
+            }
+            pendingRaf = window.requestAnimationFrame(() => {
+                pendingRaf = 0
+                ensureValidFocus(forceBodyPrefer)
+            })
+        }
+
+        // Initial focus when enabled or route changes
+        scheduleInitialFocus(true)
+
+        const observer = typeof MutationObserver !== 'undefined'
+            ? new MutationObserver(() => {
+                const currentModal = getActiveModalScope(document)
+                if (currentModal !== lastModalScope) {
+                    if (currentModal && !lastModalScope) {
+                        const prev = document.activeElement as HTMLElement | null
+                        if (prev && prev !== document.body && !currentModal.contains(prev)) {
+                            focusBeforeModal = prev
+                        }
+                    } else if (!currentModal && lastModalScope) {
+                        const restoreTarget = focusBeforeModal
+                        focusBeforeModal = null
+                        lastModalScope = null
+                        if (restoreTarget && restoreTarget.isConnected) {
+                            const visible = findFocusableElements(document)
+                            if (visible.indexOf(restoreTarget) !== -1) {
+                                focusElement(restoreTarget)
+                                return
+                            }
+                        }
+                    }
+                    lastModalScope = currentModal
+                    scheduleInitialFocus(true)
+                    return
+                }
+
+                const modalScope = currentModal
+                const items = findFocusableElements(modalScope ?? document)
+                const active = document.activeElement as HTMLElement | null
+                const bodyContainer = document.getElementById('app_body_container')
+                const needsInitialPromotion = !modalScope && !userInteractedSinceRoute && Boolean(
+                    bodyContainer && items.find((el) => bodyContainer.contains(el) && el.hasAttribute('data-gamepad-initial-focus') && el !== active)
+                )
+                if (!active || active === document.body || items.indexOf(active) === -1 || needsInitialPromotion) {
+                    scheduleInitialFocus(false)
+                }
+            })
+            : null
+
+        if (observer && document.body) {
+            observer.observe(document.body, { childList: true, subtree: true })
         }
 
         function poll() {
@@ -83,38 +393,121 @@ export default function useGamepadNavigation(enabled: boolean) {
             }
 
             let input: NavigationInput | undefined
-            for (const gamepad of navigator.getGamepads()) {
+            const pads = navigator.getGamepads()
+            for (let i = 0; i < pads.length; i++) {
+                const gamepad = pads[i]
                 if (!gamepad?.connected || (gamepad.mapping !== 'standard' && gamepad.buttons.length < 16)) continue
-                input = readInput(gamepad)
+                input = readNavigationInput(gamepad, menuShortcutPreset)
                 if (input) break
             }
 
             const now = performance.now()
             const firstPress = input !== previous
             previous = input
-            if (!input || (!firstPress && (input === 'activate' || now < nextRepeat))) return
+            if (!input) return
+            userInteractedSinceRoute = true
+
+            const singleShot = input === 'activate' || input === 'back' || input === 'details' || input === 'page_prev' || input === 'page_next'
+            if (!firstPress && (singleShot || now < nextRepeat)) {
+                return
+            }
             nextRepeat = now + (firstPress ? 340 : 115)
 
-            const items = elementsInMenu()
-            const current = items.find(element => element === document.activeElement)
+            const modalScope = getActiveModalScope(document)
+            const items = findFocusableElements(modalScope ?? document)
+            const current = items.find((element) => element === document.activeElement)
+
+            if (input === 'back') {
+                if (current && (current.tagName === 'TEXTAREA' || (current.tagName === 'INPUT' && (current as HTMLInputElement).type === 'text'))) {
+                    current.blur()
+                    const fallback = items.find((el) => el !== current)
+                    if (fallback) focusElement(fallback)
+                    return
+                }
+                if (modalScope) {
+                    const cancelBtn = modalScope.querySelector<HTMLElement>('[data-gamepad-cancel]')
+                    if (cancelBtn && !cancelBtn.matches(':disabled')) {
+                        cancelBtn.click()
+                        return
+                    }
+                    window.dispatchEvent(new CustomEvent('xenonstream:gamepad-back'))
+                    return
+                }
+                onBack?.()
+                return
+            }
+
+            if (input === 'details') {
+                const card = current?.closest('.component_gametitle')
+                const infoLink = card?.querySelector<HTMLElement>('.component_gametitle_infopage a')
+                if (infoLink) {
+                    infoLink.click()
+                }
+                return
+            }
+
+            if (input === 'page_prev' || input === 'page_next') {
+                if (current && current.tagName === 'SELECT') {
+                    cycleSelectElement(current as HTMLSelectElement, input === 'page_prev' ? -1 : 1)
+                    return
+                }
+                const selector = input === 'page_prev' ? '[data-gamepad-page-prev]' : '[data-gamepad-page-next]'
+                const scopeRoot: ParentNode = modalScope ?? document
+                const pageBtn = scopeRoot.querySelector<HTMLElement>(selector)
+                if (pageBtn && !pageBtn.matches(':disabled, [aria-disabled="true"]')) {
+                    userInteractedSinceRoute = false
+                    pageBtn.click()
+                }
+                return
+            }
+
             if (!current) {
-                if (items[0]) focus(items[0])
-            } else if (input === 'activate') {
+                const target = pickInitialFocusTarget(items, modalScope, document)
+                if (target) focusElement(target)
+                return
+            }
+
+            if (input === 'activate') {
+                if (current.tagName === 'SELECT') {
+                    cycleSelectElement(current as HTMLSelectElement, 1)
+                    return
+                }
+                if (current.tagName === 'INPUT' && (current as HTMLInputElement).type === 'text') {
+                    current.focus()
+                    ;(current as HTMLInputElement).select?.()
+                    return
+                }
                 current.click()
-            } else {
-                const next = closestInDirection(current, items, input)
-                if (next) focus(next)
+                return
+            }
+
+            if (
+                (input === 'left' || input === 'right') &&
+                current.tagName === 'INPUT' &&
+                (current as HTMLInputElement).type === 'range'
+            ) {
+                adjustRangeInput(current as HTMLInputElement, input === 'left' ? -1 : 1)
+                return
+            }
+
+            const next = closestInDirection(current, items, input)
+            if (next) {
+                focusElement(next)
             }
         }
 
         const timer = window.setInterval(poll, 32)
-        window.addEventListener('pointerdown', clearMarker)
-        window.addEventListener('keydown', clearMarker)
+        window.addEventListener('pointerdown', markUserInteraction)
+        window.addEventListener('keydown', markUserInteraction)
         return () => {
+            if (pendingRaf) {
+                window.cancelAnimationFrame(pendingRaf)
+            }
+            observer?.disconnect()
             window.clearInterval(timer)
-            window.removeEventListener('pointerdown', clearMarker)
-            window.removeEventListener('keydown', clearMarker)
+            window.removeEventListener('pointerdown', markUserInteraction)
+            window.removeEventListener('keydown', markUserInteraction)
             clearMarker()
         }
-    }, [enabled])
+    }, [enabled, routeKey, onBack, menuShortcutPreset, suppressAutoFocus])
 }

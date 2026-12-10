@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.2.0 (2026-12-10) — Gamepad System Menu, Gyro Aiming & 16-Language i18n
+- **Gamepad System Menu Shortcut & Unified Overlay (`shared/gamepadShortcut.ts`, `components/ui/systemmenu.tsx`)**: Added a configurable hold combo (default `LB + RB + Menu` held `400 ms`; presets `LB+RB+Menu`, `View+Menu`, `LB+RB+View`, `LS+RS`, `Disabled`) to toggle the XenonStream System Menu in both the main UI and during active streaming without interfering with games, plus live stream/video/gyro quick controls.
+- **Game Pass Initial Focus & Zero-Dead-Zone Navigation (`renderer/lib/use-gamepad-navigation.ts`)**: Overhauled spatial D-Pad/Left-Stick navigation with automatic initial focus on Game Pass/library/console/auth/modal targets, `MutationObserver` focus recovery across async catalog loads and pagination, overflow-clipping & duplicate-link filtering, range slider & `<select>` control, `B` Back/Close, and `LB`/`RB` library pagination.
+- **Cross-Platform Gyroscope Aiming (`shared/gyroProtocol.ts`, `shared/gyroProcessor.ts`, `renderer/lib/gyroService.ts`, `main/helpers/hidPermissions.ts`)**: Added Right-Stick and Mouse gyroscope aiming with configurable trigger/bumper/always activation, sensitivity, deadzone, smoothing, axis inversion, and stationary drift calibration via allowlisted WebHID (Steam Deck Neptune, DualSense, DualShock 4, Switch Pro), Gamepad `pose.angularVelocity`, and `DeviceMotion`.
+- **16-Language i18n, RTL & Quick Toggle**: Added Hindi (`hi-IN`), Arabic (`ar-SA` with full RTL layout), and Indonesian (`id-ID`) with 100% key parity across all 16 locales and an instant `EN ↔ System` toggle button (**138 automated tests**: 31 Jest suites / 131 tests + 7 xCloud tests).
+
 ## v1.1.1 (2026-12-08) — Streaming, Colorimetry & Platform Resilience
 - **xCloud Disconnect Diagnostics (`xCloudPlayer`)**: Improved handling and surfacing of xCloud disconnect reasons during session teardown.
 - **Video Colorimetry (`lib/videoPipeline`)**: Corrected Rec. 709 luma coefficients in GPU shader/color processing.

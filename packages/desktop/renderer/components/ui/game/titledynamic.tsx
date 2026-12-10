@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next'
 
 interface GameTitleProps {
     titleId: string;
+    initialFocus?: boolean;
 }
 
 interface titleDataState {
@@ -24,6 +25,7 @@ interface titleDataState {
 
 function GameTitleDynamic({
     titleId,
+    initialFocus = false,
 }: GameTitleProps) {
     const titleData = useQuery<titleDataState>('titledynamic_titleId_'+titleId, () => Ipc.send('xCloud', 'getTitle', { titleId: titleId }), {
         staleTime: 300*1000,
@@ -41,24 +43,30 @@ function GameTitleDynamic({
     return (
         <React.Fragment>
             <div className={ `component_gametitle${titleData.data?.hasEntitlement === false ? ' component_gametitle_unentitled' : ''}` }>
+                { (titleData.isLoading !== true) ? (
+                    <Link
+                        href={ titleData.data?.hasEntitlement !== true ? `/xcloud/info/${ titleId }` : `/stream/xcloud_${ titleId }` }
+                        className="component_gametitle_link"
+                        data-gamepad-tile="true"
+                        data-gamepad-initial-focus={ initialFocus ? '' : undefined }
+                    >
+                        <Image
+                            src={ image }
+                            alt={ title }
+                            width='280' height='280' style={{
+                                width: 140,
+                                height: 140,
+                                borderRadius: '4px',
+                                objectFit: 'contain',
+                            }} ></Image>
+
+                        <div className='component_gametitle_title'><p>{ title }</p></div>
+                    </Link>
+                ) : <Loader></Loader> }
+
                 <div className='component_gametitle_infopage'>
                     <Link href={ '/xcloud/info/'+titleId } title={t("page.xCloudLibrary.viewGamePageIcon")}><i className="fa-solid fa-info" /></Link>
                 </div>
-
-                { (titleData.isLoading !== true) ? <Link href={ titleData.data?.hasEntitlement !== true ? `/xcloud/info/${ titleId }` : `/stream/xcloud_${ titleId }` }>
-
-                    <Image
-                        src={ image }
-                        alt={ title }
-                        width='280' height='280' style={{
-                            width: 140,
-                            height: 140,
-                            borderRadius: '4px',
-                            objectFit: 'contain',
-                        }} ></Image>
-
-                    <div className='component_gametitle_title'><p>{ title }</p></div>
-                </Link> : <Loader></Loader> }
             </div>
         </React.Fragment>
     )

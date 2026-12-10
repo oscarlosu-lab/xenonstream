@@ -71,10 +71,10 @@ function xCloudLibrary() {
                 <Link href="/xcloud/library">{t('page.xCloudLibrary.breadcrumb2')}</Link>
             </BreadcrumbBar>
 
-            <h2 className="title">
-                {t('page.xCloudLibrary.title')}
+            <h2 className="title" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
+                <span>{t('page.xCloudLibrary.title')}</span>
 
-                <div style={{ float: 'right', display: 'flex', alignItems: 'center', gap: '12px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                     <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '13px', cursor: 'pointer', userSelect: 'none', fontWeight: 300, minWidth: 0, paddingRight: '4px' }}>
                         <input
                             type="checkbox"

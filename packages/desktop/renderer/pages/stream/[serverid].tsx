@@ -9,6 +9,8 @@ import StreamPreload from '../../components/ui/streampreload'
 import Ipc from '../../lib/ipc'
 import { parseKeepaliveDisconnect } from '../../../shared/disconnectReason'
 import CompactGamepadDriver from '../../lib/gamepaddriver'
+import { normalizeMenuShortcutPreset } from '../../../shared/gamepadShortcut'
+import { sanitizeGyroConfig } from '../../../shared/gyroProcessor'
 import { setMouseSensitivity } from '../../lib/mousesensitivitypatch'
 import { applyKeyboardSticks } from '../../lib/keyboardsticks'
 import { applyEscapeAsHome, pressHomeButton } from '../../lib/escapekey'
@@ -122,6 +124,8 @@ function Stream() {
                                 localCoopEnabled: Boolean(settings.input_local_coop),
                                 buttonRemap: settings.input_gamepad_remap,
                                 vibrationStrength: settings.controller_vibration_strength,
+                                menuComboPreset: normalizeMenuShortcutPreset(settings.input_menu_shortcut),
+                                gyroConfig: sanitizeGyroConfig(settings),
                             }),
                             input_mousekeyboard_config: settings.input_mousekeyboard_config !== undefined ? {
                                 _keymapping: settings.input_mousekeyboard_config,
@@ -430,7 +434,24 @@ function Stream() {
         if (driver && typeof driver.setVibrationStrength === 'function') {
             driver.setVibrationStrength(settings.controller_vibration_strength)
         }
-    }, [xPlayer, settings.controller_vibration_strength])
+        if (driver && typeof driver.setMenuComboPreset === 'function') {
+            driver.setMenuComboPreset(normalizeMenuShortcutPreset(settings.input_menu_shortcut))
+        }
+        if (driver && typeof driver.setGyroConfig === 'function') {
+            driver.setGyroConfig(sanitizeGyroConfig(settings))
+        }
+    }, [
+        xPlayer,
+        settings.controller_vibration_strength,
+        settings.input_menu_shortcut,
+        settings.input_gyro_mode,
+        settings.input_gyro_activation,
+        settings.input_gyro_sensitivity,
+        settings.input_gyro_deadzone,
+        settings.input_gyro_smoothing,
+        settings.input_gyro_invert_x,
+        settings.input_gyro_invert_y,
+    ])
 
     // Live-reactive video enhancement pipeline (Off / RTX VSR / Clarity / CAS / FSR 1.0 + HDR + RTP Frame Pacing + A/B Split)
     React.useEffect(() => {
@@ -624,7 +645,24 @@ function Stream() {
         if (driver && typeof driver.setVibrationStrength === 'function') {
             driver.setVibrationStrength(settings.controller_vibration_strength)
         }
-    }, [xPlayer, settings.controller_vibration_strength])
+        if (driver && typeof driver.setMenuComboPreset === 'function') {
+            driver.setMenuComboPreset(normalizeMenuShortcutPreset(settings.input_menu_shortcut))
+        }
+        if (driver && typeof driver.setGyroConfig === 'function') {
+            driver.setGyroConfig(sanitizeGyroConfig(settings))
+        }
+    }, [
+        xPlayer,
+        settings.controller_vibration_strength,
+        settings.input_menu_shortcut,
+        settings.input_gyro_mode,
+        settings.input_gyro_activation,
+        settings.input_gyro_sensitivity,
+        settings.input_gyro_deadzone,
+        settings.input_gyro_smoothing,
+        settings.input_gyro_invert_x,
+        settings.input_gyro_invert_y,
+    ])
 
     function gamepadSend(button){
         console.log('Pressed button:', button)

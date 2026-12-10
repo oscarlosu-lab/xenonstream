@@ -45,7 +45,13 @@
                 "logout": "Вийти",
                 "version": "Версія",
                 "website": "Веб-сайт",
-                "websiteLinkTitle": "Відкрити посилання у зовнішньому браузері"
+                "websiteLinkTitle": "Відкрити посилання у зовнішньому браузері",
+                "quickToggleLanguage": "EN ↔ Система"
+            },
+            "common": {
+                "resetDefaultsBtn": "Скинути до типових",
+                "resetDefaultsConfirm": "Скинути налаштування на цій сторінці до типових значень?",
+                "savedNotice": "Збережено"
             },
             "accounts": {
                 "title": "Облікові записи",
@@ -80,8 +86,17 @@
                 "title": "Ввід",
                 "enableVibration": "Увімкнути вібрацію",
                 "enableTouch": "Увімкнути сенсорний ввід",
+                "touchLayoutPresetLabel": "Touch Layout Preset",
+                "touchLayoutPresetValueStandard": "Standard",
+                "touchLayoutPresetValueRacing": "Racing",
+                "touchLayoutPresetValueMinimal": "Minimal",
                 "enableMouseKeyboard": "Увімкнути мишу та клавіатуру",
                 "legacyWarning": "Миша та клавіатура і клавіатура як геймпад не можуть бути увімкнені одночасно",
+                "enableLocalCoop": "Enable local co-op (multi-controller)",
+                "enableLocalCoopDescription": "Allow up to 4 connected controllers during Remote Play sessions (opt-in so extra devices do not join automatically)",
+                "gamepadRemapTitle": "Gamepad Button Remapping",
+                "gamepadRemapDescription": "Remap physical controller buttons to any Xbox button (applied live inside the gamepad driver).",
+                "gamepadRemapReset": "Reset button remapping",
                 "enableLegacy": "Увімкнути клавіатуру як геймпад",
                 "enableLegacyDescription": "Вимкнення цієї функції вимкне зіставлення клавіатури з геймпадом і дозволить керувати лише з геймпада.",
                 "controllerDetectedTitle": "Виявлено контролери",
@@ -100,12 +115,40 @@
                 "keyboardMappingsTitle": "Призначення клавіш",
                 "vibrationStrength": "Сила вібрації",
                 "vibrationStrengthDescription": "Масштабування інтенсивності вібрації геймпада від 0% до 100%",
-                "testVibration": "Перевірити вібрацію"
-            },
-            "common": {
-                "resetDefaultsBtn": "Скинути до типових",
-                "resetDefaultsConfirm": "Скинути налаштування на цій сторінці до типових значень?",
-                "savedNotice": "Збережено"
+                "testVibration": "Перевірити вібрацію",
+                "shortcutsTitle": "Комбінації геймпада та системи",
+                "shortcutsDescription": "Утримуйте вибрану комбінацію в головному меню або під час стріму, щоб відкрити системне меню XenonStream, не заважаючи грі.",
+                "menuShortcutLabel": "Комбінація системного меню",
+                "menuShortcutPresetLbRbMenu": "LB + RB + Menu",
+                "menuShortcutPresetViewMenu": "View + Menu (Start + Select)",
+                "menuShortcutPresetLbRbView": "LB + RB + View",
+                "menuShortcutPresetLsRs": "LS + RS (L3 + R3)",
+                "menuShortcutPresetDisabled": "Вимкнено",
+                "menuShortcutHoldLabel": "Час утримання",
+                "menuShortcutHoldDescription": "Тривалість утримання перед відкриттям системного меню (200–1200 мс).",
+                "shortcutsReferenceTitle": "Активні комбінації",
+                "shortcutBackAction": "Назад / Закрити",
+                "gyroTitle": "Гіроскоп (Steam Deck / DualSense / Switch Pro)",
+                "gyroDescription": "Призначає датчики руху (WebHID / Gamepad Pose / DeviceMotion) на правий стік або мишу без додаткових драйверів.",
+                "gyroModeLabel": "Режим гіроскопа",
+                "gyroModeOff": "Вимкнено",
+                "gyroModeRightStick": "Правий стік (Геймпад)",
+                "gyroModeMouse": "Миша (FPS / Курсор)",
+                "gyroActivationLabel": "Активація гіроскопа",
+                "gyroActivationAlways": "Завжди увімкнено",
+                "gyroActivationLeftTrigger": "Утримувати лівий тригер (LT)",
+                "gyroActivationRightTrigger": "Утримувати правий тригер (RT)",
+                "gyroActivationEitherTrigger": "Утримувати LT або RT",
+                "gyroActivationLeftBumper": "Утримувати лівий бампер (LB)",
+                "gyroSensitivityLabel": "Чутливість гіроскопа",
+                "gyroDeadzoneLabel": "Мертва зона гіроскопа",
+                "gyroSmoothingLabel": "Згладжування гіроскопа",
+                "gyroInvertXLabel": "Інвертувати Gyro X",
+                "gyroInvertYLabel": "Інвертувати Gyro Y",
+                "gyroConnectBtn": "Знайти / Підключити контролер з гіроскопом",
+                "gyroStatusConnected": "Підключено",
+                "gyroStatusDisconnected": "Контролер WebHID ще не підключено",
+                "gyroStatusUnsupported": "WebHID недоступний на цій платформі"
             },
             "streaming": {
                 "pageTitle": "Налаштування: Трансляція",
@@ -119,6 +162,11 @@
                 "unlimitedLabel": "Без обмежень / Викл.",
                 "mbpsLabel": "Мбіт/с",
                 "setH264ProfileLabel": "Встановити профіль H.264",
+                "preferredCodecLabel": "Preferred Video Codec",
+                "preferredCodecValueH264": "H.264 (Default)",
+                "preferredCodecValueHEVC": "HEVC / H.265 (with H.264 fallback)",
+                "preferredCodecValueAV1": "AV1 (with H.264 fallback)",
+                "preferredCodecDescription": "Preferred video codec for WebRTC negotiation. Keeps H.264 fallback and RTX/RED/ULPFEC resilience active. In Remote Play the Xbox console may only send H.264: check codecId in the debug panel.",
                 "setH264ProfileValueAuto": "Автовибір",
                 "setH264ProfileValueHigh": "Високий",
                 "setH264ProfileValueMedium": "Середній",
@@ -177,6 +225,8 @@
                 "forceLowResDescription": "(Ця опція корисна на Steam Deck і дозволяє додатку працювати у низькій роздільній здатності, щоб можна було увімкнути FSR.)",
                 "clarityBoostLabel": "Clarity Boost",
                 "clarityBoostDescription": "(Підвищує різкість відео потоку. Вищі значення підсилюють різкість, контрастність і насиченість.)",
+                "fpsOverlayLabel": "Show real-time FPS & metrics overlay",
+                "fpsOverlayDescription": "(Displays live FPS, resolution, bitrate, RTT, packet loss, and codec in the corner. Toggle during stream with F9.)",
                 "audioTitle": "Аудіо",
                 "disableAudioLabel": "Вимкнути аудіо",
                 "outputDeviceLabel": "Пристрій виведення звуку",
@@ -227,7 +277,11 @@
                 "portInvalid": "Порт має бути числом від 1024 до 65535."
             },
             "debug": {
-                "pageTitle": "Налаштування: Відлагодження"
+                "pageTitle": "Налаштування: Відлагодження",
+                "diagnosticsTitle": "Diagnostics",
+                "diagnosticsDescription": "Inspect hardware video decoding acceleration and live WebRTC stream metrics.",
+                "openGpuInfo": "Open GPU Info (chrome://gpu)",
+                "openWebrtcInternals": "Open WebRTC Internals"
             }
         },
         "page": {
@@ -236,7 +290,8 @@
                 "breadcrumb": "xCloud",
                 "recentGames": "Недавні ігри",
                 "recentlyAdded": "Нещодавно додані",
-                "viewLibraryBtn": "Переглянути бібліотеку"
+                "viewLibraryBtn": "Переглянути бібліотеку",
+                "noRecentGames": "Ще немає недавніх ігор."
             },
             "xCloudLibrary": {
                 "pageTitle": "Бібліотека xCloud",
@@ -266,6 +321,9 @@
                 "poweringOff": "Вимкнення...",
                 "powerOffConfirm": "Вимкнути {{name}}? Поточну гру буде закрито.",
                 "powerOffFailed": "Не вдалося надіслати консолі команду вимкнення.",
+                "sessionExpired": "Your Xbox session has expired. Please retry or sign in again.",
+                "loadFailed": "Could not load your consoles. Please check your connection and try again.",
+                "retryBtn": "Retry",
                 "powerOffTimeout": "Консоль не вимкнулася вчасно. Перевірте її стан кнопкою «Оновити».",
                 "powerOnUnavailable": "Консоль вимкнена: увімкніть її кнопкою на самій консолі.",
                 "warningLabel": "Увага",
@@ -317,6 +375,9 @@
             "disableMic": "Вимкнути мікрофон",
             "audioDevicesTitle": "Аудіопристрої",
             "debugTitle": "Відлагодження",
+            "fpsOverlayTitle": "FPS & Metrics Overlay (F9)",
+            "toggleVideoTitle": "Hide / Show Video",
+            "screenshotTitle": "Take Screenshot",
             "itsTakingALittleLonger": "Це займає трохи більше часу.. Ваша трансляція може скоро початися.",
             "startingConnection": "Початок підключення...",
             "connectingToConsole": "Підключення до консолі...",
@@ -359,6 +420,21 @@
             "streamErrorResult": "Результат помилки трансляції:",
             "details": "Подробиці:",
             "failedToGetPlayerState": "Не вдалося отримати стан гравця. Подробиці про помилку:"
+        },
+        "systemMenu": {
+            "title": "Системне меню XenonStream",
+            "closeBtn": "Закрити",
+            "resumeStreamBtn": "Продовжити",
+            "xboxGuideBtn": "Меню Xbox (Nexus)",
+            "toggleToolbarBtn": "Показати / Сховати панель",
+            "quickNavTitle": "Навігація",
+            "quickStreamTitle": "Керування стрімом",
+            "quickVideoTitle": "Аудіо та відео конвеєр",
+            "quickGyroTitle": "Гіроскоп",
+            "quitAppBtn": "Вийти з XenonStream",
+            "confirmQuitBtn": "Підтвердити вихід",
+            "confirmEndStreamBtn": "Підтвердити завершення",
+            "shortcutHint": "Комбінація"
         }
     }
 }
