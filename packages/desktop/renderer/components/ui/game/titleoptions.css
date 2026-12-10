@@ -1,0 +1,38 @@
+/* Options for a game tile (☰ on the pad, right click). Same look as the system menu, sized for 1280x800. */
+div.component_titleoptions {
+    position: fixed;
+    inset: 0;
+    z-index: 9500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(4, 8, 12, 0.72);
+}
+
+div.component_titleoptions_panel {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: min(420px, 92vw);
+    padding: 20px 22px;
+    border-radius: 16px;
+    border: 1px solid rgba(74, 222, 128, 0.42);
+    background: linear-gradient(160deg, rgba(10, 20, 28, 0.98) 0%, rgba(6, 12, 17, 0.98) 100%);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72);
+    color: #f8fafc;
+}
+
+div.component_titleoptions_panel h2 {
+    margin: 0 0 6px;
+    font-size: 20px;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+
+div.component_titleoptions_panel button {
+    width: 100%;
+    min-height: 44px;
+    font-size: 16px;
+    text-align: start;
+}

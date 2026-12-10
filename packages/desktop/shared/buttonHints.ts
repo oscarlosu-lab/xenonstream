@@ -40,6 +40,10 @@ export function hintsForRoute(pathname: string, preset: GamepadMenuShortcutPrese
     } else if (pathname === '/xcloud/home') {
         hints.push({ buttons: ['y'], label: 'details' })
     }
+    // ☰ tapped on a game tile opens its options (Play, Details, Pin to Home).
+    if (isRoot || pathname === '/xcloud/library' || pathname === '/xcloud/home') {
+        hints.push({ buttons: ['menu'], label: 'options' })
+    }
 
     const combo = menuComboHint(preset)
     if (combo) hints.push(combo)

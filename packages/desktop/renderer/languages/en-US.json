@@ -363,7 +363,8 @@
                 "optimized": "Optimized for Xbox Series X|S",
                 "library": "Library",
                 "libraryBtn": "Full library",
-                "emptyRow": "Nothing here yet."
+                "emptyRow": "Nothing here yet.",
+                "pinned": "Pinned"
             }
         },
         "friends": {
@@ -507,7 +508,16 @@
             "page": "Page",
             "details": "Details",
             "menu": "System menu",
-            "hold": "Hold: {{action}}"
+            "hold": "Hold: {{action}}",
+            "options": "Options"
+        },
+        "tileOptions": {
+            "label": "Game options",
+            "play": "Play",
+            "details": "Game details",
+            "pin": "Pin to Home",
+            "unpin": "Unpin from Home",
+            "close": "Close"
         }
     }
 }

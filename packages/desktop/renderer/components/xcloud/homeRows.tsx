@@ -21,6 +21,7 @@ function HomeRows({ sections, focusSection }: Props) {
             { sections.map((section) => {
                 switch (section) {
                     case 'jumpBackIn':
+                    case 'pinned':
                     case 'recentlyAdded':
                     case 'optimized': {
                         const row = rows[section]
@@ -30,7 +31,7 @@ function HomeRows({ sections, focusSection }: Props) {
                                 titles={ row.titles }
                                 loading={ !row.fetched }
                                 initialFocusFirst={ focusSection === section }
-                                emptyText={ section === 'jumpBackIn' ? undefined : t('page.home.emptyRow') }
+                                emptyText={ section === 'jumpBackIn' || section === 'pinned' ? undefined : t('page.home.emptyRow') }
                             >
                                 { t('page.home.' + section) }
                             </TitleRow>

@@ -47,7 +47,7 @@ function GameTitleDynamic({
 
     return (
         <React.Fragment>
-            <div className={ `component_gametitle${titleData.data?.hasEntitlement === false ? ' component_gametitle_unentitled' : ''}` }>
+            <div className={ `component_gametitle${titleData.data?.hasEntitlement === false ? ' component_gametitle_unentitled' : ''}` } data-title-id={ titleId }>
                 { (titleData.isLoading !== true) ? (
                     <Link
                         href={ titleData.data?.hasEntitlement !== true ? `/xcloud/info/${ titleId }` : `/stream/xcloud_${ titleId }` }

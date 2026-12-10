@@ -363,7 +363,8 @@
                 "optimized": "Xbox Series X|S에 최적화",
                 "library": "라이브러리",
                 "libraryBtn": "전체 라이브러리",
-                "emptyRow": "아직 아무것도 없습니다."
+                "emptyRow": "아직 아무것도 없습니다.",
+                "pinned": "고정됨"
             }
         },
         "friends": {
@@ -507,7 +508,16 @@
             "page": "페이지",
             "details": "세부 정보",
             "menu": "시스템 메뉴",
-            "hold": "길게 누르기: {{action}}"
+            "hold": "길게 누르기: {{action}}",
+            "options": "옵션"
+        },
+        "tileOptions": {
+            "label": "게임 옵션",
+            "play": "플레이",
+            "details": "게임 정보",
+            "pin": "홈에 고정",
+            "unpin": "홈에서 고정 해제",
+            "close": "닫기"
         }
     }
 }

@@ -363,7 +363,8 @@
                 "optimized": "Ottimizzato per Xbox Series X|S",
                 "library": "Raccolta",
                 "libraryBtn": "Raccolta completa",
-                "emptyRow": "Ancora niente qui."
+                "emptyRow": "Ancora niente qui.",
+                "pinned": "Aggiunti"
             }
         },
         "friends": {
@@ -507,7 +508,16 @@
             "page": "Pagina",
             "details": "Dettagli",
             "menu": "Menu di sistema",
-            "hold": "Tieni premuto: {{action}}"
+            "hold": "Tieni premuto: {{action}}",
+            "options": "Opzioni"
+        },
+        "tileOptions": {
+            "label": "Opzioni del gioco",
+            "play": "Gioca",
+            "details": "Dettagli del gioco",
+            "pin": "Aggiungi alla Home",
+            "unpin": "Rimuovi dalla Home",
+            "close": "Chiudi"
         }
     }
 }

@@ -2,6 +2,7 @@ import { useQuery } from 'react-query'
 import Ipc from './ipc'
 import { useSettings } from '../context/userContext'
 import { takeUnseen } from '../../shared/homeRows'
+import { normalizePins } from '../../shared/pins'
 
 function asList(value: unknown): unknown[] {
     return Array.isArray(value) ? value : []
@@ -24,6 +25,8 @@ export function useHomeRows(enabled: boolean) {
 
     return {
         jumpBackIn: { titles: jumpBackIn, fetched: recent.isFetched },
+        // Pins always show in full and in pin order, even when a pinned game was also played recently.
+        pinned: { titles: normalizePins(settings.xcloud_pinned), fetched: true },
         recentlyAdded: { titles: recentlyAdded, fetched: added.isFetched },
         optimized: { titles: optimizedTitles, fetched: optimized.isFetched },
     }

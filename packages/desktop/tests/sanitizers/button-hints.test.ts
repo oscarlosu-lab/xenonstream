@@ -1,16 +1,18 @@
 import { hintsForRoute, menuComboHint } from '../../shared/buttonHints'
 
 describe('Console-style button hints', () => {
-    test('home shows Select and the system-menu combo, but no Back', () => {
+    test('home shows Select, tile options and the system-menu combo, but no Back', () => {
         const hints = hintsForRoute('/home', 'lb_rb_menu')
-        expect(hints.map((h) => h.label)).toEqual(['select', 'menu'])
-        expect(hints[1].buttons).toEqual(['lb', 'rb', 'menu'])
-        expect(hints[1].hold).toBe(true)
+        expect(hints.map((h) => h.label)).toEqual(['select', 'options', 'menu'])
+        expect(hints[1].buttons).toEqual(['menu'])
+        expect(hints[1].hold).toBeUndefined()
+        expect(hints[2].buttons).toEqual(['lb', 'rb', 'menu'])
+        expect(hints[2].hold).toBe(true)
     })
 
     test('library lists search, categories and pages', () => {
         const labels = hintsForRoute('/xcloud/library', 'view_menu').map((h) => h.label)
-        expect(labels).toEqual(['select', 'back', 'search', 'category', 'page', 'menu'])
+        expect(labels).toEqual(['select', 'back', 'search', 'category', 'page', 'options', 'menu'])
     })
 
     test('combo follows the chosen preset and disappears when disabled', () => {

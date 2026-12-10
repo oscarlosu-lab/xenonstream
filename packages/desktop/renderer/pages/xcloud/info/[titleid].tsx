@@ -9,6 +9,8 @@ import Button from '../../../components/ui/button'
 import Loader from '../../../components/ui/loader'
 import { useQuery } from 'react-query'
 import { useTranslation } from 'react-i18next'
+import { useSettings } from '../../../context/userContext'
+import { isPinned, togglePin } from '../../../../shared/pins'
 
 
 
@@ -23,6 +25,9 @@ function xCloudInfo() {
     const productName = catalog?.ProductTitle || String(router.query.titleid || '...')
     const { t } = useTranslation()
     const hasEntitlement = productDetails.data?.hasEntitlement === true
+    const { settings, setSettings } = useSettings()
+    const pinId = typeof router.query.titleid === 'string' ? router.query.titleid : ''
+    const pinned = pinId !== '' && isPinned(settings.xcloud_pinned, pinId)
     const imageUrl = (url?:string) => {
         if(!url){
             return '/images/logo.png'
@@ -64,6 +69,15 @@ function xCloudInfo() {
                         {hasEntitlement ? <Link href={ '/stream/xcloud_'+router.query.titleid } data-gamepad-initial-focus="">
                             <Button label={ t('page.titleInfo.startStreamBtn') } className='btn-primary' tabIndex={-1}></Button>
                         </Link> : <Button label={ t('page.titleInfo.purchaseRequiredBtn') } className='btn-primary' disabled={true}></Button>}
+                        { pinId !== '' ? (
+                            <div style={{ marginTop: 10 }}>
+                                <Button
+                                    label={ <span><i className="fa-solid fa-thumbtack"></i>&nbsp; { pinned ? t('tileOptions.unpin') : t('tileOptions.pin') }</span> }
+                                    className='btn'
+                                    onClick={ () => setSettings({ ...settings, xcloud_pinned: togglePin(settings.xcloud_pinned, pinId).pins }) }
+                                />
+                            </div>
+                        ) : null }
                     </div>
 
                     <div id="page_info_titleid_content">

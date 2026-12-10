@@ -363,7 +363,8 @@
                 "optimized": "Xbox Series X|S için optimize edildi",
                 "library": "Kitaplık",
                 "libraryBtn": "Tüm kitaplık",
-                "emptyRow": "Henüz burada bir şey yok."
+                "emptyRow": "Henüz burada bir şey yok.",
+                "pinned": "Sabitlenenler"
             }
         },
         "friends": {
@@ -507,7 +508,16 @@
             "page": "Sayfa",
             "details": "Ayrıntılar",
             "menu": "Sistem menüsü",
-            "hold": "Basılı tut: {{action}}"
+            "hold": "Basılı tut: {{action}}",
+            "options": "Seçenekler"
+        },
+        "tileOptions": {
+            "label": "Oyun seçenekleri",
+            "play": "Oyna",
+            "details": "Oyun ayrıntıları",
+            "pin": "Ana sayfaya sabitle",
+            "unpin": "Ana sayfadan kaldır",
+            "close": "Kapat"
         }
     }
 }

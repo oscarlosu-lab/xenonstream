@@ -363,7 +363,8 @@
                 "optimized": "Dioptimalkan untuk Xbox Series X|S",
                 "library": "Pustaka",
                 "libraryBtn": "Pustaka lengkap",
-                "emptyRow": "Belum ada apa-apa di sini."
+                "emptyRow": "Belum ada apa-apa di sini.",
+                "pinned": "Disematkan"
             }
         },
         "friends": {
@@ -507,7 +508,16 @@
             "page": "Halaman",
             "details": "Detail",
             "menu": "Menu sistem",
-            "hold": "Tahan: {{action}}"
+            "hold": "Tahan: {{action}}",
+            "options": "Opsi"
+        },
+        "tileOptions": {
+            "label": "Opsi game",
+            "play": "Main",
+            "details": "Detail game",
+            "pin": "Sematkan ke Beranda",
+            "unpin": "Lepas dari Beranda",
+            "close": "Tutup"
         }
     }
 }

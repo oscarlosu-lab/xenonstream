@@ -363,7 +363,8 @@
                 "optimized": "Xbox Series X|S 向けに最適化",
                 "library": "ライブラリ",
                 "libraryBtn": "ライブラリ全体",
-                "emptyRow": "まだ何もありません。"
+                "emptyRow": "まだ何もありません。",
+                "pinned": "ピン留め"
             }
         },
         "friends": {
@@ -507,7 +508,16 @@
             "page": "ページ",
             "details": "詳細",
             "menu": "システムメニュー",
-            "hold": "長押し: {{action}}"
+            "hold": "長押し: {{action}}",
+            "options": "オプション"
+        },
+        "tileOptions": {
+            "label": "ゲームのオプション",
+            "play": "プレイ",
+            "details": "ゲームの詳細",
+            "pin": "ホームにピン留め",
+            "unpin": "ホームからピン留めを外す",
+            "close": "閉じる"
         }
     }
 }

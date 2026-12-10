@@ -363,7 +363,8 @@
                 "optimized": "为 Xbox Series X|S 优化",
                 "library": "游戏库",
                 "libraryBtn": "完整游戏库",
-                "emptyRow": "这里还没有内容。"
+                "emptyRow": "这里还没有内容。",
+                "pinned": "已固定"
             }
         },
         "friends": {
@@ -507,7 +508,16 @@
             "page": "页面",
             "details": "详细信息",
             "menu": "系统菜单",
-            "hold": "按住：{{action}}"
+            "hold": "按住：{{action}}",
+            "options": "选项"
+        },
+        "tileOptions": {
+            "label": "游戏选项",
+            "play": "开始游戏",
+            "details": "游戏详情",
+            "pin": "固定到主页",
+            "unpin": "从主页取消固定",
+            "close": "关闭"
         }
     }
 }

@@ -4,6 +4,34 @@ import { GAMEPAD_MENU_COMBO_BUTTONS, GamepadMenuShortcutPreset } from '../../sha
 export type Direction = 'up' | 'down' | 'left' | 'right'
 export type NavigationInput = Direction | 'activate' | 'back' | 'details' | 'page_prev' | 'page_next' | 'filter_prev' | 'filter_next'
 
+/** Fired on the focused element when ☰ is tapped on its own (tile options, like the console). */
+export const GAMEPAD_OPTIONS_EVENT = 'xenonstream:gamepad-options'
+/** Longer presses belong to the held system-menu combo, not to a tap. */
+export const MENU_TAP_MAX_MS = 500
+// LB, RB, View, LS, RS: any of these with ☰ means a combo, never a tap.
+const MENU_COMBO_PARTNERS = [4, 5, 8, 10, 11]
+
+export interface MenuTapState { downAt?: number, clean: boolean }
+
+/** Tracks ☰ across polls; true on the release of a short press made with no combo partner held. */
+export function readMenuTap(state: MenuTapState, gamepad: Gamepad | undefined, now: number): boolean {
+    const menu = Boolean(gamepad?.buttons[9]?.pressed)
+    const partner = MENU_COMBO_PARTNERS.some((index) => Boolean(gamepad?.buttons[index]?.pressed))
+    if (menu) {
+        if (state.downAt === undefined) {
+            state.downAt = now
+            state.clean = !partner
+        } else if (partner || now - state.downAt > MENU_TAP_MAX_MS) {
+            state.clean = false
+        }
+        return false
+    }
+    const tapped = state.downAt !== undefined && state.clean && now - state.downAt <= MENU_TAP_MAX_MS
+    state.downAt = undefined
+    state.clean = false
+    return tapped
+}
+
 /** Event fired on LT / RT so pages with a filter bar (e.g. the catalog categories) can cycle it. */
 export const GAMEPAD_FILTER_EVENT = 'xenonstream:gamepad-filter'
 /** Search boxes marked with this attribute are focused by `Y`; `B` clears them and returns to the grid. */
@@ -562,18 +590,24 @@ export default function useGamepadNavigation(
             })
         }
 
+        const menuTap: MenuTapState = { clean: false }
+
         function poll() {
             if (document.hidden || !document.hasFocus()) {
                 previous = undefined
+                menuTap.downAt = undefined
                 return
             }
 
             let input: NavigationInput | undefined
             let scroll: { dx: number, dy: number } | undefined
+            let menuPad: Gamepad | undefined
             const pads = navigator.getGamepads()
             for (let i = 0; i < pads.length; i++) {
                 const gamepad = pads[i]
                 if (!gamepad?.connected || (gamepad.mapping !== 'standard' && gamepad.buttons.length < 16)) continue
+                // Prefer the pad whose ☰ is down, so a second idle pad cannot cut a tap short.
+                if (!menuPad || (gamepad.buttons[9]?.pressed && !menuPad.buttons[9]?.pressed)) menuPad = gamepad
                 scroll = scroll ?? readScrollStick(gamepad)
                 input = readNavigationInput(gamepad, menuShortcutPreset)
                 if (input) break
@@ -585,6 +619,12 @@ export default function useGamepadNavigation(
             }
 
             const now = performance.now()
+            if (readMenuTap(menuTap, menuPad, now) && !getActiveModalScope(document)) {
+                userInteractedSinceRoute = true
+                const target = document.activeElement instanceof HTMLElement ? document.activeElement : document.body
+                target.dispatchEvent(new CustomEvent(GAMEPAD_OPTIONS_EVENT, { bubbles: true }))
+            }
+
             const firstPress = input !== previous
             previous = input
             if (!input) return

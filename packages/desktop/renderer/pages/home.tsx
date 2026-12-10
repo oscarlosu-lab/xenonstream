@@ -14,6 +14,7 @@ import HomeRows from '../components/xcloud/homeRows'
 import { useSettings } from '../context/userContext'
 import { useHomeRows } from '../lib/use-home-rows'
 import { homeSections, initialFocusSection } from '../../shared/homeRows'
+import { normalizePins } from '../../shared/pins'
 
 // How often (ms) and how many times to check the power state after sending a power command.
 const POWER_CHECK_INTERVAL = 4000
@@ -115,7 +116,7 @@ function Home() {
     const sections = homeSections({
         xCloudAvailable: parseInt(cachedUser.data?.level) > 1,
         classicLayout: settings.ui_classic_layout === true,
-        hasPins: false,
+        hasPins: normalizePins(settings.xcloud_pinned).length > 0,
     })
     const rowsMode = sections.length > 1
     const rowData = useHomeRows(rowsMode)
@@ -124,6 +125,7 @@ function Home() {
     const focusSection = (!rowsMode || rowData.jumpBackIn.fetched)
         ? initialFocusSection(sections, {
             jumpBackIn: rowData.jumpBackIn.titles.length,
+            pinned: rowData.pinned.titles.length,
             consoles: consolesList.length,
             recentlyAdded: rowData.recentlyAdded.titles.length,
             optimized: rowData.optimized.titles.length,
