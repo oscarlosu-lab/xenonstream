@@ -120,7 +120,7 @@ function xCloudLibrary() {
         if (titles.length === 0) {
             return (
                 <div style={{ textAlign: 'center', padding: '60px 20px', color: '#888888', fontSize: '16px' }}>
-                    <p>{ filterActive ? t('catalog.noGamesMatch') : t('page.xCloudLibrary.noGamesFound') }</p>
+                    <p style={{ marginBottom: '12px' }}>{ filterActive ? t('catalog.noGamesMatch') : t('page.xCloudLibrary.noGamesFound') }</p>
                     { filterActive ? (
                         <Button className="btn-small btn-primary" label={ t('catalog.clearFilters') } onClick={ clearFilters } />
                     ) : null }
@@ -161,7 +161,7 @@ function xCloudLibrary() {
                     inputMode="search"
                     enterKeyHint="search"
                     className="text h2-search"
-                    style={{ float: 'none', margin: 0 }}
+                    style={{ float: 'none', margin: 0, marginInlineEnd: '20px' }}
                     placeholder={t('page.xCloudLibrary.searchPlaceholder')}
                     aria-label={t('page.xCloudLibrary.searchPlaceholder')}
                     data-gamepad-search=""

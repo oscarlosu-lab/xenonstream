@@ -15,12 +15,6 @@ interface CatalogFilterBarProps {
     onOwnershipChange: (ownership: OwnershipFilter) => void
 }
 
-const chipStyle: React.CSSProperties = {
-    flex: '0 0 auto',
-    margin: 0,
-    whiteSpace: 'nowrap',
-}
-
 function CatalogFilterBar({
     categories,
     category,
@@ -39,16 +33,15 @@ function CatalogFilterBar({
     }
 
     return (
-        <div className="component_catalogfilters" style={{ display: 'flex', alignItems: 'center', gap: '12px', marginTop: '8px' }}>
-            <div role="radiogroup" aria-label={t('catalog.ownership.label')} style={{ display: 'flex', gap: '4px', flex: '0 0 auto' }}>
+        <div className="component_catalogfilters">
+            <div role="radiogroup" aria-label={t('catalog.ownership.label')} className="catalogfilters_group catalogfilters_ownership">
                 { ownershipModes.map((mode) => (
                     <button
                         key={ mode }
                         type="button"
                         role="radio"
                         aria-checked={ ownership === mode }
-                        className={ ownership === mode ? 'btn btn-small btn-primary' : 'btn btn-small' }
-                        style={ chipStyle }
+                        className={ ownership === mode ? 'btn btn-small btn-primary catalogfilters_chip' : 'btn btn-small catalogfilters_chip' }
                         onClick={ () => onOwnershipChange(mode) }
                     >
                         { ownershipLabels[mode] }
@@ -59,14 +52,13 @@ function CatalogFilterBar({
             <div
                 role="radiogroup"
                 aria-label={t('catalog.categoriesLabel')}
-                style={{ display: 'flex', gap: '4px', overflowX: 'auto', overflowY: 'visible', paddingBottom: '4px', minWidth: 0 }}
+                className="catalogfilters_group catalogfilters_categories"
             >
                 <button
                     type="button"
                     role="radio"
                     aria-checked={ category === '' }
-                    className={ category === '' ? 'btn btn-small btn-primary' : 'btn btn-small' }
-                    style={ chipStyle }
+                    className={ category === '' ? 'btn btn-small btn-primary catalogfilters_chip' : 'btn btn-small catalogfilters_chip' }
                     onClick={ () => onCategoryChange('') }
                 >
                     { t('catalog.allCategories') }
@@ -77,8 +69,7 @@ function CatalogFilterBar({
                         type="button"
                         role="radio"
                         aria-checked={ category === entry.name }
-                        className={ category === entry.name ? 'btn btn-small btn-primary' : 'btn btn-small' }
-                        style={ chipStyle }
+                        className={ category === entry.name ? 'btn btn-small btn-primary catalogfilters_chip' : 'btn btn-small catalogfilters_chip' }
                         title={ `${categoryLabel(entry.name, translate)} (${entry.count})` }
                         onClick={ () => onCategoryChange(entry.name) }
                     >

@@ -122,11 +122,19 @@ export function categoryLabel(name: string, t: Translate): string {
 }
 
 /** Case- and accent-insensitive normalisation (NFD, diacritics stripped). */
+const APOSTROPHES = /['\u2018\u2019\u02bc`\u00b4]/g
+// Built at runtime: the renderer compiles to ES5, which cannot parse Unicode property escapes.
+const NON_WORD = new RegExp('[^\\p{L}\\p{N}\\s]+', 'gu')
+
 export function normalizeSearchText(value: string): string {
     return String(value || '')
         .normalize('NFD')
         .replace(/[̀-ͯ]/g, '')
         .toLowerCase()
+        // Apostrophes join the word ("assassin's" -> "assassins"); any other punctuation separates words.
+        .replace(APOSTROPHES, '')
+        .replace(NON_WORD, ' ')
+        .replace(/\s+/g, ' ')
         .trim()
 }
 

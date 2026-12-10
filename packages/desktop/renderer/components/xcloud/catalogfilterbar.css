@@ -1,0 +1,62 @@
+/* Library filter row: ownership toggle + category chips */
+.component_catalogfilters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    margin-top: 10px;
+    padding-inline: 20px;
+}
+
+.catalogfilters_group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.catalogfilters_ownership {
+    flex: 0 0 auto;
+}
+
+.catalogfilters_categories {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    /* Room for the hover lift and focus ring, plus space under the end fade */
+    padding-block: 4px;
+    padding-inline-end: 32px;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+}
+
+.catalogfilters_categories::-webkit-scrollbar {
+    display: none;
+}
+
+[dir=rtl] .catalogfilters_categories {
+    -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 32px), transparent);
+    mask-image: linear-gradient(to left, #000 calc(100% - 32px), transparent);
+}
+
+/* Toggle pills and category chips share one size so both groups line up */
+.catalogfilters_chip {
+    flex: 0 0 auto;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 32px;
+    margin: 0;
+    padding-block: 0;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+/* Narrow windows: the category strip gets its own full-width line */
+@media (max-width: 1280px) {
+    .catalogfilters_categories {
+        flex: 1 1 100%;
+    }
+}

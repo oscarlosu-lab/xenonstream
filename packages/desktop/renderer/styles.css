@@ -20,6 +20,7 @@
 @import 'components/ui/breadcrumbbar.css';
 @import 'components/ui/game/title.css';
 @import 'components/ui/systemmenu.css';
+@import 'components/xcloud/catalogfilterbar.css';
 
 @import 'components/sidebar/friends.css';
 @import 'components/sidebar/frienditem.css';

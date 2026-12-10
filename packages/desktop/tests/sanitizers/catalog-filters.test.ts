@@ -132,6 +132,16 @@ describe('Catalog name search', () => {
         expect(matchesSearch('Halo Infinite', 'HALO')).toBe(true)
     })
 
+    test('apostrophes join words and other punctuation separates them', () => {
+        expect(matchesSearch("Assassin's Creed® Chronicles: China", 'assassins creed')).toBe(true)
+        expect(matchesSearch('Assassin\u2019s Creed Valhalla', "assassin's valhalla")).toBe(true)
+        expect(matchesSearch('Spider-Man', 'spider man')).toBe(true)
+        expect(matchesSearch('Spider-Man', 'spider-man')).toBe(true)
+        expect(matchesSearch('Tom Clancy\u2019s Rainbow Six\u2122 Siege', 'clancys six siege')).toBe(true)
+        expect(normalizeSearchText('Ori: Will.of-the Wisps')).toBe('ori will of the wisps')
+        expect(matchesSearch('Spider-Man', 'batman')).toBe(false)
+    })
+
     test('every word must appear (AND)', () => {
         expect(matchesSearch('Forza Horizon 5', 'horizon forza')).toBe(true)
         expect(matchesSearch('Forza Horizon 5', 'forza motorsport')).toBe(false)
