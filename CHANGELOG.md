@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.3.0 (2026-12-10) — Library Categories, Playable Filter & Name Search
+- **Category Filter (`shared/catalogFilters.ts`, `components/xcloud/catalogFilterBar.tsx`)**: The xCloud library now shows an "All" chip plus the catalog's own categories, sorted by title count, with empty ones hidden. Cycle them with `LT` / `RT` on a gamepad. The strip scrolls without a visible scrollbar, fades at its end edge (mirrored in RTL) and wraps onto its own line in narrow windows.
+- **Playable Toggle**: Switch between all games and the ones you can play now (Game Pass entitlement or free to play). An "owned only" view is not offered, because the catalog does not tell a purchase apart from a subscription entitlement.
+- **Name Search**: Case-, accent- and punctuation-insensitive search where every word must match (`assassins creed` finds "Assassin's Creed", `spider man` finds "Spider-Man"), with a 150 ms debounce. `Y` focuses the search box (Steam on-screen keyboard when available) and `B` clears it. Filters combine, persist for the session, reset pagination to page 1, and an empty result offers "Clear filters". New strings are in all 16 languages.
+- **Library Grid (`components/ui/viewportgrid.tsx`, `shared/gridLayout.ts`)**: Fixed-width column tracks so short rows line up under full ones, rows no longer stretch apart when there are few results, and the grid shares the page title's inset. D-pad up/down moves correctly between a full row and a shorter one (**164 automated tests**: 33 Jest suites / 157 tests + 7 xCloud tests).
+
 ## v1.2.1 (2026-12-10) — Windows Updater Launch Fix
 - **1-Click Updater Installer Launch (`main/helpers/updaterCore.ts`, `main/helpers/updater.ts`)**: Fixed `spawn ... EACCES` on Windows when launching the downloaded installer: the download now resolves only after the file handle is fully closed (`writeStreamToFile`), and launching retries transient file locks (`EACCES`/`EBUSY`/sharing violations, e.g. antivirus scanning) with backoff (**141 automated tests**: 31 Jest suites / 134 tests + 7 xCloud tests).
 - **Note for v1.1.x / v1.2.0 users**: If the in-app update fails with `EACCES`, close XenonStream and run the downloaded installer manually or download it from the release page; updates from v1.2.1 onward use the fixed launcher.
