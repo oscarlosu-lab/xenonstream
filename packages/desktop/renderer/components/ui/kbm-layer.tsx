@@ -191,7 +191,7 @@ export default function KbmLayer({ xPlayer, streamMenuOpen }: KbmLayerProps) {
             const index = list.findIndex((entry) => entry.id === presetRef.current.id)
             const next = list[(index + 1) % list.length]
             choosePreset(next.id)
-            showToast(t('stream.kbm.presetToast', { name: presetName(next, t) }))
+            showToast(t('streamWindow.kbm.presetToast', { name: presetName(next, t) }))
         }
         const onKeyUp = (e: KeyboardEvent) => {
             if (overlayRef.current !== 'held') {
@@ -219,7 +219,7 @@ export default function KbmLayer({ xPlayer, streamMenuOpen }: KbmLayerProps) {
             if (!holder || !(e.target instanceof Node) || !holder.contains(e.target)) {
                 return
             }
-            showToast(t('stream.kbm.keysOnlyHint', { name: presetName(preset, t) }), HINT_MS)
+            showToast(t('streamWindow.kbm.keysOnlyHint', { name: presetName(preset, t) }), HINT_MS)
             setSettings({ ...settingsRef.current, input_kbm_keys_hint_shown: true })
         }
         document.addEventListener('mousedown', onMouseDown, true)
@@ -273,7 +273,7 @@ export default function KbmLayer({ xPlayer, streamMenuOpen }: KbmLayerProps) {
         return null
     }
 
-    const sourceKey = 'stream.kbm.source.' + selection.source
+    const sourceKey = 'streamWindow.kbm.source.' + selection.source
     const rows = overlay !== 'hidden' ? bindingRows(preset.bindings, layout, t) : []
 
     return (
@@ -283,7 +283,7 @@ export default function KbmLayer({ xPlayer, streamMenuOpen }: KbmLayerProps) {
                     id="component_streamcomponent_kbm_overlay"
                     dir={dir}
                     role="dialog"
-                    aria-label={t('stream.kbm.overlayTitle')}
+                    aria-label={t('streamWindow.kbm.overlayTitle')}
                     style={{ ...panelStyle, top: 24, insetInlineStart: 24, maxWidth: 'min(720px, calc(100vw - 48px))', maxHeight: 'calc(100vh - 48px)', overflowY: 'auto', padding: '14px 18px', fontSize: 14 }}
                 >
                     <div style={{ fontSize: 18, fontWeight: 700, marginBottom: 2 }}>{presetName(preset, t)}</div>
@@ -300,7 +300,7 @@ export default function KbmLayer({ xPlayer, streamMenuOpen }: KbmLayerProps) {
                     </div>
                     { overlay === 'pinned' ? (
                         <div style={{ marginTop: 12 }}>
-                            <div style={{ opacity: 0.75, marginBottom: 6 }}>{t('stream.kbm.pickPreset')}</div>
+                            <div style={{ opacity: 0.75, marginBottom: 6 }}>{t('streamWindow.kbm.pickPreset')}</div>
                             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                                 { presets.map((entry) => (
                                     <button
@@ -314,10 +314,10 @@ export default function KbmLayer({ xPlayer, streamMenuOpen }: KbmLayerProps) {
                                     </button>
                                 )) }
                             </div>
-                            <div style={{ opacity: 0.6, marginTop: 8 }}>{t('stream.kbm.overlayClose')}</div>
+                            <div style={{ opacity: 0.6, marginTop: 8 }}>{t('streamWindow.kbm.overlayClose')}</div>
                         </div>
                     ) : (
-                        <div style={{ opacity: 0.6, marginTop: 8 }}>{t('stream.kbm.overlayTapHint')}</div>
+                        <div style={{ opacity: 0.6, marginTop: 8 }}>{t('streamWindow.kbm.overlayTapHint')}</div>
                     ) }
                 </div>
             ) : null }
@@ -330,14 +330,14 @@ export default function KbmLayer({ xPlayer, streamMenuOpen }: KbmLayerProps) {
 
             { nativeHint !== 'hidden' ? (
                 <div role="status" dir={dir} style={{ ...panelStyle, top: 16, left: '50%', transform: 'translateX(-50%)', padding: '8px 12px', fontSize: 14, display: 'flex', alignItems: 'center', gap: 10, maxWidth: 'calc(100vw - 32px)' }}>
-                    <span>{nativeHint === 'saved' ? t('stream.kbm.nativeSaved') : t('stream.kbm.nativeHint')}</span>
+                    <span>{nativeHint === 'saved' ? t('streamWindow.kbm.nativeSaved') : t('streamWindow.kbm.nativeHint')}</span>
                     { nativeHint === 'offer' ? (
                         <React.Fragment>
-                            <button type="button" className="btn btn-primary" onClick={() => saveNativeChoice('native')}>{t('stream.kbm.nativeSwitch')}</button>
-                            <button type="button" className="btn" onClick={() => saveNativeChoice('virtual')}>{t('stream.kbm.nativeKeep')}</button>
+                            <button type="button" className="btn btn-primary" onClick={() => saveNativeChoice('native')}>{t('streamWindow.kbm.nativeSwitch')}</button>
+                            <button type="button" className="btn" onClick={() => saveNativeChoice('virtual')}>{t('streamWindow.kbm.nativeKeep')}</button>
                         </React.Fragment>
                     ) : null }
-                    <button type="button" className="btn" aria-label={t('stream.kbm.dismiss')} onClick={() => setNativeHint('hidden')}>
+                    <button type="button" className="btn" aria-label={t('streamWindow.kbm.dismiss')} onClick={() => setNativeHint('hidden')}>
                         <i className="fa-solid fa-xmark"></i>
                     </button>
                 </div>
