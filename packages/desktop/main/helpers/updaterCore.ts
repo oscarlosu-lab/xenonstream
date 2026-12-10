@@ -113,6 +113,56 @@ export function getLocalInstallerFileName(assetName: string, platform: NodeJS.Pl
     return 'XenonStream-Update.deb'
 }
 
+/**
+ * Writes a readable stream to disk and resolves only once the file descriptor is
+ * closed. Resolving on 'finish' leaves the handle open for a moment, and Windows
+ * then refuses to execute the installer (spawn EACCES / ShellExecute sharing error).
+ */
+export function writeStreamToFile(source: NodeJS.ReadableStream, destPath: string): Promise<void> {
+    return new Promise<void>((resolve, reject) => {
+        const writer = fs.createWriteStream(destPath)
+        let failed = false
+        const fail = (error: unknown) => {
+            if (failed) return
+            failed = true
+            writer.destroy()
+            reject(error)
+        }
+        source.on('error', fail)
+        writer.on('error', fail)
+        writer.on('close', () => {
+            if (!failed) resolve()
+        })
+        source.pipe(writer)
+    })
+}
+
+const LOCK_ERROR_PATTERN = /EACCES|EBUSY|EPERM|being used by another process|sharing violation/i
+
+/**
+ * Retries an action while the target file is transiently locked (e.g. antivirus
+ * scanning a freshly downloaded installer). Non-lock errors fail immediately.
+ */
+export async function retryWhileLocked<T>(
+    action: () => Promise<T>,
+    attempts = 5,
+    delayMs = 500,
+    sleep: (ms: number) => Promise<void> = (ms) => new Promise((r) => setTimeout(r, ms)),
+): Promise<T> {
+    let lastError: unknown
+    for (let attempt = 1; attempt <= attempts; attempt++) {
+        try {
+            return await action()
+        } catch (error) {
+            lastError = error
+            const message = error instanceof Error ? `${(error as NodeJS.ErrnoException).code ?? ''} ${error.message}` : String(error)
+            if (!LOCK_ERROR_PATTERN.test(message) || attempt === attempts) throw error
+            await sleep(delayMs * attempt)
+        }
+    }
+    throw lastError
+}
+
 export function computeFileSha256(filePath: string): Promise<string> {
     return new Promise((resolve, reject) => {
         const hash = crypto.createHash('sha256')

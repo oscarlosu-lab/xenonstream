@@ -12,8 +12,10 @@ import {
     findSha256SumsAsset,
     getLocalInstallerFileName,
     GithubReleaseObject,
+    retryWhileLocked,
     selectReleaseAsset,
     verifyDownloadedAsset,
+    writeStreamToFile,
 } from './updaterCore'
 
 interface Options {
@@ -112,12 +114,15 @@ async function downloadToFile(url: string, destPath: string): Promise<void> {
         timeout: DOWNLOAD_TIMEOUT_MS,
     })
 
-    await new Promise<void>((resolve, reject) => {
-        const writer = fs.createWriteStream(destPath)
-        response.data.pipe(writer)
-        writer.on('finish', resolve)
-        writer.on('error', reject)
-        response.data.on('error', reject)
+    await writeStreamToFile(response.data, destPath)
+}
+
+async function openInstaller(installerPath: string, failurePrefix: string): Promise<void> {
+    await retryWhileLocked(async () => {
+        const openError = await electron.shell.openPath(installerPath)
+        if (openError) {
+            throw new Error(`${failurePrefix}: ${openError}`)
+        }
     })
 }
 
@@ -170,16 +175,10 @@ async function downloadVerifyAndInstall(release: GithubReleaseObject, logger): P
         logger?.log?.('updater', `Verified ${assetLookupName} SHA-256: ${verification.actual}`)
 
         if (process.platform === 'win32') {
-            const openError = await electron.shell.openPath(installerPath)
-            if (openError) {
-                throw new Error(`Failed to launch installer: ${openError}`)
-            }
+            await openInstaller(installerPath, 'Failed to launch installer')
             electron.app.quit()
         } else if (process.platform === 'darwin') {
-            const openError = await electron.shell.openPath(installerPath)
-            if (openError) {
-                throw new Error(`Failed to open update image: ${openError}`)
-            }
+            await openInstaller(installerPath, 'Failed to open update image')
         } else {
             if (localFileName.endsWith('.AppImage')) {
                 await fs.promises.chmod(installerPath, 0o755)

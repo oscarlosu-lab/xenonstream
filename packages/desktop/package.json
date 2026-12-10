@@ -2,7 +2,7 @@
   "private": true,
   "name": "xenonstream-desktop",
   "description": "XenonStream is a cross-platform streaming client for Xbox Remote Play and Xbox Cloud Gaming (xCloud)",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "author": "oscarlosu-lab <foxulabs@hotmail.com>",
   "license": "MIT",
   "main": "app/background.js",

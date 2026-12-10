@@ -16,7 +16,7 @@ _AVISO: XenonStream no está afiliado con Microsoft, Xbox ni Moonlight. Todas la
 
 ---
 
-## Características principales (`v1.2.0`)
+## Características principales (`v1.2.1`)
 
 | Área | Capacidades |
 |---|---|
@@ -25,7 +25,7 @@ _AVISO: XenonStream no está afiliado con Microsoft, Xbox ni Moonlight. Todas la
 | **Auth y Seguridad** | Renderizado con **`sandbox: true`** + allowlist estricta `http:`/`https:` para `openExternal`, cifrado **DPAPI / Keychain (`safeStorage`, `enc:v1:`)**, auto-refresh **401** + timeouts/reintentos 20 s en `xal-node`, **Multi-Cuenta**, **código QR Microsoft**, **Multi-Instancia** (`--profile=<nombre>`), **Updater en 1 clic verificado por `SHA256SUMS.txt`** y Web UI Express 5 endurecida (`127.0.0.1` por defecto, rate-limit y validación de origen WS). |
 | **Entrada y Co-op** | `CompactGamepadDriver` (mandos estándar primero, hotplug, **deslizador de vibración 0–100% + botón Probar**, respaldo trigger-rumble, parada limpia del bucle 60 Hz), **atajo configurable de mando para el Menú del Sistema** (`LB + RB + Menu` 400 ms por defecto) + overlay unificado en UI/stream, **navegación Game Pass con foco automático y cero zonas muertas**, **apuntado por giroscopio multiplataforma** (Steam Deck / DualSense / Switch Pro vía WebHID, Gamepad Pose y DeviceMotion → stick derecho o ratón), **Cooperativo Local** opt-in (hasta 4 mandos), **Touch Overlay** opt-in (*Estándar / Carreras / Mínimo*), **Remapeo personalizado**, exclusividad Ratón/Teclado + sensibilidad + `Esc` = Home / `Shift+Esc` = `Esc` y supresión de tecla `Alt`. |
 | **UX de Stream y Diagnóstico** | **Interfaz Obsidian Neon Emerald-Cyan**, **flechita (`▲`/`▼`) para ocultar/mostrar la barra superior al instante**, menú en vivo **`✨` del Pipeline** (Reescalado + HDR + Frame Pacing + Comparador A/B), **HUD FPS real arrastrable en verde 36px** (`F9`, `<fps>FPS`, `z-index: 100`, ajustado al viewport), volumen persistente, **Capturas PNG** (`p` o botón cámara), **Chat / teclado virtual in-game** (`ShowVirtualKeyboard` / `ShowMessageDialog`), botón ocultar/mostrar vídeo, `StreamDebug` bajo demanda, `stream-path.log` con rotación 5 MB y **`chrome://gpu`** + **`chrome://webrtc-internals`**. |
-| **Audio, Biblioteca e Idiomas** | Selector en vivo de **salida de audio (`setSinkId`) y micrófono**, botones **Encender / Apagar / Actualizar** consolas, biblioteca xCloud resiliente con caché aislada en **`catalog-cache.json`** (~30 MB fuera de `config.json`), filtro **Game Pass** + búsqueda con debounce, **Discord Rich Presence** opt-in, **16 idiomas** (incl. RTL árabe y botón rápido `EN ↔ Sistema`), **Electron `45.5.0`** y **138 tests automatizados**. |
+| **Audio, Biblioteca e Idiomas** | Selector en vivo de **salida de audio (`setSinkId`) y micrófono**, botones **Encender / Apagar / Actualizar** consolas, biblioteca xCloud resiliente con caché aislada en **`catalog-cache.json`** (~30 MB fuera de `config.json`), filtro **Game Pass** + búsqueda con debounce, **Discord Rich Presence** opt-in, **16 idiomas** (incl. RTL árabe y botón rápido `EN ↔ Sistema`), **Electron `45.5.0`** y **141 tests automatizados**. |
 
 Consulta [CHANGELOG.md](CHANGELOG.md), [NOTICE](NOTICE) y [la web del proyecto](https://oscarlosu-lab.github.io/xenonstream/) para el detalle completo.
 
@@ -35,7 +35,7 @@ Consulta [CHANGELOG.md](CHANGELOG.md), [NOTICE](NOTICE) y [la web del proyecto](
 
 Descarga la última versión desde [GitHub Releases](https://github.com/oscarlosu-lab/xenonstream/releases/latest):
 
-- **Windows**: `XenonStream-Setup-1.2.0.exe` (instalador NSIS) o `XenonStream-1.2.0-win.zip` (portable).
+- **Windows**: `XenonStream-Setup-1.2.1.exe` (instalador NSIS) o `XenonStream-1.2.1-win.zip` (portable).
 - **Linux / Steam Deck**: `.AppImage`, `.deb` o `.flatpak` (`io.github.oscarlosu_lab.xenonstream`).
 - **macOS**: `.dmg` Universal (Apple Silicon + Intel).
 - **Compilar desde el código fuente**: consulta [Desarrollo local](#desarrollo-local).

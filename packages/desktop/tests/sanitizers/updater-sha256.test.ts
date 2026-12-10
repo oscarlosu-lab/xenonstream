@@ -2,14 +2,17 @@ import crypto from 'node:crypto'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
+import { Readable } from 'node:stream'
 import {
     computeFileSha256,
     findSha256SumsAsset,
     getLocalInstallerFileName,
     isTrustedReleaseDownloadUrl,
     parseSha256Sums,
+    retryWhileLocked,
     selectReleaseAsset,
     verifyDownloadedAsset,
+    writeStreamToFile,
 } from '../../main/helpers/updaterCore'
 
 describe('Updater SHA-256 verification and asset selection', () => {
@@ -97,5 +100,45 @@ invalid-line
         expect(getLocalInstallerFileName('../../evil`whoami`.dmg', 'darwin')).toBe('XenonStream-Update.dmg')
         expect(getLocalInstallerFileName('$(whoami).AppImage', 'linux')).toBe('XenonStream-Update.AppImage')
         expect(getLocalInstallerFileName('../../evil; rm -rf /.deb', 'linux')).toBe('XenonStream-Update.deb')
+    })
+
+    it('resolves writeStreamToFile only after the file handle is closed', async () => {
+        const dest = path.join(tmpDir, 'XenonStream-Setup.exe')
+        const payload = crypto.randomBytes(256 * 1024)
+        await writeStreamToFile(Readable.from([payload.subarray(0, 1000), payload.subarray(1000)]), dest)
+        // Exclusive rename succeeds on Windows only when no handle is still open.
+        const renamed = `${dest}.moved`
+        fs.renameSync(dest, renamed)
+        expect(fs.readFileSync(renamed).equals(payload)).toBe(true)
+    })
+
+    it('rejects writeStreamToFile when the source stream errors', async () => {
+        const dest = path.join(tmpDir, 'broken.exe')
+        const source = new Readable({ read() { this.destroy(new Error('network reset')) } })
+        await expect(writeStreamToFile(source, dest)).rejects.toThrow('network reset')
+    })
+
+    it('retries only transient file-lock errors when launching the installer', async () => {
+        const sleep = jest.fn(() => Promise.resolve())
+        let calls = 0
+        const result = await retryWhileLocked(async () => {
+            calls++
+            if (calls < 3) throw Object.assign(new Error('spawn installer EACCES'), { code: 'EACCES' })
+            return 'launched'
+        }, 5, 10, sleep)
+        expect(result).toBe('launched')
+        expect(calls).toBe(3)
+        expect(sleep).toHaveBeenCalledTimes(2)
+
+        let otherCalls = 0
+        await expect(retryWhileLocked(async () => {
+            otherCalls++
+            throw new Error('Failed to launch installer: file not found')
+        }, 5, 10, sleep)).rejects.toThrow('file not found')
+        expect(otherCalls).toBe(1)
+
+        await expect(retryWhileLocked(async () => {
+            throw new Error('The process cannot access the file because it is being used by another process')
+        }, 2, 10, sleep)).rejects.toThrow('another process')
     })
 })
