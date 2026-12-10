@@ -282,6 +282,11 @@
                 "diagnosticsDescription": "Inspect hardware video decoding acceleration and live WebRTC stream metrics.",
                 "openGpuInfo": "Open GPU Info (chrome://gpu)",
                 "openWebrtcInternals": "Open WebRTC Internals"
+            },
+            "interface": {
+                "title": "Interfejs",
+                "classicLayout": "Klasyczny układ",
+                "classicLayoutHint": "Używaj poprzedniego ekranu głównego (tylko konsole) i osobnej strony xCloud."
             }
         },
         "page": {
@@ -349,6 +354,16 @@
             "page500": {
                 "pageTitle": "Błąd",
                 "message": "Ups 500.. Aplikacja ma problem"
+            },
+            "home": {
+                "title": "Strona główna",
+                "jumpBackIn": "Graj dalej",
+                "consoles": "Moje konsole",
+                "recentlyAdded": "Ostatnio dodane",
+                "optimized": "Zoptymalizowane dla Xbox Series X|S",
+                "library": "Biblioteka",
+                "libraryBtn": "Cała biblioteka",
+                "emptyRow": "Jeszcze nic tu nie ma."
             }
         },
         "friends": {
@@ -469,6 +484,30 @@
                 "casino": "Kasyno",
                 "tools": "Narzędzia"
             }
+        },
+        "badges": {
+            "owned": "Kupione",
+            "gamepass": "Game Pass",
+            "free": "Darmowa",
+            "series": "X|S",
+            "one": "One",
+            "kbm": "⌨",
+            "ownedLong": "Posiadane (kupione)",
+            "gamepassLong": "W ramach Game Pass",
+            "freeLong": "Free-to-play",
+            "seriesLong": "Zoptymalizowane dla Xbox Series X|S",
+            "oneLong": "Grywalne na Xbox One",
+            "kbmLong": "Obsługuje mysz i klawiaturę"
+        },
+        "hints": {
+            "select": "Wybierz",
+            "back": "Wstecz",
+            "search": "Szukaj",
+            "category": "Kategoria",
+            "page": "Strona",
+            "details": "Szczegóły",
+            "menu": "Menu systemowe",
+            "hold": "Przytrzymaj: {{action}}"
         }
     }
 }

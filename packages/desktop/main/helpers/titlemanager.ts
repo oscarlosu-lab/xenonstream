@@ -2,6 +2,7 @@ import Application from '../application'
 import HTTP from './http'
 import Store from 'electron-store'
 import path from 'node:path'
+import { selectOptimizedTitles } from '../../shared/homeRows'
 import {
     buildCategoryCounts,
     CatalogTitleLike,
@@ -317,6 +318,16 @@ export default class TitleManager {
         }))
     }
 
+    /** Playable titles optimized for Xbox Series X|S, newest first (Home row). */
+    getOptimizedTitles(limit?:number){
+        return selectOptimizedTitles(Object.values(this._xCloudTitles as Record<string, Title>).map((titleObj) => ({
+            titleId: titleObj.titleId,
+            hasEntitlement: titleObj.hasEntitlement === true,
+            catalogDetails: titleObj.catalogDetails,
+            releaseDate: titleObj.catalogDetails?.OriginalReleaseDate,
+        })), limit)
+    }
+
     filterTitles(filter:FilterArgs){
         return filterCatalogTitles(this.toCatalogEntries(), {
             category: typeof filter?.category === 'string' ? filter.category : undefined,
@@ -357,6 +368,8 @@ export class Title {
     catalogDetails: any
     categories: string[] = []
     hasEntitlement: boolean
+    /** Free-to-play in the Store. `hasEntitlement` already includes these, so keep the flag to tell them apart. */
+    isFreeInStore: boolean
 
     constructor(title:TitleDetails){
         this.titleId = title.titleId
@@ -364,6 +377,7 @@ export class Title {
         this.xboxTitleId = title.details?.xboxTitleId
         this.supportedInputTypes = title.details?.supportedInputTypes
         this.hasEntitlement = Boolean(title.details?.hasEntitlement || title.details?.isFreeInStore)
+        this.isFreeInStore = Boolean(title.details?.isFreeInStore)
     }
 
     setCatalogDetails(titleInfo:titleInfoArgs){

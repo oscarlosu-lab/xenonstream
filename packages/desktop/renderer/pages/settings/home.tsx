@@ -139,6 +139,25 @@ function SettingsHome() {
                 <LanguageSelector />
 
                 <Card>
+                    <h1>{t('settings.interface.title')}</h1>
+                    <p>
+                        <label>
+                            <input
+                                type='checkbox'
+                                checked={settings.ui_classic_layout === true}
+                                onChange={(e) => {
+                                    setSettings({
+                                        ...settings,
+                                        ui_classic_layout: e.target.checked,
+                                    })
+                                }}
+                            />&nbsp; {t('settings.interface.classicLayout')}
+                        </label>
+                    </p>
+                    <p style={{ fontSize: 14, opacity: 0.75 }}>{t('settings.interface.classicLayoutHint')}</p>
+                </Card>
+
+                <Card>
                     <h1>Discord Rich Presence</h1>
                     <p>
                         <label>

@@ -9,6 +9,7 @@ interface Props {
   titles: string[];
   loading?: boolean;
   initialFocusFirst?: boolean;
+  emptyText?: string;
 }
 
 function TitleRow({
@@ -16,6 +17,7 @@ function TitleRow({
     titles,
     loading = false,
     initialFocusFirst = false,
+    emptyText,
 }: Props) {
     const { t } = useTranslation()
     const list = Array.isArray(titles) ? titles : []
@@ -32,19 +34,21 @@ function TitleRow({
                         </ViewportGrid>
                     ) : (
                         <p style={{ padding: '12px 16px', color: '#94a3b8', fontSize: '14px' }}>
-                            {t('page.xCloud.noRecentGames', 'No recent games yet.')}
+                            {emptyText ?? t('page.xCloud.noRecentGames', 'No recent games yet.')}
                         </p>
                     )
                 ) : (
-                    <ViewportGrid maxHeight={ 140 }>
+                    // Console-style row: one line of tiles that scrolls sideways as focus moves, instead of cutting tiles off.
+                    <div className="component_titlerow_scroller" role="list" data-gamepad-row="">
                         { list.map((item, index) => (
-                            <GameTitleDynamic
-                                titleId={ item }
-                                key={ item }
-                                initialFocus={ initialFocusFirst && index === 0 }
-                            />
+                            <div className="component_titlerow_item" role="listitem" key={ item }>
+                                <GameTitleDynamic
+                                    titleId={ item }
+                                    initialFocus={ initialFocusFirst && index === 0 }
+                                />
+                            </div>
                         )) }
-                    </ViewportGrid>
+                    </div>
                 ) }
             </div>
         </React.Fragment>

@@ -282,6 +282,11 @@
                 "diagnosticsDescription": "Inspect hardware video decoding acceleration and live WebRTC stream metrics.",
                 "openGpuInfo": "Open GPU Info (chrome://gpu)",
                 "openWebrtcInternals": "Open WebRTC Internals"
+            },
+            "interface": {
+                "title": "Antarmuka",
+                "classicLayout": "Tata letak klasik",
+                "classicLayoutHint": "Gunakan Beranda sebelumnya (hanya konsol) dan halaman xCloud terpisah."
             }
         },
         "page": {
@@ -349,6 +354,16 @@
             "page500": {
                 "pageTitle": "Error",
                 "message": "Oopsie 500.. Application has an error"
+            },
+            "home": {
+                "title": "Beranda",
+                "jumpBackIn": "Lanjutkan bermain",
+                "consoles": "Konsol saya",
+                "recentlyAdded": "Baru ditambahkan",
+                "optimized": "Dioptimalkan untuk Xbox Series X|S",
+                "library": "Pustaka",
+                "libraryBtn": "Pustaka lengkap",
+                "emptyRow": "Belum ada apa-apa di sini."
             }
         },
         "friends": {
@@ -469,6 +484,30 @@
                 "casino": "Kasino",
                 "tools": "Alat"
             }
+        },
+        "badges": {
+            "owned": "Dimiliki",
+            "gamepass": "Game Pass",
+            "free": "Gratis",
+            "series": "X|S",
+            "one": "One",
+            "kbm": "⌨",
+            "ownedLong": "Dimiliki (dibeli)",
+            "gamepassLong": "Termasuk Game Pass",
+            "freeLong": "Gratis dimainkan",
+            "seriesLong": "Dioptimalkan untuk Xbox Series X|S",
+            "oneLong": "Dapat dimainkan di Xbox One",
+            "kbmLong": "Mendukung mouse dan keyboard"
+        },
+        "hints": {
+            "select": "Pilih",
+            "back": "Kembali",
+            "search": "Cari",
+            "category": "Kategori",
+            "page": "Halaman",
+            "details": "Detail",
+            "menu": "Menu sistem",
+            "hold": "Tahan: {{action}}"
         }
     }
 }

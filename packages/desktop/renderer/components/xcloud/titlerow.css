@@ -1,0 +1,26 @@
+/* Horizontal console-style row. Vertical padding leaves room for the focused tile's scale and frame. */
+div.component_titlerow_scroller {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 16px;
+    overflow-x: auto;
+    overflow-y: visible;
+    padding: 12px 20px 16px;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 20px;
+    scrollbar-width: none;
+}
+
+div.component_titlerow_scroller::-webkit-scrollbar {
+    display: none;
+}
+
+div.component_titlerow_item {
+    flex: 0 0 auto;
+    scroll-snap-align: start;
+}
+
+/* Keep the row title above and the hints bar below in view when a tile gets focus. */
+div.component_titlerow_item a {
+    scroll-margin: 56px 20px 72px;
+}

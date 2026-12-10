@@ -282,6 +282,11 @@
                 "diagnosticsDescription": "Inspect hardware video decoding acceleration and live WebRTC stream metrics.",
                 "openGpuInfo": "Open GPU Info (chrome://gpu)",
                 "openWebrtcInternals": "Open WebRTC Internals"
+            },
+            "interface": {
+                "title": "Interfaccia",
+                "classicLayout": "Layout classico",
+                "classicLayoutHint": "Usa la Home precedente (solo console) e la pagina xCloud separata."
             }
         },
         "page": {
@@ -349,6 +354,16 @@
             "page500": {
                 "pageTitle": "Errore",
                 "message": "Ops, errore 500... Si è verificato un errore nell'applicazione"
+            },
+            "home": {
+                "title": "Home",
+                "jumpBackIn": "Riprendi a giocare",
+                "consoles": "Le mie console",
+                "recentlyAdded": "Aggiunti di recente",
+                "optimized": "Ottimizzato per Xbox Series X|S",
+                "library": "Raccolta",
+                "libraryBtn": "Raccolta completa",
+                "emptyRow": "Ancora niente qui."
             }
         },
         "friends": {
@@ -469,6 +484,30 @@
                 "casino": "Casinò",
                 "tools": "Strumenti"
             }
+        },
+        "badges": {
+            "owned": "Acquistato",
+            "gamepass": "Game Pass",
+            "free": "Gratis",
+            "series": "X|S",
+            "one": "One",
+            "kbm": "⌨",
+            "ownedLong": "Posseduto (acquistato)",
+            "gamepassLong": "Incluso in Game Pass",
+            "freeLong": "Free-to-play",
+            "seriesLong": "Ottimizzato per Xbox Series X|S",
+            "oneLong": "Giocabile su Xbox One",
+            "kbmLong": "Supporta mouse e tastiera"
+        },
+        "hints": {
+            "select": "Seleziona",
+            "back": "Indietro",
+            "search": "Cerca",
+            "category": "Categoria",
+            "page": "Pagina",
+            "details": "Dettagli",
+            "menu": "Menu di sistema",
+            "hold": "Tieni premuto: {{action}}"
         }
     }
 }

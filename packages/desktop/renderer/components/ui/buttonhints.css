@@ -1,0 +1,79 @@
+/* Console-style button legend at the bottom of the main column (never over the friends sidebar). */
+div.component_buttonhints {
+    position: fixed;
+    left: 0;
+    bottom: 0;
+    width: 70vw;
+    height: 44px;
+    z-index: 900;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 18px;
+    padding: 0 24px;
+    box-sizing: border-box;
+    background: linear-gradient(0deg, rgba(5, 9, 12, 0.96) 0%, rgba(5, 9, 12, 0.82) 70%, rgba(5, 9, 12, 0) 100%);
+    pointer-events: none;
+    font-size: 14px;
+    color: #e2e8f0;
+}
+
+body.xs-buttonhints-visible div#app_body_container {
+    padding-bottom: 52px;
+}
+
+span.component_buttonhints_item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+}
+
+span.component_buttonhints_plus {
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+span.component_buttonhints_glyph {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 5px;
+    box-sizing: border-box;
+    border-radius: 11px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #0b0f12;
+    background: #e2e8f0;
+}
+
+span.component_buttonhints_glyph_a { background: #3ec43e; }
+span.component_buttonhints_glyph_b { background: #ef4444; }
+span.component_buttonhints_glyph_x { background: #3b82f6; }
+span.component_buttonhints_glyph_y { background: #facc15; }
+span.component_buttonhints_glyph_lb,
+span.component_buttonhints_glyph_rb,
+span.component_buttonhints_glyph_lt,
+span.component_buttonhints_glyph_rt {
+    border-radius: 6px;
+    min-width: 28px;
+}
+span.component_buttonhints_glyph_a,
+span.component_buttonhints_glyph_b,
+span.component_buttonhints_glyph_x,
+span.component_buttonhints_glyph_y {
+    color: #ffffff;
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.45);
+}
+
+span.component_buttonhints_label {
+    color: #e2e8f0;
+}
+
+[dir="rtl"] div.component_buttonhints {
+    left: auto;
+    right: 0;
+    justify-content: flex-start;
+}

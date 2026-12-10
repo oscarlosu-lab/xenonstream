@@ -5,6 +5,7 @@ import Ipc from '../../../lib/ipc'
 import Loader from '../loader'
 import { useQuery } from 'react-query'
 import { useTranslation } from 'react-i18next'
+import TitleBadges from './titlebadges'
 
 interface GameTitleProps {
     titleId: string;
@@ -15,11 +16,15 @@ interface titleDataState {
     titleId?: string;
     catalogPending?: boolean;
     hasEntitlement?: boolean;
+    isFreeInStore?: boolean;
     catalogDetails?: {
         ProductTitle: string;
         Image_Tile: {
             URL: string;
         };
+        Attributes?: unknown;
+        AvailablePlatforms?: unknown;
+        PassMetadataByPassProductId?: unknown;
     };
 }
 
@@ -60,12 +65,13 @@ function GameTitleDynamic({
                                 objectFit: 'contain',
                             }} ></Image>
 
+                        <TitleBadges source={ titleData.data } compact />
                         <div className='component_gametitle_title'><p>{ title }</p></div>
                     </Link>
                 ) : <Loader></Loader> }
 
                 <div className='component_gametitle_infopage'>
-                    <Link href={ '/xcloud/info/'+titleId } title={t("page.xCloudLibrary.viewGamePageIcon")}><i className="fa-solid fa-info" /></Link>
+                    <Link href={ '/xcloud/info/'+titleId } title={t("page.xCloudLibrary.viewGamePageIcon")} data-gamepad-skip=""><i className="fa-solid fa-info" /></Link>
                 </div>
             </div>
         </React.Fragment>

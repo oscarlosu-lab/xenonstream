@@ -282,6 +282,11 @@
                 "diagnosticsDescription": "Inspect hardware video decoding acceleration and live WebRTC stream metrics.",
                 "openGpuInfo": "Open GPU Info (chrome://gpu)",
                 "openWebrtcInternals": "Open WebRTC Internals"
+            },
+            "interface": {
+                "title": "界面",
+                "classicLayout": "经典布局",
+                "classicLayoutHint": "使用之前的主页（仅主机）和单独的 xCloud 页面。"
             }
         },
         "page": {
@@ -349,6 +354,16 @@
             "page500": {
                 "pageTitle": "错误",
                 "message": "哎呀，500…应用出错了"
+            },
+            "home": {
+                "title": "主页",
+                "jumpBackIn": "继续游玩",
+                "consoles": "我的主机",
+                "recentlyAdded": "最近添加",
+                "optimized": "为 Xbox Series X|S 优化",
+                "library": "游戏库",
+                "libraryBtn": "完整游戏库",
+                "emptyRow": "这里还没有内容。"
             }
         },
         "friends": {
@@ -469,6 +484,30 @@
                 "casino": "赌场",
                 "tools": "工具"
             }
+        },
+        "badges": {
+            "owned": "已购买",
+            "gamepass": "Game Pass",
+            "free": "免费",
+            "series": "X|S",
+            "one": "One",
+            "kbm": "⌨",
+            "ownedLong": "已拥有（已购买）",
+            "gamepassLong": "包含在 Game Pass 中",
+            "freeLong": "免费游玩",
+            "seriesLong": "针对 Xbox Series X|S 优化",
+            "oneLong": "可在 Xbox One 上玩",
+            "kbmLong": "支持鼠标和键盘"
+        },
+        "hints": {
+            "select": "选择",
+            "back": "返回",
+            "search": "搜索",
+            "category": "类别",
+            "page": "页面",
+            "details": "详细信息",
+            "menu": "系统菜单",
+            "hold": "按住：{{action}}"
         }
     }
 }

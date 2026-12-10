@@ -1,0 +1,47 @@
+// Console-style button legend ("A Select · B Back · …") shown at the bottom of every UI screen
+// while a controller is connected. Pure data so it can be unit tested.
+
+import { GAMEPAD_MENU_COMBO_BUTTONS, GamepadMenuShortcutPreset } from './gamepadShortcut'
+
+export type HintButton = 'a' | 'b' | 'x' | 'y' | 'lb' | 'rb' | 'lt' | 'rt' | 'view' | 'menu' | 'ls' | 'rs'
+
+export interface ButtonHint {
+    /** Buttons pressed together (a combo shows several glyphs joined by "+"). */
+    buttons: HintButton[]
+    /** Translation key under `hints.` */
+    label: string
+    /** Combo must be held rather than pressed. */
+    hold?: boolean
+    /** Pair such as LB/RB shown as "LB RB" for "previous / next". */
+    pair?: boolean
+}
+
+const STANDARD_INDEX_TO_BUTTON: Record<number, HintButton> = {
+    0: 'a', 1: 'b', 2: 'x', 3: 'y', 4: 'lb', 5: 'rb', 6: 'lt', 7: 'rt', 8: 'view', 9: 'menu', 10: 'ls', 11: 'rs',
+}
+
+/** The system-menu combo as hint buttons, or undefined when the shortcut is disabled. */
+export function menuComboHint(preset: GamepadMenuShortcutPreset): ButtonHint | undefined {
+    const combo = GAMEPAD_MENU_COMBO_BUTTONS[preset] ?? []
+    if (combo.length === 0) return undefined
+    return { buttons: combo.map((index) => STANDARD_INDEX_TO_BUTTON[index]).filter(Boolean), label: 'menu', hold: true }
+}
+
+/** Route-specific hints. `pathname` is the Next.js route pattern (e.g. `/xcloud/info/[titleid]`). */
+export function hintsForRoute(pathname: string, preset: GamepadMenuShortcutPreset): ButtonHint[] {
+    const hints: ButtonHint[] = [{ buttons: ['a'], label: 'select' }]
+    const isRoot = pathname === '/' || pathname === '/home'
+    if (!isRoot) hints.push({ buttons: ['b'], label: 'back' })
+
+    if (pathname === '/xcloud/library') {
+        hints.push({ buttons: ['y'], label: 'search' })
+        hints.push({ buttons: ['lt', 'rt'], label: 'category', pair: true })
+        hints.push({ buttons: ['lb', 'rb'], label: 'page', pair: true })
+    } else if (pathname === '/xcloud/home') {
+        hints.push({ buttons: ['y'], label: 'details' })
+    }
+
+    const combo = menuComboHint(preset)
+    if (combo) hints.push(combo)
+    return hints
+}

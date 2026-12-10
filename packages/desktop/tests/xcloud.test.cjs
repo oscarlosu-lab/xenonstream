@@ -47,12 +47,19 @@ test('overlapping tile requests receive only their own IPC response', async t =>
     } })
     const first = bridge.send('xCloud', 'getTitle', { titleId: 'first' })
     const second = bridge.send('xCloud', 'getTitle', { titleId: 'second' })
+    const many = Array.from({ length: 20 }, (_, i) => bridge.send('xCloud', 'getTitle', { titleId: `t${ i }` }))
+    // One shared reply listener, however many requests are in flight (no MaxListeners warning).
+    assert.equal(ipc.listenerCount('xCloud'), 1)
     assert.notEqual(sent[0].id, sent[1].id)
     ipc.emit('xCloud', {}, { ...sent[1], data: { titleId: 'second' } })
     ipc.emit('xCloud', {}, { ...sent[0], data: { titleId: 'first' } })
     assert.deepEqual(await first, { titleId: 'first' })
     assert.deepEqual(await second, { titleId: 'second' })
-    assert.equal(ipc.listenerCount('xCloud'), 0)
+    // A reply with the right id but another action is not taken as the answer.
+    ipc.emit('xCloud', {}, { ...sent[2], action: 'other', data: 'wrong' })
+    for (const message of sent.slice(2)) ipc.emit('xCloud', {}, { ...message, data: message.data.titleId })
+    assert.deepEqual(await Promise.all(many), many.map((_, i) => `t${ i }`))
+    assert.equal(ipc.listenerCount('xCloud'), 1)
 })
 
 function createManager(cache = {}) {
@@ -61,6 +68,7 @@ function createManager(cache = {}) {
         'electron-store': class { constructor() { return store } },
         './http': class {},
         '../../shared/catalogFilters': loadModule('shared/catalogFilters.ts'),
+        '../../shared/homeRows': loadModule('shared/homeRows.ts', { './titleBadges': loadModule('shared/titleBadges.ts') }),
     })
     return { manager: new TitleManager(application), store }
 }
@@ -195,6 +203,7 @@ test('tiles and info pages render without metadata and poll only during enrichme
         'react-i18next': { useTranslation: () => ({ t: key => key }) },
         '../../../lib/ipc': {},
         '../loader': () => 'loading',
+        './titlebadges': () => null,
         '../../../components/ui/loader': () => 'loading',
         '../../../components/ui/breadcrumbbar': ({ children }) => React.createElement('nav', null, children),
         '../../../components/ui/button': ({ label, disabled }) => React.createElement('button', { disabled }, label),

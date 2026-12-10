@@ -282,6 +282,11 @@
                 "diagnosticsDescription": "Inspect hardware video decoding acceleration and live WebRTC stream metrics.",
                 "openGpuInfo": "Open GPU Info (chrome://gpu)",
                 "openWebrtcInternals": "Open WebRTC Internals"
+            },
+            "interface": {
+                "title": "Interface",
+                "classicLayout": "Classic layout",
+                "classicLayoutHint": "Use the previous Home (consoles only) and the separate xCloud page."
             }
         },
         "page": {
@@ -349,6 +354,16 @@
             "page500": {
                 "pageTitle": "Error",
                 "message": "Oopsie 500.. Application has an error"
+            },
+            "home": {
+                "title": "Home",
+                "jumpBackIn": "Jump back in",
+                "consoles": "My consoles",
+                "recentlyAdded": "Recently added",
+                "optimized": "Optimized for Xbox Series X|S",
+                "library": "Library",
+                "libraryBtn": "Full library",
+                "emptyRow": "Nothing here yet."
             }
         },
         "friends": {
@@ -469,6 +484,30 @@
                 "casino": "Casino",
                 "tools": "Tools"
             }
+        },
+        "badges": {
+            "owned": "Owned",
+            "gamepass": "Game Pass",
+            "free": "Free",
+            "series": "X|S",
+            "one": "One",
+            "kbm": "⌨",
+            "ownedLong": "Owned (purchased)",
+            "gamepassLong": "Included with Game Pass",
+            "freeLong": "Free to play",
+            "seriesLong": "Optimized for Xbox Series X|S",
+            "oneLong": "Playable on Xbox One",
+            "kbmLong": "Supports mouse and keyboard"
+        },
+        "hints": {
+            "select": "Select",
+            "back": "Back",
+            "search": "Search",
+            "category": "Category",
+            "page": "Page",
+            "details": "Details",
+            "menu": "System menu",
+            "hold": "Hold: {{action}}"
         }
     }
 }

@@ -174,6 +174,14 @@ export default class IpcxCloud extends IpcBase {
         return this._titleManager.getCategories(args || {})
     }
 
+    async getOptimizedTitles(){
+        if(!this._titlesAreLoaded){
+            await this.loadTitles()
+        }
+
+        return this._titleManager.getOptimizedTitles()
+    }
+
     async getNewTitles(args:TitleListArgs = {}){
         if(!this._titlesAreLoaded){
             await this.loadTitles()

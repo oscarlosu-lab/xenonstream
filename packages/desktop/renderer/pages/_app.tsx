@@ -9,6 +9,7 @@ import Footer from '../components/footer'
 import Auth from '../components/auth'
 import SidebarFriends from '../components/sidebar/friends'
 import SystemMenuOverlay from '../components/ui/systemmenu'
+import ButtonHints from '../components/ui/buttonhints'
 import useGamepadNavigation from '../lib/use-gamepad-navigation'
 import { GamepadComboHoldDetector, clampMenuShortcutHoldMs, normalizeMenuShortcutPreset } from '../../shared/gamepadShortcut'
 import type { DeviceLogin } from '../../device-login'
@@ -79,6 +80,7 @@ function GamepadControllerShell({ children }: { children: React.ReactNode }) {
     return (
         <React.Fragment>
             {children}
+            <ButtonHints preset={shortcutPreset} hidden={isStreaming || appMenuOpen} />
             {!isStreaming ? (
                 <SystemMenuOverlay
                     mode="app"

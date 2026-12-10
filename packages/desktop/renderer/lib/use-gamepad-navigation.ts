@@ -22,6 +22,60 @@ export interface GamepadNavigationOptions {
 const FOCUSABLE_SELECTOR = 'a[href], button, input, select, textarea, [tabindex]'
 const FOCUS_MARKER = 'data-gamepad-focus'
 const STICK_THRESHOLD = 0.6
+/** Right stick dead zone and scroll speed (pixels per 32 ms poll at full deflection). */
+const SCROLL_STICK_DEADZONE = 0.25
+const SCROLL_STICK_SPEED = 28
+/** How long a fresh page keeps retrying its initial focus while content is still loading. */
+export const INITIAL_FOCUS_RETRY_WINDOW_MS = 2500
+const INITIAL_FOCUS_RETRY_DELAY_MS = 120
+const TEXT_ENTRY_INPUT_TYPES = ['text', 'search', 'email', 'url', 'tel', 'password', 'number', '']
+
+/** True for elements where the user types text (B leaves them instead of navigating back). */
+export function isTextEntryElement(element: Element | null | undefined): boolean {
+    if (!element) return false
+    if (element.tagName === 'TEXTAREA') return true
+    if (element.tagName !== 'INPUT') return false
+    const type = ((element as HTMLInputElement).getAttribute('type') ?? '').toLowerCase()
+    return TEXT_ENTRY_INPUT_TYPES.indexOf(type) !== -1
+}
+
+/** Vertical/horizontal scroll delta from the right stick, or undefined inside the dead zone. */
+export function readScrollStick(gamepad: Gamepad): { dx: number, dy: number } | undefined {
+    const x = gamepad.axes[2] ?? 0
+    const y = gamepad.axes[3] ?? 0
+    const shape = (v: number) => {
+        const a = Math.abs(v)
+        if (a < SCROLL_STICK_DEADZONE) return 0
+        const n = (a - SCROLL_STICK_DEADZONE) / (1 - SCROLL_STICK_DEADZONE)
+        return Math.sign(v) * n * n * SCROLL_STICK_SPEED
+    }
+    const dx = shape(x)
+    const dy = shape(y)
+    if (dx === 0 && dy === 0) return undefined
+    return { dx, dy }
+}
+
+/** Decide whether an empty or unfocused page should try its initial focus again shortly. */
+export function shouldRetryInitialFocus(elapsedMs: number, itemCount: number, hasValidFocus: boolean, userInteracted: boolean): boolean {
+    if (userInteracted || hasValidFocus) return false
+    return itemCount === 0 && elapsedMs < INITIAL_FOCUS_RETRY_WINDOW_MS
+}
+
+function findScrollContainer(start: Element | null): HTMLElement | null {
+    let node: Element | null = start
+    while (node && node !== document.body && node !== document.documentElement) {
+        const el = node as HTMLElement
+        if (typeof getComputedStyle === 'function') {
+            const style = getComputedStyle(el)
+            const oy = style.overflowY
+            if ((oy === 'auto' || oy === 'scroll') && el.scrollHeight > el.clientHeight + 1) {
+                return el
+            }
+        }
+        node = node.parentElement
+    }
+    return document.getElementById('app_body') ?? (document.scrollingElement as HTMLElement | null)
+}
 
 function isComboHeldForBumper(gamepad: Gamepad, preset?: GamepadMenuShortcutPreset): boolean {
     if (!preset || preset === 'disabled') {
@@ -120,6 +174,8 @@ export function findFocusableElements(root?: ParentNode | null): HTMLElement[] {
     const candidates = Array.from(scope.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR))
     return candidates.filter((element) => {
         if (element.tabIndex < 0) return false
+        // Secondary mouse/keyboard affordances (tile info icon, copy console id) are reachable by other buttons on a pad.
+        if (element.hasAttribute('data-gamepad-skip')) return false
         if (element.matches(':disabled, [aria-disabled="true"]')) return false
         if (element.closest('[inert], [aria-hidden="true"]')) return false
         if (typeof element.getClientRects === 'function' && element.getClientRects().length === 0) return false
@@ -173,11 +229,81 @@ export function pickInitialFocusTarget(
     return nonLogo ?? items[0]
 }
 
+const ROW_SELECTOR = '[data-gamepad-row]'
+
+function rowOf(element: HTMLElement): HTMLElement | null {
+    return typeof element.closest === 'function' ? element.closest<HTMLElement>(ROW_SELECTOR) : null
+}
+
+/**
+ * Console-style vertical move on pages made of horizontal rows: go to the next band in that
+ * direction (a whole row of tiles, or a line of loose controls), then take its item nearest
+ * horizontally. Returns undefined when the page has no rows, so other screens keep the
+ * generic spatial search.
+ */
+export function closestInRows(
+    from: HTMLElement,
+    elements: HTMLElement[],
+    direction: 'up' | 'down',
+): HTMLElement | undefined {
+    const fromRow = rowOf(from)
+    if (!fromRow && !elements.some((element) => rowOf(element))) return undefined
+
+    const origin = (fromRow ?? from).getBoundingClientRect()
+    const originCx = from.getBoundingClientRect().left + from.getBoundingClientRect().width / 2
+    const down = direction === 'down'
+    // Loose controls whose edges are this close count as one line (Play / power / refresh).
+    const BAND_SLACK = 24
+
+    const candidates: { element: HTMLElement, band: HTMLElement | null, gap: number, cx: number }[] = []
+    for (let i = 0; i < elements.length; i++) {
+        const element = elements[i]
+        if (element === from) continue
+        const row = rowOf(element)
+        if (fromRow && row === fromRow) continue
+        const rect = element.getBoundingClientRect()
+        const bandRect = (row ?? element).getBoundingClientRect()
+        const gap = down ? bandRect.top - origin.bottom : origin.top - bandRect.bottom
+        // Must start past the middle of where we are, in the direction of travel.
+        const centerForward = down
+            ? (rect.top + rect.height / 2) - (origin.top + origin.height / 2)
+            : (origin.top + origin.height / 2) - (rect.top + rect.height / 2)
+        if (centerForward <= 1) continue
+        candidates.push({ element, band: row, gap, cx: rect.left + rect.width / 2 })
+    }
+    if (candidates.length === 0) return undefined
+
+    // Rows scrolled out of view are still nearer than the header: finish the page body first.
+    const body = typeof document !== 'undefined' ? document.getElementById('app_body_container') : null
+    if (body && body.contains(from)) {
+        const inBody = candidates.filter((candidate) => body.contains(candidate.element))
+        if (inBody.length > 0) candidates.splice(0, candidates.length, ...inBody)
+    }
+
+    let nearest = candidates[0]
+    for (const candidate of candidates) {
+        if (candidate.gap < nearest.gap) nearest = candidate
+    }
+    const inBand = candidates.filter((candidate) => nearest.band
+        ? candidate.band === nearest.band
+        : !candidate.band && candidate.gap <= nearest.gap + BAND_SLACK)
+
+    let best = inBand[0]
+    for (const candidate of inBand) {
+        if (Math.abs(candidate.cx - originCx) < Math.abs(best.cx - originCx)) best = candidate
+    }
+    return best.element
+}
+
 export function closestInDirection(
     from: HTMLElement,
     elements: HTMLElement[],
     direction: Direction,
 ): HTMLElement | undefined {
+    if (direction === 'up' || direction === 'down') {
+        const inRows = closestInRows(from, elements, direction)
+        if (inRows) return inRows
+    }
     const origin = from.getBoundingClientRect()
     const originCx = origin.left + origin.width / 2
     const originCy = origin.top + origin.height / 2
@@ -307,6 +433,9 @@ export default function useGamepadNavigation(
         let lastModalScope: HTMLElement | null = getActiveModalScope(document)
         let focusBeforeModal: HTMLElement | null = null
         let userInteractedSinceRoute = false
+        const routeStartedAt = performance.now()
+        let retryTimer = 0
+        let pendingMutationCheck = 0
 
         function clearMarker() {
             marked?.removeAttribute(FOCUS_MARKER)
@@ -332,7 +461,15 @@ export default function useGamepadNavigation(
             if (suppressAutoFocus) return
             const modalScope = getActiveModalScope(document)
             const items = findFocusableElements(modalScope ?? document)
-            if (items.length === 0) return
+            if (items.length === 0) {
+                if (!retryTimer && shouldRetryInitialFocus(performance.now() - routeStartedAt, 0, false, userInteractedSinceRoute)) {
+                    retryTimer = window.setTimeout(() => {
+                        retryTimer = 0
+                        scheduleInitialFocus(forceBodyPrefer)
+                    }, INITIAL_FOCUS_RETRY_DELAY_MS)
+                }
+                return
+            }
 
             const active = document.activeElement as HTMLElement | null
             const activeInItems = Boolean(active && items.indexOf(active) !== -1)
@@ -371,6 +508,15 @@ export default function useGamepadNavigation(
 
         const observer = typeof MutationObserver !== 'undefined'
             ? new MutationObserver(() => {
+                if (pendingMutationCheck) return
+                pendingMutationCheck = window.requestAnimationFrame(() => {
+                    pendingMutationCheck = 0
+                    onDomChanged()
+                })
+            })
+            : null
+
+        function onDomChanged() {
                 const currentModal = getActiveModalScope(document)
                 if (currentModal !== lastModalScope) {
                     if (currentModal && !lastModalScope) {
@@ -405,11 +551,15 @@ export default function useGamepadNavigation(
                 if (!active || active === document.body || items.indexOf(active) === -1 || needsInitialPromotion) {
                     scheduleInitialFocus(false)
                 }
-            })
-            : null
+        }
 
         if (observer && document.body) {
-            observer.observe(document.body, { childList: true, subtree: true })
+            observer.observe(document.body, {
+                childList: true,
+                subtree: true,
+                attributes: true,
+                attributeFilter: ['class', 'hidden', 'disabled', 'aria-hidden', 'inert', 'aria-modal'],
+            })
         }
 
         function poll() {
@@ -419,12 +569,19 @@ export default function useGamepadNavigation(
             }
 
             let input: NavigationInput | undefined
+            let scroll: { dx: number, dy: number } | undefined
             const pads = navigator.getGamepads()
             for (let i = 0; i < pads.length; i++) {
                 const gamepad = pads[i]
                 if (!gamepad?.connected || (gamepad.mapping !== 'standard' && gamepad.buttons.length < 16)) continue
+                scroll = scroll ?? readScrollStick(gamepad)
                 input = readNavigationInput(gamepad, menuShortcutPreset)
                 if (input) break
+            }
+
+            if (scroll) {
+                const container = findScrollContainer(document.activeElement)
+                container?.scrollBy({ left: scroll.dx, top: scroll.dy, behavior: 'auto' })
             }
 
             const now = performance.now()
@@ -451,7 +608,7 @@ export default function useGamepadNavigation(
                     if (gridTarget) focusElement(gridTarget)
                     return
                 }
-                if (current && (current.tagName === 'TEXTAREA' || (current.tagName === 'INPUT' && (current as HTMLInputElement).type === 'text'))) {
+                if (current && isTextEntryElement(current)) {
                     current.blur()
                     const fallback = items.find((el) => el !== current)
                     if (fallback) focusElement(fallback)
@@ -521,7 +678,7 @@ export default function useGamepadNavigation(
                     cycleSelectElement(current as HTMLSelectElement, 1)
                     return
                 }
-                if (current.tagName === 'INPUT' && (current as HTMLInputElement).type === 'text') {
+                if (isTextEntryElement(current)) {
                     current.focus()
                     ;(current as HTMLInputElement).select?.()
                     return
@@ -559,6 +716,12 @@ export default function useGamepadNavigation(
         return () => {
             if (pendingRaf) {
                 window.cancelAnimationFrame(pendingRaf)
+            }
+            if (pendingMutationCheck) {
+                window.cancelAnimationFrame(pendingMutationCheck)
+            }
+            if (retryTimer) {
+                window.clearTimeout(retryTimer)
             }
             observer?.disconnect()
             window.clearInterval(timer)

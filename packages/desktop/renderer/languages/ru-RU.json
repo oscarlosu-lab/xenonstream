@@ -282,6 +282,11 @@
                 "diagnosticsDescription": "Inspect hardware video decoding acceleration and live WebRTC stream metrics.",
                 "openGpuInfo": "Open GPU Info (chrome://gpu)",
                 "openWebrtcInternals": "Open WebRTC Internals"
+            },
+            "interface": {
+                "title": "Интерфейс",
+                "classicLayout": "Классический вид",
+                "classicLayoutHint": "Использовать прежний главный экран (только консоли) и отдельную страницу xCloud."
             }
         },
         "page": {
@@ -349,6 +354,16 @@
             "page500": {
                 "pageTitle": "Ошибка",
                 "message": "Упс.. 500.. В приложении произошла ошибка"
+            },
+            "home": {
+                "title": "Главная",
+                "jumpBackIn": "Продолжить игру",
+                "consoles": "Мои консоли",
+                "recentlyAdded": "Недавно добавленные",
+                "optimized": "Оптимизировано для Xbox Series X|S",
+                "library": "Библиотека",
+                "libraryBtn": "Вся библиотека",
+                "emptyRow": "Здесь пока ничего нет."
             }
         },
         "friends": {
@@ -469,6 +484,30 @@
                 "casino": "Казино",
                 "tools": "Инструменты"
             }
+        },
+        "badges": {
+            "owned": "Куплено",
+            "gamepass": "Game Pass",
+            "free": "Бесплатно",
+            "series": "X|S",
+            "one": "One",
+            "kbm": "⌨",
+            "ownedLong": "В собственности (куплено)",
+            "gamepassLong": "Входит в Game Pass",
+            "freeLong": "Бесплатная игра",
+            "seriesLong": "Оптимизировано для Xbox Series X|S",
+            "oneLong": "Доступно на Xbox One",
+            "kbmLong": "Поддержка мыши и клавиатуры"
+        },
+        "hints": {
+            "select": "Выбрать",
+            "back": "Назад",
+            "search": "Поиск",
+            "category": "Категория",
+            "page": "Страница",
+            "details": "Подробнее",
+            "menu": "Системное меню",
+            "hold": "Удерживать: {{action}}"
         }
     }
 }

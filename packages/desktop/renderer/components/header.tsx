@@ -4,6 +4,7 @@ import Image from 'next/image'
 import { useRouter } from 'next/router'
 import Ipc from '../lib/ipc'
 import { useTranslation } from 'react-i18next'
+import { useSettings } from '../context/userContext'
 import XenonStreamLogo from '../public/images/logo.png'
 
 // import { ipcRenderer } from 'electron'
@@ -21,6 +22,10 @@ function Header({
 }: HeaderProps) {
     const { t } = useTranslation()
     const router = useRouter()
+    const { settings } = useSettings()
+    // With the console-style Home the cloud rows live on Home, so this tab opens the full library.
+    const classicLayout = settings.ui_classic_layout === true
+    const xCloudUrl = classicLayout ? '/xcloud/home' : '/xcloud/library'
 
     // console.log('level:', level)
     const [headerLinks, setHeaderLinks] = React.useState([]);
@@ -28,14 +33,14 @@ function Header({
     function createLinks(level){
         return (level > 1) ? [
             {
-                name: t('header.myConsoles'),
+                name: classicLayout ? t('header.myConsoles') : t('page.home.title'),
                 title: t('header.viewConsoles'),
                 url: '/home',
                 active: false,
             }, {
                 name: t('header.xCloudLibrary'),
                 title: t('header.browseXCloudLibrary'),
-                url: '/xcloud/home',
+                url: xCloudUrl,
                 active: false,
                 // },{
                 //   name: 'Debug',
@@ -98,7 +103,7 @@ function Header({
         if (!isNaN(level)) {
             setHeaderLinks(createLinks(level));
         }
-    }, [level, t, gamertag]);
+    }, [level, t, gamertag, xCloudUrl, classicLayout]);
 
     return (
         <React.Fragment>

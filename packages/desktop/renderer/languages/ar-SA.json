@@ -282,6 +282,11 @@
                 "diagnosticsDescription": "Inspect hardware video decoding acceleration and live WebRTC stream metrics.",
                 "openGpuInfo": "Open GPU Info (chrome://gpu)",
                 "openWebrtcInternals": "Open WebRTC Internals"
+            },
+            "interface": {
+                "title": "الواجهة",
+                "classicLayout": "التخطيط الكلاسيكي",
+                "classicLayoutHint": "استخدم الشاشة الرئيسية السابقة (الأجهزة فقط) وصفحة xCloud المنفصلة."
             }
         },
         "page": {
@@ -349,6 +354,16 @@
             "page500": {
                 "pageTitle": "Error",
                 "message": "Oopsie 500.. Application has an error"
+            },
+            "home": {
+                "title": "الرئيسية",
+                "jumpBackIn": "متابعة اللعب",
+                "consoles": "أجهزتي",
+                "recentlyAdded": "أُضيفت مؤخرًا",
+                "optimized": "مُحسّن لـ Xbox Series X|S",
+                "library": "المكتبة",
+                "libraryBtn": "المكتبة كاملة",
+                "emptyRow": "لا يوجد شيء هنا بعد."
             }
         },
         "friends": {
@@ -469,6 +484,30 @@
                 "casino": "كازينو",
                 "tools": "أدوات"
             }
+        },
+        "badges": {
+            "owned": "مملوكة",
+            "gamepass": "Game Pass",
+            "free": "مجانية",
+            "series": "X|S",
+            "one": "One",
+            "kbm": "⌨",
+            "ownedLong": "مملوكة (تم شراؤها)",
+            "gamepassLong": "مضمّنة في Game Pass",
+            "freeLong": "مجانية اللعب",
+            "seriesLong": "محسّنة لـ Xbox Series X|S",
+            "oneLong": "قابلة للعب على Xbox One",
+            "kbmLong": "تدعم الماوس ولوحة المفاتيح"
+        },
+        "hints": {
+            "select": "تحديد",
+            "back": "رجوع",
+            "search": "بحث",
+            "category": "الفئة",
+            "page": "الصفحة",
+            "details": "التفاصيل",
+            "menu": "قائمة النظام",
+            "hold": "اضغط مطولًا: {{action}}"
         }
     }
 }

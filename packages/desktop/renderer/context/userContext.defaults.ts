@@ -2,6 +2,8 @@ export const defaultSettings = {
     xhome_bitrate: 0,
     xcloud_bitrate: 0,
     xcloud_show_non_entitled: true,
+    // Escape hatch: keep the pre-1.4 consoles-only Home and the separate xCloud page.
+    ui_classic_layout: false,
     video_profiles: [],
     video_codec: 'h264',
     stream_resolution: 0,

@@ -105,7 +105,7 @@ describe('IPC and component sanitizers', () => {
         jest.restoreAllMocks()
     })
 
-    it('Preload uses monotonic requestIds with zero collisions or leaked ipcRenderer listeners', async () => {
+    it('Preload uses monotonic requestIds with zero collisions and one shared ipcRenderer listener', async () => {
         const sentIds: number[] = []
         mockIpcRendererSend.mockImplementation((_channel: string, payload: any) => {
             sentIds.push(payload.id)
@@ -113,7 +113,8 @@ describe('IPC and component sanitizers', () => {
 
         const promises = Array.from({ length: 100 }, () => Preload.send('app', 'ping', {}))
         expect(new Set(sentIds).size).toBe(100)
-        expect(mockIpcRendererListeners['app']?.size).toBe(100)
+        // One reply listener per channel however many requests are in flight (no MaxListeners warning).
+        expect(mockIpcRendererListeners['app']?.size).toBe(1)
 
         // Dispatch responses for all 100 requests
         const listeners = Array.from(mockIpcRendererListeners['app'] ?? [])
@@ -125,7 +126,8 @@ describe('IPC and component sanitizers', () => {
 
         const results = await Promise.all(promises)
         expect(results).toHaveLength(100)
-        expect(mockIpcRendererListeners['app']?.size).toBe(0)
+        expect(results).toEqual(sentIds.map((id) => ({ id })))
+        expect(mockIpcRendererListeners['app']?.size).toBe(1)
     })
 
     it('WebsocketIPC removes listeners via both 2-arg and 3-arg calls, ignores bad JSON, and cleans retry timers on close', async () => {

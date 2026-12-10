@@ -282,6 +282,11 @@
                 "diagnosticsDescription": "Inspect hardware video decoding acceleration and live WebRTC stream metrics.",
                 "openGpuInfo": "Open GPU Info (chrome://gpu)",
                 "openWebrtcInternals": "Open WebRTC Internals"
+            },
+            "interface": {
+                "title": "Oberfläche",
+                "classicLayout": "Klassisches Layout",
+                "classicLayoutHint": "Vorherige Startseite (nur Konsolen) und separate xCloud-Seite verwenden."
             }
         },
         "page": {
@@ -349,6 +354,16 @@
             "page500": {
                 "pageTitle": "Fehler",
                 "message": "Upsi 500.. Anwendung hat einen Fehler"
+            },
+            "home": {
+                "title": "Startseite",
+                "jumpBackIn": "Weiterspielen",
+                "consoles": "Meine Konsolen",
+                "recentlyAdded": "Kürzlich hinzugefügt",
+                "optimized": "Optimiert für Xbox Series X|S",
+                "library": "Bibliothek",
+                "libraryBtn": "Gesamte Bibliothek",
+                "emptyRow": "Hier ist noch nichts."
             }
         },
         "friends": {
@@ -469,6 +484,30 @@
                 "casino": "Casino",
                 "tools": "Tools"
             }
+        },
+        "badges": {
+            "owned": "Gekauft",
+            "gamepass": "Game Pass",
+            "free": "Gratis",
+            "series": "X|S",
+            "one": "One",
+            "kbm": "⌨",
+            "ownedLong": "Im Besitz (gekauft)",
+            "gamepassLong": "In Game Pass enthalten",
+            "freeLong": "Free-to-Play",
+            "seriesLong": "Optimiert für Xbox Series X|S",
+            "oneLong": "Auf Xbox One spielbar",
+            "kbmLong": "Unterstützt Maus und Tastatur"
+        },
+        "hints": {
+            "select": "Auswählen",
+            "back": "Zurück",
+            "search": "Suchen",
+            "category": "Kategorie",
+            "page": "Seite",
+            "details": "Details",
+            "menu": "Systemmenü",
+            "hold": "Halten: {{action}}"
         }
     }
 }

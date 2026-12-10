@@ -282,6 +282,11 @@
                 "diagnosticsDescription": "Inspecciona la aceleración de decodificación de vídeo por hardware y métricas WebRTC en tiempo real.",
                 "openGpuInfo": "Abrir info GPU (chrome://gpu)",
                 "openWebrtcInternals": "Abrir WebRTC Internals"
+            },
+            "interface": {
+                "title": "Interfaz",
+                "classicLayout": "Diseño clásico",
+                "classicLayoutHint": "Usa el Inicio anterior (solo consolas) y la página de xCloud por separado."
             }
         },
         "page": {
@@ -349,6 +354,16 @@
             "page500": {
                 "pageTitle": "Error",
                 "message": "¡Vaya! Error 500... La aplicación ha detectado un error"
+            },
+            "home": {
+                "title": "Inicio",
+                "jumpBackIn": "Continuar jugando",
+                "consoles": "Mis consolas",
+                "recentlyAdded": "Añadidos recientemente",
+                "optimized": "Optimizado para Xbox Series X|S",
+                "library": "Biblioteca",
+                "libraryBtn": "Biblioteca completa",
+                "emptyRow": "Aún no hay nada aquí."
             }
         },
         "friends": {
@@ -469,6 +484,30 @@
                 "casino": "Casino",
                 "tools": "Herramientas"
             }
+        },
+        "badges": {
+            "owned": "Comprado",
+            "gamepass": "Game Pass",
+            "free": "Gratis",
+            "series": "X|S",
+            "one": "One",
+            "kbm": "⌨",
+            "ownedLong": "En propiedad (comprado)",
+            "gamepassLong": "Incluido con Game Pass",
+            "freeLong": "Gratuito",
+            "seriesLong": "Optimizado para Xbox Series X|S",
+            "oneLong": "Jugable en Xbox One",
+            "kbmLong": "Compatible con ratón y teclado"
+        },
+        "hints": {
+            "select": "Seleccionar",
+            "back": "Atrás",
+            "search": "Buscar",
+            "category": "Categoría",
+            "page": "Página",
+            "details": "Detalles",
+            "menu": "Menú del sistema",
+            "hold": "Mantener: {{action}}"
         }
     }
 }

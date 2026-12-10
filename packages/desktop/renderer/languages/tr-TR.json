@@ -282,6 +282,11 @@
                 "diagnosticsDescription": "Inspect hardware video decoding acceleration and live WebRTC stream metrics.",
                 "openGpuInfo": "Open GPU Info (chrome://gpu)",
                 "openWebrtcInternals": "Open WebRTC Internals"
+            },
+            "interface": {
+                "title": "Arayüz",
+                "classicLayout": "Klasik düzen",
+                "classicLayoutHint": "Önceki Ana sayfayı (yalnızca konsollar) ve ayrı xCloud sayfasını kullan."
             }
         },
         "page": {
@@ -349,6 +354,16 @@
             "page500": {
                 "pageTitle": "Hata",
                 "message": "Hata 500... Uygulamada bir hata oluştu"
+            },
+            "home": {
+                "title": "Ana sayfa",
+                "jumpBackIn": "Kaldığın yerden devam et",
+                "consoles": "Konsollarım",
+                "recentlyAdded": "Son eklenenler",
+                "optimized": "Xbox Series X|S için optimize edildi",
+                "library": "Kitaplık",
+                "libraryBtn": "Tüm kitaplık",
+                "emptyRow": "Henüz burada bir şey yok."
             }
         },
         "friends": {
@@ -469,6 +484,30 @@
                 "casino": "Kumarhane",
                 "tools": "Araçlar"
             }
+        },
+        "badges": {
+            "owned": "Satın alındı",
+            "gamepass": "Game Pass",
+            "free": "Ücretsiz",
+            "series": "X|S",
+            "one": "One",
+            "kbm": "⌨",
+            "ownedLong": "Sahip olunan (satın alındı)",
+            "gamepassLong": "Game Pass'e dahil",
+            "freeLong": "Ücretsiz oyna",
+            "seriesLong": "Xbox Series X|S için optimize edildi",
+            "oneLong": "Xbox One'da oynanabilir",
+            "kbmLong": "Fare ve klavye desteği"
+        },
+        "hints": {
+            "select": "Seç",
+            "back": "Geri",
+            "search": "Ara",
+            "category": "Kategori",
+            "page": "Sayfa",
+            "details": "Ayrıntılar",
+            "menu": "Sistem menüsü",
+            "hold": "Basılı tut: {{action}}"
         }
     }
 }

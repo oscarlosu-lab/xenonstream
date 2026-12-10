@@ -437,6 +437,8 @@ export function createHookHarness() {
         return inst.hookSlots[idx]
     })
 
+    // Contexts resolve to their default value (no providers are mounted by the harness).
+    const useContextSpy = jest.spyOn(React, 'useContext').mockImplementation(((context: any) => context?._currentValue) as any)
     const useCallbackSpy = jest.spyOn(React, 'useCallback').mockImplementation(((fn: any) => fn) as any)
     const useMemoSpy = jest.spyOn(React, 'useMemo').mockImplementation(((factory: any) => factory()) as any)
 
@@ -544,6 +546,7 @@ export function createHookHarness() {
             useStateSpy.mockRestore()
             useRefSpy.mockRestore()
             useIdSpy.mockRestore()
+            useContextSpy.mockRestore()
             useCallbackSpy.mockRestore()
             useMemoSpy.mockRestore()
             useEffectSpy.mockRestore()

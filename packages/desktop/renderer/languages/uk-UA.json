@@ -282,6 +282,11 @@
                 "diagnosticsDescription": "Inspect hardware video decoding acceleration and live WebRTC stream metrics.",
                 "openGpuInfo": "Open GPU Info (chrome://gpu)",
                 "openWebrtcInternals": "Open WebRTC Internals"
+            },
+            "interface": {
+                "title": "Інтерфейс",
+                "classicLayout": "Класичний вигляд",
+                "classicLayoutHint": "Використовувати попередній головний екран (лише консолі) та окрему сторінку xCloud."
             }
         },
         "page": {
@@ -349,6 +354,16 @@
             "page500": {
                 "pageTitle": "Помилка",
                 "message": "Упс.. 500.. У додатку сталася помилка"
+            },
+            "home": {
+                "title": "Головна",
+                "jumpBackIn": "Продовжити гру",
+                "consoles": "Мої консолі",
+                "recentlyAdded": "Нещодавно додані",
+                "optimized": "Оптимізовано для Xbox Series X|S",
+                "library": "Бібліотека",
+                "libraryBtn": "Уся бібліотека",
+                "emptyRow": "Тут поки нічого немає."
             }
         },
         "friends": {
@@ -469,6 +484,30 @@
                 "casino": "Казино",
                 "tools": "Інструменти"
             }
+        },
+        "badges": {
+            "owned": "Придбано",
+            "gamepass": "Game Pass",
+            "free": "Безкоштовно",
+            "series": "X|S",
+            "one": "One",
+            "kbm": "⌨",
+            "ownedLong": "У власності (придбано)",
+            "gamepassLong": "Входить до Game Pass",
+            "freeLong": "Безкоштовна гра",
+            "seriesLong": "Оптимізовано для Xbox Series X|S",
+            "oneLong": "Доступно на Xbox One",
+            "kbmLong": "Підтримка миші та клавіатури"
+        },
+        "hints": {
+            "select": "Вибрати",
+            "back": "Назад",
+            "search": "Пошук",
+            "category": "Категорія",
+            "page": "Сторінка",
+            "details": "Докладно",
+            "menu": "Системне меню",
+            "hold": "Утримувати: {{action}}"
         }
     }
 }

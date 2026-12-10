@@ -5,6 +5,29 @@ import type { DeviceLogin } from '../device-login'
 // Sequential ids: replies are matched by id, so they only need to be unique, not random
 let nextRequestId = 0
 
+type PendingRequest = { action: string, resolve: (data: unknown) => void, reject: (error: unknown) => void }
+
+// One reply listener per channel, however many requests are in flight. A listener per request
+// tripped Electron's MaxListeners warning when a screen loaded many tiles at once.
+const pendingByChannel = new Map<string, Map<number, PendingRequest>>()
+
+function pendingFor(channel: string): Map<number, PendingRequest> {
+    let pending = pendingByChannel.get(channel)
+    if (!pending) {
+        const requests = new Map<number, PendingRequest>()
+        pending = requests
+        pendingByChannel.set(channel, requests)
+        ipcRenderer.on(channel, (_event, args) => {
+            const request = args ? requests.get(args.id) : undefined
+            if (!request || request.action !== args.action) return
+            requests.delete(args.id)
+            if (args.error === undefined) request.resolve(args.data)
+            else request.reject(args.error)
+        })
+    }
+    return pending
+}
+
 export const Preload = {
 
     getDeviceLogin(): Promise<DeviceLogin | null> {
@@ -14,33 +37,13 @@ export const Preload = {
     send(channel:string, action:string, data = {}){
         return new Promise((resolve, reject) => {
             const requestId = ++nextRequestId
-
-            // Wait for event back..
-            const callbackFunction = (event, args) => {
-                if(args.action === action && args.id === requestId){
-                    ipcRenderer.removeListener(channel, callbackFunction)
-                    
-                    if(args.error === undefined)
-                        resolve(args.data)
-                    else {
-                        // if(args.error.status){
-                        //     alert('HTTP Status: ' + args.error.status + '\nPath:' + args.error.url + '\n' + args.error.body)
-                        // } else {
-                        //     alert(args.error)
-                        // }
-                        reject(args.error)
-                    }
-                }
-            }
-
-            ipcRenderer.on(channel, callbackFunction)
+            pendingFor(channel).set(requestId, { action, resolve, reject })
 
             ipcRenderer.send(channel, {
                 id: requestId,
                 action: action,
                 data: data,
             })
-
         })
     },
 

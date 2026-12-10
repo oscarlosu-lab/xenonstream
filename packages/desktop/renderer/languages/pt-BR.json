@@ -282,6 +282,11 @@
                 "diagnosticsDescription": "Inspect hardware video decoding acceleration and live WebRTC stream metrics.",
                 "openGpuInfo": "Open GPU Info (chrome://gpu)",
                 "openWebrtcInternals": "Open WebRTC Internals"
+            },
+            "interface": {
+                "title": "Interface",
+                "classicLayout": "Layout clássico",
+                "classicLayoutHint": "Usar o Início anterior (só consoles) e a página do xCloud separada."
             }
         },
         "page": {
@@ -349,6 +354,16 @@
             "page500": {
                 "pageTitle": "Erro",
                 "message": "Ops, erro 500... Ocorreu um erro no aplicativo"
+            },
+            "home": {
+                "title": "Início",
+                "jumpBackIn": "Continuar jogando",
+                "consoles": "Meus consoles",
+                "recentlyAdded": "Adicionados recentemente",
+                "optimized": "Otimizado para Xbox Series X|S",
+                "library": "Biblioteca",
+                "libraryBtn": "Biblioteca completa",
+                "emptyRow": "Nada aqui ainda."
             }
         },
         "friends": {
@@ -469,6 +484,30 @@
                 "casino": "Cassino",
                 "tools": "Ferramentas"
             }
+        },
+        "badges": {
+            "owned": "Comprado",
+            "gamepass": "Game Pass",
+            "free": "Grátis",
+            "series": "X|S",
+            "one": "One",
+            "kbm": "⌨",
+            "ownedLong": "Seu (comprado)",
+            "gamepassLong": "Incluído no Game Pass",
+            "freeLong": "Gratuito para jogar",
+            "seriesLong": "Otimizado para Xbox Series X|S",
+            "oneLong": "Jogável no Xbox One",
+            "kbmLong": "Compatível com mouse e teclado"
+        },
+        "hints": {
+            "select": "Selecionar",
+            "back": "Voltar",
+            "search": "Pesquisar",
+            "category": "Categoria",
+            "page": "Página",
+            "details": "Detalhes",
+            "menu": "Menu do sistema",
+            "hold": "Segurar: {{action}}"
         }
     }
 }

@@ -282,6 +282,11 @@
                 "diagnosticsDescription": "Inspect hardware video decoding acceleration and live WebRTC stream metrics.",
                 "openGpuInfo": "Open GPU Info (chrome://gpu)",
                 "openWebrtcInternals": "Open WebRTC Internals"
+            },
+            "interface": {
+                "title": "인터페이스",
+                "classicLayout": "클래식 레이아웃",
+                "classicLayoutHint": "이전 홈(본체만)과 별도 xCloud 페이지를 사용합니다."
             }
         },
         "page": {
@@ -349,6 +354,16 @@
             "page500": {
                 "pageTitle": "오류",
                 "message": "500 오류: 앱에 오류가 발생했습니다"
+            },
+            "home": {
+                "title": "홈",
+                "jumpBackIn": "이어서 플레이",
+                "consoles": "내 본체",
+                "recentlyAdded": "최근 추가됨",
+                "optimized": "Xbox Series X|S에 최적화",
+                "library": "라이브러리",
+                "libraryBtn": "전체 라이브러리",
+                "emptyRow": "아직 아무것도 없습니다."
             }
         },
         "friends": {
@@ -469,6 +484,30 @@
                 "casino": "카지노",
                 "tools": "도구"
             }
+        },
+        "badges": {
+            "owned": "구매함",
+            "gamepass": "Game Pass",
+            "free": "무료",
+            "series": "X|S",
+            "one": "One",
+            "kbm": "⌨",
+            "ownedLong": "보유 중 (구매)",
+            "gamepassLong": "Game Pass 포함",
+            "freeLong": "무료 플레이",
+            "seriesLong": "Xbox Series X|S 최적화",
+            "oneLong": "Xbox One에서 플레이 가능",
+            "kbmLong": "마우스 및 키보드 지원"
+        },
+        "hints": {
+            "select": "선택",
+            "back": "뒤로",
+            "search": "검색",
+            "category": "카테고리",
+            "page": "페이지",
+            "details": "세부 정보",
+            "menu": "시스템 메뉴",
+            "hold": "길게 누르기: {{action}}"
         }
     }
 }

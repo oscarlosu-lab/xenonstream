@@ -10,6 +10,10 @@ import Button from '../components/ui/button'
 import Card from '../components/ui/card'
 import Label from '../components/ui/label'
 import Loader from '../components/ui/loader'
+import HomeRows from '../components/xcloud/homeRows'
+import { useSettings } from '../context/userContext'
+import { useHomeRows } from '../lib/use-home-rows'
+import { homeSections, initialFocusSection } from '../../shared/homeRows'
 
 // How often (ms) and how many times to check the power state after sending a power command.
 const POWER_CHECK_INTERVAL = 4000
@@ -104,6 +108,28 @@ function Home() {
     const queryClient = useQueryClient()
     const { t } = useTranslation()
     const consolesList = Array.isArray(consoles.data) ? consoles.data : []
+
+    // Console-style Home: cloud rows around the consoles, unless the account has no cloud access or "Classic layout" is on.
+    const { settings } = useSettings()
+    const cachedUser = useQuery('cachedUser', () => Ipc.send('app', 'loadCachedUser'), { staleTime: Infinity })
+    const sections = homeSections({
+        xCloudAvailable: parseInt(cachedUser.data?.level) > 1,
+        classicLayout: settings.ui_classic_layout === true,
+        hasPins: false,
+    })
+    const rowsMode = sections.length > 1
+    const rowData = useHomeRows(rowsMode)
+    const consolesAt = sections.indexOf('consoles')
+    // Focus waits until the first row has loaded, so it does not jump from a console to a game a moment later.
+    const focusSection = (!rowsMode || rowData.jumpBackIn.fetched)
+        ? initialFocusSection(sections, {
+            jumpBackIn: rowData.jumpBackIn.titles.length,
+            consoles: consolesList.length,
+            recentlyAdded: rowData.recentlyAdded.titles.length,
+            optimized: rowData.optimized.titles.length,
+            library: 1,
+        })
+        : undefined
 
     // Power command in progress for each console: turning it on or off.
     const [pending, setPending] = useState<Record<string, '' | 'on' | 'off'>>({})
@@ -211,15 +237,18 @@ function Home() {
     return (
         <React.Fragment>
             <Head>
-                <title>XenonStream - {t('page.myConsoles.pageTitle')}</title>
+                <title>XenonStream - { rowsMode ? t('page.home.title') : t('page.myConsoles.pageTitle') }</title>
             </Head>
+
+            { rowsMode ? <HomeRows sections={ sections.slice(0, consolesAt) } focusSection={ focusSection } /> : null }
+            { rowsMode ? <h2 className="title">{ t('page.home.consoles') }</h2> : null }
 
             <div style={ {
                 display: 'flex',
                 flexDirection: 'row',
                 flexWrap: 'wrap',
                 alignItems: 'stretch',
-                paddingTop: '20px',
+                paddingTop: rowsMode ? '0' : '20px',
             }}>
                 { (consoles.isLoading === true) ? <Loader></Loader> :
                     (consoles.isError === true) ? <Card className='padbottom' key='consoles-error'>
@@ -256,7 +285,7 @@ function Home() {
                                 }}>
                                     {formatConsoleType(item.consoleType)}
                                     {item.consoleType ? ' \u00b7 ' : ''}
-                                    <button type='button' title={t('page.myConsoles.copyIdTitle')} onClick={ () => copyConsoleId(item.id) } style={{
+                                    <button type='button' data-gamepad-skip='' title={t('page.myConsoles.copyIdTitle')} onClick={ () => copyConsoleId(item.id) } style={{
                                         // looks like the text around it
                                         background: 'none',
                                         border: 0,
@@ -291,7 +320,7 @@ function Home() {
                                         </span> : <span></span>}
 
                                     <div style={ { display: 'flex', alignItems: 'center' } }>
-                                        <Link href={ `stream/${item.id}` } data-gamepad-initial-focus={ i === 0 ? '' : undefined }>
+                                        <Link href={ `stream/${item.id}` } data-gamepad-initial-focus={ (i === 0 && focusSection === 'consoles') ? '' : undefined }>
                                             <Button className='btn-icon btn-primary' tabIndex={-1} label={ <i className='fa-solid fa-play'></i> } title={t('page.myConsoles.startStreamBtn')} />
                                         </Link>
                                         <div style={ { marginLeft: '24px' } }>
@@ -316,6 +345,8 @@ function Home() {
                     }) : <Card className='padbottom' key='noconsoles'>{t('page.myConsoles.noConsoles')}</Card>
                 }
             </div>
+
+            { rowsMode ? <HomeRows sections={ sections.slice(consolesAt + 1) } focusSection={ focusSection } /> : null }
 
         </React.Fragment>
     )

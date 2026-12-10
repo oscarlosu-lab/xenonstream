@@ -282,6 +282,11 @@
                 "diagnosticsDescription": "Inspect hardware video decoding acceleration and live WebRTC stream metrics.",
                 "openGpuInfo": "Open GPU Info (chrome://gpu)",
                 "openWebrtcInternals": "Open WebRTC Internals"
+            },
+            "interface": {
+                "title": "Interface",
+                "classicLayout": "Disposition classique",
+                "classicLayoutHint": "Utiliser l’ancien accueil (consoles uniquement) et la page xCloud séparée."
             }
         },
         "page": {
@@ -349,6 +354,16 @@
             "page500": {
                 "pageTitle": "Erreur",
                 "message": "Oups, erreur 500... Une erreur s'est produite dans l'application"
+            },
+            "home": {
+                "title": "Accueil",
+                "jumpBackIn": "Reprendre",
+                "consoles": "Mes consoles",
+                "recentlyAdded": "Ajoutés récemment",
+                "optimized": "Optimisé pour Xbox Series X|S",
+                "library": "Bibliothèque",
+                "libraryBtn": "Bibliothèque complète",
+                "emptyRow": "Rien pour l’instant."
             }
         },
         "friends": {
@@ -469,6 +484,30 @@
                 "casino": "Casino",
                 "tools": "Outils"
             }
+        },
+        "badges": {
+            "owned": "Acheté",
+            "gamepass": "Game Pass",
+            "free": "Gratuit",
+            "series": "X|S",
+            "one": "One",
+            "kbm": "⌨",
+            "ownedLong": "Possédé (acheté)",
+            "gamepassLong": "Inclus dans le Game Pass",
+            "freeLong": "Free-to-play",
+            "seriesLong": "Optimisé pour Xbox Series X|S",
+            "oneLong": "Jouable sur Xbox One",
+            "kbmLong": "Compatible souris et clavier"
+        },
+        "hints": {
+            "select": "Sélectionner",
+            "back": "Retour",
+            "search": "Rechercher",
+            "category": "Catégorie",
+            "page": "Page",
+            "details": "Détails",
+            "menu": "Menu système",
+            "hold": "Maintenir : {{action}}"
         }
     }
 }

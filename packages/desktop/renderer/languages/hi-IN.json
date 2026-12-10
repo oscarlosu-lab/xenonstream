@@ -282,6 +282,11 @@
                 "diagnosticsDescription": "Inspect hardware video decoding acceleration and live WebRTC stream metrics.",
                 "openGpuInfo": "Open GPU Info (chrome://gpu)",
                 "openWebrtcInternals": "Open WebRTC Internals"
+            },
+            "interface": {
+                "title": "इंटरफ़ेस",
+                "classicLayout": "क्लासिक लेआउट",
+                "classicLayoutHint": "पिछला होम (केवल कंसोल) और अलग xCloud पेज इस्तेमाल करें।"
             }
         },
         "page": {
@@ -349,6 +354,16 @@
             "page500": {
                 "pageTitle": "Error",
                 "message": "Oopsie 500.. Application has an error"
+            },
+            "home": {
+                "title": "होम",
+                "jumpBackIn": "फिर से खेलें",
+                "consoles": "मेरे कंसोल",
+                "recentlyAdded": "हाल ही में जोड़े गए",
+                "optimized": "Xbox Series X|S के लिए अनुकूलित",
+                "library": "लाइब्रेरी",
+                "libraryBtn": "पूरी लाइब्रेरी",
+                "emptyRow": "यहाँ अभी कुछ नहीं है।"
             }
         },
         "friends": {
@@ -469,6 +484,30 @@
                 "casino": "कैसीनो",
                 "tools": "टूल्स"
             }
+        },
+        "badges": {
+            "owned": "खरीदा गया",
+            "gamepass": "Game Pass",
+            "free": "मुफ़्त",
+            "series": "X|S",
+            "one": "One",
+            "kbm": "⌨",
+            "ownedLong": "स्वामित्व में (खरीदा गया)",
+            "gamepassLong": "Game Pass में शामिल",
+            "freeLong": "मुफ़्त में खेलें",
+            "seriesLong": "Xbox Series X|S के लिए अनुकूलित",
+            "oneLong": "Xbox One पर खेलने योग्य",
+            "kbmLong": "माउस और कीबोर्ड समर्थित"
+        },
+        "hints": {
+            "select": "चुनें",
+            "back": "वापस",
+            "search": "खोजें",
+            "category": "श्रेणी",
+            "page": "पृष्ठ",
+            "details": "विवरण",
+            "menu": "सिस्टम मेनू",
+            "hold": "दबाए रखें: {{action}}"
         }
     }
 }

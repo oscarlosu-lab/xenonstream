@@ -282,6 +282,11 @@
                 "diagnosticsDescription": "Inspect hardware video decoding acceleration and live WebRTC stream metrics.",
                 "openGpuInfo": "Open GPU Info (chrome://gpu)",
                 "openWebrtcInternals": "Open WebRTC Internals"
+            },
+            "interface": {
+                "title": "インターフェイス",
+                "classicLayout": "クラシック レイアウト",
+                "classicLayoutHint": "以前のホーム (本体のみ) と別ページの xCloud を使います。"
             }
         },
         "page": {
@@ -349,6 +354,16 @@
             "page500": {
                 "pageTitle": "エラー",
                 "message": "500 エラー: アプリでエラーが発生しました"
+            },
+            "home": {
+                "title": "ホーム",
+                "jumpBackIn": "続きから遊ぶ",
+                "consoles": "マイ本体",
+                "recentlyAdded": "最近追加",
+                "optimized": "Xbox Series X|S 向けに最適化",
+                "library": "ライブラリ",
+                "libraryBtn": "ライブラリ全体",
+                "emptyRow": "まだ何もありません。"
             }
         },
         "friends": {
@@ -469,6 +484,30 @@
                 "casino": "カジノ",
                 "tools": "ツール"
             }
+        },
+        "badges": {
+            "owned": "購入済み",
+            "gamepass": "Game Pass",
+            "free": "無料",
+            "series": "X|S",
+            "one": "One",
+            "kbm": "⌨",
+            "ownedLong": "所有済み（購入）",
+            "gamepassLong": "Game Pass に含まれる",
+            "freeLong": "基本プレイ無料",
+            "seriesLong": "Xbox Series X|S 向けに最適化",
+            "oneLong": "Xbox One でプレイ可能",
+            "kbmLong": "マウスとキーボードに対応"
+        },
+        "hints": {
+            "select": "選択",
+            "back": "戻る",
+            "search": "検索",
+            "category": "カテゴリ",
+            "page": "ページ",
+            "details": "詳細",
+            "menu": "システムメニュー",
+            "hold": "長押し: {{action}}"
         }
     }
 }
