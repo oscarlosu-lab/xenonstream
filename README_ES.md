@@ -54,6 +54,18 @@ Descarga la última versión desde [GitHub Releases](https://github.com/oscarlos
 | `Esc` (en pointer lock M&K) | Pulsar botón Xbox Home (Nexus) |
 | `Shift + Esc` (en pointer lock M&K) | Enviar tecla `Esc` al juego |
 | `N`, `V`, `M`, `A/B/X/Y`, `[` `]`, `-` `=` | Controles por defecto de Teclado a Mando (configurables en *Ajustes → Entrada*) |
+| `Ctrl + Mayús + K` (Teclado a Mando) | Mantener: ver las asignaciones. Pulsar: fijarlas, liberar el ratón y elegir preajuste |
+| `Ctrl + .` (Teclado a Mando) | Pasar al siguiente preajuste de teclado |
+
+### Ratón como stick (Teclado a Mando)
+
+Con *Ajustes → Entrada → El ratón mueve el stick derecho* activado, un clic en el stream captura el ratón y su movimiento mueve el stick derecho (o el izquierdo en los preajustes de volante). Los preajustes por género eligen las asignaciones; los integrados son de solo lectura, así que haz una copia para editarlos.
+
+- **`Esc` libera el ratón.** En este modo `Esc` pertenece a la captura del puntero, no al juego, y no pulsa el botón Xbox. Haz clic en el stream para volver a capturarlo.
+- **Pantalla completa:** salir de pantalla completa con `Esc` libera primero el ratón, y un segundo `Esc` sale de pantalla completa.
+- **Menú del stream y panel fijado:** al abrirlos se liberan el ratón y todas las teclas, para que nada quede pulsado en el juego.
+- **Juegos en la nube con ratón y teclado propios:** XenonStream ofrece usar el soporte del propio juego (una vez por juego). La elección se aplica la próxima vez que arranque el juego, porque el modo de entrada se fija al iniciar el stream. La opción global *Ratón y teclado* siempre usa el soporte del juego.
+
 
 ---
 
