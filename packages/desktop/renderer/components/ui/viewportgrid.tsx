@@ -1,6 +1,14 @@
 import React from 'react'
 import Button from './button'
 import { useTranslation } from 'react-i18next'
+import { gridItemsThatFit } from '../../../shared/gridLayout'
+
+const GRID_TILE_WIDTH = 145
+const GRID_TILE_HEIGHT = 155
+const GRID_COLUMN_GAP = 16
+const GRID_ROW_GAP = 8
+// Same inset as h2.title and the catalog filter row.
+const GRID_INLINE_INSET = 20
 
 interface ViewportGridProps {
     drawPagination?:boolean;
@@ -84,8 +92,10 @@ function ViewportGrid({
             const objHeight = (maxHeight < 0) ? childNode.clientHeight : maxHeight
             const objWidth = childNode.clientWidth
 
-            const itemsPerRow = Math.floor(element.clientWidth / objWidth)
-            const itemsPerColumn = Math.floor(element.clientHeight / objHeight)
+            const style = window.getComputedStyle(element)
+            const innerWidth = element.clientWidth - (parseFloat(style.paddingLeft) || 0) - (parseFloat(style.paddingRight) || 0)
+            const itemsPerRow = gridItemsThatFit(innerWidth, objWidth, GRID_COLUMN_GAP)
+            const itemsPerColumn = gridItemsThatFit(element.clientHeight, objHeight, GRID_ROW_GAP)
 
             return itemsPerRow*itemsPerColumn
         } else {
@@ -132,11 +142,16 @@ function ViewportGrid({
     return (
         <React.Fragment>
             <div id={ 'component_viewportgrid_'+randomId } key={ 'component_viewportgrid_'+randomId } style={{
-                display: 'flex',
-                flexDirection: 'row',
-                flexWrap: 'wrap',
-                alignItems: 'stretch',
-                justifyContent: 'space-around',
+                // Fixed column tracks: every row (including a short last one) shares the same
+                // column positions, starts at the inline-start edge and never stretches vertically.
+                display: 'grid',
+                gridTemplateColumns: `repeat(auto-fill, ${GRID_TILE_WIDTH}px)`,
+                gridAutoRows: `${GRID_TILE_HEIGHT}px`,
+                columnGap: GRID_COLUMN_GAP,
+                rowGap: GRID_ROW_GAP,
+                justifyContent: 'start',
+                alignContent: 'start',
+                paddingInline: GRID_INLINE_INSET,
                 marginTop: 25,
                 // marginBottom: 25,
                 overflow: 'hidden',
@@ -151,8 +166,8 @@ function ViewportGrid({
                     }
 
                     return ( <div id={ 'title_'+index } style={{
-                        height: 155,
-                        width: 145,
+                        height: GRID_TILE_HEIGHT,
+                        width: GRID_TILE_WIDTH,
                         // padding: 5,
                         // justifyContent: 'center',
                         // verticalAlign: 'middle'
