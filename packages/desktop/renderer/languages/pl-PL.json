@@ -435,6 +435,40 @@
             "confirmQuitBtn": "Potwierdź Wyjście",
             "confirmEndStreamBtn": "Potwierdź Koniec Streamu",
             "shortcutHint": "Skrót"
+        },
+        "catalog": {
+            "allCategories": "Wszystkie",
+            "categoriesLabel": "Kategorie",
+            "noGamesMatch": "Brak pasujących gier",
+            "clearFilters": "Wyczyść filtry",
+            "ownership": {
+                "label": "Pokaż",
+                "all": "Wszystkie gry",
+                "playable": "Grywalne",
+                "owned": "Tylko kupione"
+            },
+            "category": {
+                "action-and-adventure": "Akcja i przygoda",
+                "role-playing": "RPG",
+                "simulation": "Symulacja",
+                "family-and-kids": "Rodzina i dzieci",
+                "shooter": "Strzelanki",
+                "strategy": "Strategia",
+                "other": "Inne",
+                "puzzle-and-trivia": "Łamigłówki i quizy",
+                "platformer": "Platformówki",
+                "classics": "Klasyka",
+                "sports": "Sport",
+                "racing-and-flying": "Wyścigi i latanie",
+                "fighting": "Bijatyki",
+                "card-and-board": "Karciane i planszowe",
+                "music": "Muzyka",
+                "educational": "Edukacyjne",
+                "multi-player-online-battle-arena": "Sieciowa arena bitewna dla wielu graczy",
+                "word": "Słowne",
+                "casino": "Kasyno",
+                "tools": "Narzędzia"
+            }
         }
     }
 }

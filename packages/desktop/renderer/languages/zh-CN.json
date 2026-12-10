@@ -435,6 +435,40 @@
             "confirmQuitBtn": "确认退出",
             "confirmEndStreamBtn": "确认结束串流",
             "shortcutHint": "快捷键"
+        },
+        "catalog": {
+            "allCategories": "全部",
+            "categoriesLabel": "类别",
+            "noGamesMatch": "没有匹配的游戏",
+            "clearFilters": "清除筛选",
+            "ownership": {
+                "label": "显示",
+                "all": "所有游戏",
+                "playable": "可玩",
+                "owned": "仅已拥有"
+            },
+            "category": {
+                "action-and-adventure": "动作和冒险",
+                "role-playing": "角色扮演",
+                "simulation": "模拟",
+                "family-and-kids": "家庭和儿童",
+                "shooter": "射击",
+                "strategy": "策略",
+                "other": "其他",
+                "puzzle-and-trivia": "益智和问答",
+                "platformer": "平台",
+                "classics": "经典",
+                "sports": "体育",
+                "racing-and-flying": "竞速和飞行",
+                "fighting": "格斗",
+                "card-and-board": "卡牌和桌游",
+                "music": "音乐",
+                "educational": "教育",
+                "multi-player-online-battle-arena": "多人在线战术竞技",
+                "word": "文字",
+                "casino": "赌场",
+                "tools": "工具"
+            }
         }
     }
 }

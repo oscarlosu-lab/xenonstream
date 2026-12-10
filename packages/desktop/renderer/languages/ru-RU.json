@@ -435,6 +435,40 @@
             "confirmQuitBtn": "Подтвердить выход",
             "confirmEndStreamBtn": "Подтвердить завершение",
             "shortcutHint": "Комбинация"
+        },
+        "catalog": {
+            "allCategories": "Все",
+            "categoriesLabel": "Категории",
+            "noGamesMatch": "Нет подходящих игр",
+            "clearFilters": "Сбросить фильтры",
+            "ownership": {
+                "label": "Показать",
+                "all": "Все игры",
+                "playable": "Доступные",
+                "owned": "Только купленные"
+            },
+            "category": {
+                "action-and-adventure": "Боевики и приключения",
+                "role-playing": "Ролевые",
+                "simulation": "Симуляторы",
+                "family-and-kids": "Для всей семьи и детей",
+                "shooter": "Шутеры",
+                "strategy": "Стратегии",
+                "other": "Другое",
+                "puzzle-and-trivia": "Головоломки и викторины",
+                "platformer": "Платформеры",
+                "classics": "Классика",
+                "sports": "Спорт",
+                "racing-and-flying": "Гонки и полёты",
+                "fighting": "Файтинги",
+                "card-and-board": "Карточные и настольные",
+                "music": "Музыка",
+                "educational": "Обучающие",
+                "multi-player-online-battle-arena": "Многопользовательская онлайн-арена",
+                "word": "Словесные",
+                "casino": "Казино",
+                "tools": "Инструменты"
+            }
         }
     }
 }

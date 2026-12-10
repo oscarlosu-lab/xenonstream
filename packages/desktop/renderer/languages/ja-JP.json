@@ -435,6 +435,40 @@
             "confirmQuitBtn": "終了を確認",
             "confirmEndStreamBtn": "ストリーム終了を確認",
             "shortcutHint": "ショートカット"
+        },
+        "catalog": {
+            "allCategories": "すべて",
+            "categoriesLabel": "カテゴリ",
+            "noGamesMatch": "一致するゲームはありません",
+            "clearFilters": "フィルターをクリア",
+            "ownership": {
+                "label": "表示",
+                "all": "すべてのゲーム",
+                "playable": "プレイ可能",
+                "owned": "購入済みのみ"
+            },
+            "category": {
+                "action-and-adventure": "アクション & アドベンチャー",
+                "role-playing": "ロールプレイング",
+                "simulation": "シミュレーション",
+                "family-and-kids": "ファミリー & キッズ",
+                "shooter": "シューティング",
+                "strategy": "ストラテジー",
+                "other": "その他",
+                "puzzle-and-trivia": "パズル & トリビア",
+                "platformer": "プラットフォーマー",
+                "classics": "クラシック",
+                "sports": "スポーツ",
+                "racing-and-flying": "レース & フライト",
+                "fighting": "格闘",
+                "card-and-board": "カード & ボード",
+                "music": "音楽",
+                "educational": "教育",
+                "multi-player-online-battle-arena": "マルチプレイヤー オンライン バトル アリーナ",
+                "word": "ワード",
+                "casino": "カジノ",
+                "tools": "ツール"
+            }
         }
     }
 }

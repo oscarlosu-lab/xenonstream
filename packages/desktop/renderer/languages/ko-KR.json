@@ -435,6 +435,40 @@
             "confirmQuitBtn": "종료 확인",
             "confirmEndStreamBtn": "스트림 종료 확인",
             "shortcutHint": "단축키"
+        },
+        "catalog": {
+            "allCategories": "전체",
+            "categoriesLabel": "카테고리",
+            "noGamesMatch": "일치하는 게임이 없습니다",
+            "clearFilters": "필터 지우기",
+            "ownership": {
+                "label": "표시",
+                "all": "모든 게임",
+                "playable": "플레이 가능",
+                "owned": "보유한 게임만"
+            },
+            "category": {
+                "action-and-adventure": "액션 및 어드벤처",
+                "role-playing": "롤플레잉",
+                "simulation": "시뮬레이션",
+                "family-and-kids": "가족 및 어린이",
+                "shooter": "슈팅",
+                "strategy": "전략",
+                "other": "기타",
+                "puzzle-and-trivia": "퍼즐 및 퀴즈",
+                "platformer": "플랫포머",
+                "classics": "클래식",
+                "sports": "스포츠",
+                "racing-and-flying": "레이싱 및 비행",
+                "fighting": "격투",
+                "card-and-board": "카드 및 보드",
+                "music": "음악",
+                "educational": "교육",
+                "multi-player-online-battle-arena": "멀티플레이어 온라인 배틀 아레나",
+                "word": "단어",
+                "casino": "카지노",
+                "tools": "도구"
+            }
         }
     }
 }

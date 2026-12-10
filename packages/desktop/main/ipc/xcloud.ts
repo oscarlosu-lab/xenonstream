@@ -1,6 +1,7 @@
 import IpcBase from './base'
 import Application from '../application'
 import TitleManager from '../helpers/titlemanager'
+import { OwnershipFilter } from '../../shared/catalogFilters'
 
 interface getTitleArgs {
     titleId: string;
@@ -157,12 +158,20 @@ export default class IpcxCloud extends IpcBase {
         return titles.filter((titleId) => !this._nonEntitledTitles.includes(titleId))
     }
 
-    async filterTitles(filter: { name: string; onlyEntitled?: boolean }){
+    async filterTitles(filter: { name?: string; onlyEntitled?: boolean; category?: string; ownership?: OwnershipFilter }){
         if(!this._titlesAreLoaded){
             await this.loadTitles()
         }
 
-        return this._titleManager.filterTitles(filter)
+        return this._titleManager.filterTitles(filter || {})
+    }
+
+    async getCategories(args: { ownership?: OwnershipFilter; onlyEntitled?: boolean } = {}){
+        if(!this._titlesAreLoaded){
+            await this.loadTitles()
+        }
+
+        return this._titleManager.getCategories(args || {})
     }
 
     async getNewTitles(args:TitleListArgs = {}){

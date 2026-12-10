@@ -1,6 +1,7 @@
 import IpcBase from './base'
 import { BrowserWindow, session } from 'electron'
 import electron from 'electron'
+import { isSteamSession, STEAM_KEYBOARD_URL } from '../helpers/onScreenKeyboard'
 
 interface setForceRegionIpArgs {
     ip:string;
@@ -65,6 +66,14 @@ export default class IpcApp extends IpcBase {
 
     openMicrophoneSettings(){
         return electron.shell.openExternal('x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone').then(() => true)
+    }
+
+    // Opens the OS on-screen keyboard where XenonStream can do it safely (see helpers/onScreenKeyboard).
+    showOnScreenKeyboard(){
+        if(isSteamSession(process.env)){
+            return electron.shell.openExternal(STEAM_KEYBOARD_URL).then(() => true).catch(() => false)
+        }
+        return Promise.resolve(false)
     }
 
     getConsoleId(){

@@ -2,7 +2,15 @@ import { useEffect } from 'react'
 import { GAMEPAD_MENU_COMBO_BUTTONS, GamepadMenuShortcutPreset } from '../../shared/gamepadShortcut'
 
 export type Direction = 'up' | 'down' | 'left' | 'right'
-export type NavigationInput = Direction | 'activate' | 'back' | 'details' | 'page_prev' | 'page_next'
+export type NavigationInput = Direction | 'activate' | 'back' | 'details' | 'page_prev' | 'page_next' | 'filter_prev' | 'filter_next'
+
+/** Event fired on LT / RT so pages with a filter bar (e.g. the catalog categories) can cycle it. */
+export const GAMEPAD_FILTER_EVENT = 'xenonstream:gamepad-filter'
+/** Search boxes marked with this attribute are focused by `Y`; `B` clears them and returns to the grid. */
+export const GAMEPAD_SEARCH_SELECTOR = '[data-gamepad-search]'
+/** Pages ask the navigation hook to move the gamepad focus to an element (e.g. the first title after a filter change). */
+export const GAMEPAD_FOCUS_REQUEST_EVENT = 'xenonstream:gamepad-focus-request'
+const TRIGGER_THRESHOLD = 0.5
 
 export interface GamepadNavigationOptions {
     routeKey?: string
@@ -47,6 +55,10 @@ export function readNavigationInput(
         if (gamepad.buttons[4]?.pressed) return 'page_prev'
         if (gamepad.buttons[5]?.pressed) return 'page_next'
     }
+    const lt = gamepad.buttons[6]
+    const rt = gamepad.buttons[7]
+    if (lt?.pressed || (lt?.value ?? 0) >= TRIGGER_THRESHOLD) return 'filter_prev'
+    if (rt?.pressed || (rt?.value ?? 0) >= TRIGGER_THRESHOLD) return 'filter_next'
     if (gamepad.buttons[12]?.pressed) return 'up'
     if (gamepad.buttons[13]?.pressed) return 'down'
     if (gamepad.buttons[14]?.pressed) return 'left'
@@ -240,6 +252,20 @@ export function adjustRangeInput(input: HTMLInputElement, deltaDirection: -1 | 1
     return true
 }
 
+export function clearSearchInput(input: HTMLInputElement): boolean {
+    if (input.value === '') {
+        return false
+    }
+    const descriptor = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')
+    if (descriptor && typeof descriptor.set === 'function') {
+        descriptor.set.call(input, '')
+    } else {
+        input.value = ''
+    }
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+    return true
+}
+
 export function cycleSelectElement(select: HTMLSelectElement, step: -1 | 1 = 1): boolean {
     const options = Array.from(select.options).filter((opt) => !opt.disabled)
     if (options.length === 0) {
@@ -407,7 +433,7 @@ export default function useGamepadNavigation(
             if (!input) return
             userInteractedSinceRoute = true
 
-            const singleShot = input === 'activate' || input === 'back' || input === 'details' || input === 'page_prev' || input === 'page_next'
+            const singleShot = input === 'activate' || input === 'back' || input === 'details' || input === 'page_prev' || input === 'page_next' || input === 'filter_prev' || input === 'filter_next'
             if (!firstPress && (singleShot || now < nextRepeat)) {
                 return
             }
@@ -418,6 +444,13 @@ export default function useGamepadNavigation(
             const current = items.find((element) => element === document.activeElement)
 
             if (input === 'back') {
+                if (current && current.matches(GAMEPAD_SEARCH_SELECTOR)) {
+                    clearSearchInput(current as HTMLInputElement)
+                    current.blur()
+                    const gridTarget = items.find((el) => el.hasAttribute('data-gamepad-tile')) ?? items.find((el) => el !== current)
+                    if (gridTarget) focusElement(gridTarget)
+                    return
+                }
                 if (current && (current.tagName === 'TEXTAREA' || (current.tagName === 'INPUT' && (current as HTMLInputElement).type === 'text'))) {
                     current.blur()
                     const fallback = items.find((el) => el !== current)
@@ -437,7 +470,23 @@ export default function useGamepadNavigation(
                 return
             }
 
+            if (input === 'filter_prev' || input === 'filter_next') {
+                if (!modalScope) {
+                    window.dispatchEvent(new CustomEvent(GAMEPAD_FILTER_EVENT, { detail: { step: input === 'filter_prev' ? -1 : 1 } }))
+                }
+                return
+            }
+
             if (input === 'details') {
+                const searchBox = modalScope ? null : document.querySelector<HTMLInputElement>(GAMEPAD_SEARCH_SELECTOR)
+                if (searchBox && !searchBox.matches(':disabled')) {
+                    if (current !== searchBox) {
+                        focusElement(searchBox)
+                        searchBox.select?.()
+                        searchBox.dispatchEvent(new CustomEvent('xenonstream:gamepad-search-focus', { bubbles: true }))
+                    }
+                    return
+                }
                 const card = current?.closest('.component_gametitle')
                 const infoLink = card?.querySelector<HTMLElement>('.component_gametitle_infopage a')
                 if (infoLink) {
@@ -496,7 +545,15 @@ export default function useGamepadNavigation(
             }
         }
 
+        function onFocusRequest(event: Event) {
+            const target = (event as CustomEvent<{ element?: HTMLElement }>).detail?.element
+            if (target && target.isConnected && findFocusableElements(document).indexOf(target) !== -1) {
+                focusElement(target)
+            }
+        }
+
         const timer = window.setInterval(poll, 32)
+        window.addEventListener(GAMEPAD_FOCUS_REQUEST_EVENT, onFocusRequest)
         window.addEventListener('pointerdown', markUserInteraction)
         window.addEventListener('keydown', markUserInteraction)
         return () => {
@@ -505,6 +562,7 @@ export default function useGamepadNavigation(
             }
             observer?.disconnect()
             window.clearInterval(timer)
+            window.removeEventListener(GAMEPAD_FOCUS_REQUEST_EVENT, onFocusRequest)
             window.removeEventListener('pointerdown', markUserInteraction)
             window.removeEventListener('keydown', markUserInteraction)
             clearMarker()

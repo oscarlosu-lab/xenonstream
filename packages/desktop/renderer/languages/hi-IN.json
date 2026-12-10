@@ -435,6 +435,40 @@
             "confirmQuitBtn": "बंद करने की पुष्टि करें",
             "confirmEndStreamBtn": "स्ट्रीम समाप्त करने की पुष्टि करें",
             "shortcutHint": "शॉर्टकट"
+        },
+        "catalog": {
+            "allCategories": "सभी",
+            "categoriesLabel": "श्रेणियाँ",
+            "noGamesMatch": "कोई गेम मेल नहीं खाता",
+            "clearFilters": "फ़िल्टर साफ़ करें",
+            "ownership": {
+                "label": "दिखाएँ",
+                "all": "सभी गेम",
+                "playable": "खेलने योग्य",
+                "owned": "केवल स्वामित्व वाले"
+            },
+            "category": {
+                "action-and-adventure": "एक्शन और रोमांच",
+                "role-playing": "रोल प्लेइंग",
+                "simulation": "सिमुलेशन",
+                "family-and-kids": "परिवार और बच्चे",
+                "shooter": "शूटर",
+                "strategy": "रणनीति",
+                "other": "अन्य",
+                "puzzle-and-trivia": "पहेली और प्रश्नोत्तरी",
+                "platformer": "प्लेटफ़ॉर्मर",
+                "classics": "क्लासिक्स",
+                "sports": "खेल",
+                "racing-and-flying": "रेसिंग और उड़ान",
+                "fighting": "फ़ाइटिंग",
+                "card-and-board": "कार्ड और बोर्ड",
+                "music": "संगीत",
+                "educational": "शैक्षिक",
+                "multi-player-online-battle-arena": "मल्टीप्लेयर ऑनलाइन बैटल एरीना",
+                "word": "शब्द",
+                "casino": "कैसीनो",
+                "tools": "टूल्स"
+            }
         }
     }
 }

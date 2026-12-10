@@ -435,6 +435,40 @@
             "confirmQuitBtn": "Çıkışı Onayla",
             "confirmEndStreamBtn": "Yayını Bitirmeyi Onayla",
             "shortcutHint": "Kısayol"
+        },
+        "catalog": {
+            "allCategories": "Tümü",
+            "categoriesLabel": "Kategoriler",
+            "noGamesMatch": "Eşleşen oyun yok",
+            "clearFilters": "Filtreleri temizle",
+            "ownership": {
+                "label": "Göster",
+                "all": "Tüm oyunlar",
+                "playable": "Oynanabilir",
+                "owned": "Yalnızca satın alınanlar"
+            },
+            "category": {
+                "action-and-adventure": "Aksiyon ve macera",
+                "role-playing": "Rol yapma",
+                "simulation": "Simülasyon",
+                "family-and-kids": "Aile ve çocuklar",
+                "shooter": "Nişancı",
+                "strategy": "Strateji",
+                "other": "Diğer",
+                "puzzle-and-trivia": "Bulmaca ve bilgi yarışması",
+                "platformer": "Platform",
+                "classics": "Klasikler",
+                "sports": "Spor",
+                "racing-and-flying": "Yarış ve uçuş",
+                "fighting": "Dövüş",
+                "card-and-board": "Kart ve masa oyunları",
+                "music": "Müzik",
+                "educational": "Eğitici",
+                "multi-player-online-battle-arena": "Çok oyunculu çevrim içi savaş arenası",
+                "word": "Kelime",
+                "casino": "Kumarhane",
+                "tools": "Araçlar"
+            }
         }
     }
 }

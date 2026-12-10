@@ -435,6 +435,40 @@
             "confirmQuitBtn": "Підтвердити вихід",
             "confirmEndStreamBtn": "Підтвердити завершення",
             "shortcutHint": "Комбінація"
+        },
+        "catalog": {
+            "allCategories": "Усі",
+            "categoriesLabel": "Категорії",
+            "noGamesMatch": "Немає відповідних ігор",
+            "clearFilters": "Скинути фільтри",
+            "ownership": {
+                "label": "Показати",
+                "all": "Усі ігри",
+                "playable": "Доступні",
+                "owned": "Лише придбані"
+            },
+            "category": {
+                "action-and-adventure": "Бойовики та пригоди",
+                "role-playing": "Рольові",
+                "simulation": "Симулятори",
+                "family-and-kids": "Для всієї родини та дітей",
+                "shooter": "Шутери",
+                "strategy": "Стратегії",
+                "other": "Інше",
+                "puzzle-and-trivia": "Головоломки та вікторини",
+                "platformer": "Платформери",
+                "classics": "Класика",
+                "sports": "Спорт",
+                "racing-and-flying": "Перегони та польоти",
+                "fighting": "Файтинги",
+                "card-and-board": "Карткові та настільні",
+                "music": "Музика",
+                "educational": "Навчальні",
+                "multi-player-online-battle-arena": "Багатокористувацька онлайн-арена",
+                "word": "Словесні",
+                "casino": "Казино",
+                "tools": "Інструменти"
+            }
         }
     }
 }

@@ -435,6 +435,40 @@
             "confirmQuitBtn": "تأكيد الخروج",
             "confirmEndStreamBtn": "تأكيد إنهاء البث",
             "shortcutHint": "الاختصار"
+        },
+        "catalog": {
+            "allCategories": "الكل",
+            "categoriesLabel": "الفئات",
+            "noGamesMatch": "لا توجد ألعاب مطابقة",
+            "clearFilters": "مسح عوامل التصفية",
+            "ownership": {
+                "label": "عرض",
+                "all": "جميع الألعاب",
+                "playable": "قابلة للعب",
+                "owned": "المملوكة فقط"
+            },
+            "category": {
+                "action-and-adventure": "أكشن ومغامرات",
+                "role-playing": "لعب الأدوار",
+                "simulation": "محاكاة",
+                "family-and-kids": "العائلة والأطفال",
+                "shooter": "إطلاق النار",
+                "strategy": "استراتيجية",
+                "other": "أخرى",
+                "puzzle-and-trivia": "ألغاز وأسئلة",
+                "platformer": "منصات",
+                "classics": "كلاسيكيات",
+                "sports": "رياضة",
+                "racing-and-flying": "سباق وطيران",
+                "fighting": "قتال",
+                "card-and-board": "ورق ولوحية",
+                "music": "موسيقى",
+                "educational": "تعليمية",
+                "multi-player-online-battle-arena": "ساحة معارك جماعية عبر الإنترنت",
+                "word": "كلمات",
+                "casino": "كازينو",
+                "tools": "أدوات"
+            }
         }
     }
 }

@@ -8,6 +8,10 @@ const ts = require('typescript')
 
 // Exercise the production TS modules with in-memory Electron/network boundaries.
 function load(relativePath, mocks = {}) {
+    return loadModule(relativePath, mocks).default
+}
+
+function loadModule(relativePath, mocks = {}) {
     const filename = path.resolve(__dirname, '..', relativePath)
     const mod = new Module(filename, module)
     mod.filename = filename
@@ -18,7 +22,7 @@ function load(relativePath, mocks = {}) {
         compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.React, esModuleInterop: true },
         fileName: filename,
     }).outputText, filename)
-    return mod.exports.default
+    return mod.exports
 }
 
 const application = { log() {} }
@@ -56,6 +60,7 @@ function createManager(cache = {}) {
     const TitleManager = load('main/helpers/titlemanager.ts', {
         'electron-store': class { constructor() { return store } },
         './http': class {},
+        '../../shared/catalogFilters': loadModule('shared/catalogFilters.ts'),
     })
     return { manager: new TitleManager(application), store }
 }

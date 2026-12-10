@@ -435,6 +435,40 @@
             "confirmQuitBtn": "Confirm Quit",
             "confirmEndStreamBtn": "Confirm End Stream",
             "shortcutHint": "Shortcut"
+        },
+        "catalog": {
+            "allCategories": "All",
+            "categoriesLabel": "Categories",
+            "noGamesMatch": "No games match",
+            "clearFilters": "Clear filters",
+            "ownership": {
+                "label": "Show",
+                "all": "All games",
+                "playable": "Playable",
+                "owned": "Owned only"
+            },
+            "category": {
+                "action-and-adventure": "Action & adventure",
+                "role-playing": "Role playing",
+                "simulation": "Simulation",
+                "family-and-kids": "Family & kids",
+                "shooter": "Shooter",
+                "strategy": "Strategy",
+                "other": "Other",
+                "puzzle-and-trivia": "Puzzle & trivia",
+                "platformer": "Platformer",
+                "classics": "Classics",
+                "sports": "Sports",
+                "racing-and-flying": "Racing & flying",
+                "fighting": "Fighting",
+                "card-and-board": "Card & board",
+                "music": "Music",
+                "educational": "Educational",
+                "multi-player-online-battle-arena": "Multiplayer online battle arena",
+                "word": "Word",
+                "casino": "Casino",
+                "tools": "Tools"
+            }
         }
     }
 }

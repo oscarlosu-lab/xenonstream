@@ -2,6 +2,15 @@ import Application from '../application'
 import HTTP from './http'
 import Store from 'electron-store'
 import path from 'node:path'
+import {
+    buildCategoryCounts,
+    CatalogTitleLike,
+    CategoryCount,
+    filterCatalogTitles,
+    normalizeCategories,
+    normalizeOwnershipFilter,
+    OwnershipFilter,
+} from '../../shared/catalogFilters'
 
 const CATALOG_BATCH_SIZE = 100
 const CATALOG_CONCURRENCY = 3
@@ -44,9 +53,23 @@ interface titleInfoArgs {
 
 
 interface FilterArgs {
-    name: string;
+    name?: string;
     onlyEntitled?: boolean;
     showNonEntitled?: boolean;
+    category?: string;
+    ownership?: OwnershipFilter;
+}
+
+interface CategoryArgs {
+    ownership?: OwnershipFilter;
+    onlyEntitled?: boolean;
+}
+
+function resolveOwnership(filter: { ownership?: unknown; onlyEntitled?: boolean }): OwnershipFilter {
+    if (filter.ownership !== undefined) {
+        return normalizeOwnershipFilter(filter.ownership)
+    }
+    return filter.onlyEntitled === false ? 'all' : 'playable'
 }
 
 export default class TitleManager {
@@ -285,27 +308,26 @@ export default class TitleManager {
         return returnTitles
     }
 
+    toCatalogEntries():CatalogTitleLike[]{
+        return Object.values(this._xCloudTitles as Record<string, Title>).map((titleObj) => ({
+            titleId: titleObj.titleId,
+            hasEntitlement: titleObj.hasEntitlement === true,
+            categories: titleObj.categories,
+            name: titleObj.catalogDetails?.ProductTitle,
+        }))
+    }
+
     filterTitles(filter:FilterArgs){
-        const returnTitles = []
-        const query = (filter.name || '').trim().toLowerCase()
-        const onlyEntitled = filter.onlyEntitled !== false
+        return filterCatalogTitles(this.toCatalogEntries(), {
+            category: typeof filter?.category === 'string' ? filter.category : undefined,
+            ownership: resolveOwnership(filter || {}),
+            query: typeof filter?.name === 'string' ? filter.name : '',
+        }).map((entry) => entry.titleId)
+    }
 
-        for(const title in this._xCloudTitles){
-            const titleObj = this._xCloudTitles[title]
-            if(onlyEntitled && titleObj.hasEntitlement !== true){
-                continue
-            }
-
-            if(query === ''){
-                returnTitles.push(titleObj.titleId)
-            } else if(titleObj.catalogDetails !== undefined && titleObj.catalogDetails.ProductTitle){
-                if(titleObj.catalogDetails.ProductTitle.toLowerCase().includes(query)){
-                    returnTitles.push(titleObj.titleId)
-                }
-            }
-        }
-
-        return returnTitles
+    getCategories(args:CategoryArgs = {}):CategoryCount[]{
+        const entries = filterCatalogTitles(this.toCatalogEntries(), { ownership: resolveOwnership(args || {}) })
+        return buildCategoryCounts(entries)
     }
 }
 
@@ -333,6 +355,7 @@ export class Title {
     xboxTitleId?: number
     supportedInputTypes: any
     catalogDetails: any
+    categories: string[] = []
     hasEntitlement: boolean
 
     constructor(title:TitleDetails){
@@ -345,6 +368,7 @@ export class Title {
 
     setCatalogDetails(titleInfo:titleInfoArgs){
         this.catalogDetails = titleInfo
+        this.categories = normalizeCategories(titleInfo?.Categories)
     }
 
     toString(){
@@ -353,5 +377,6 @@ export class Title {
 
     restoreFromCache(cachedObj){
         this.catalogDetails = cachedObj.catalogDetails
+        this.categories = normalizeCategories(cachedObj.catalogDetails?.Categories)
     }
 }

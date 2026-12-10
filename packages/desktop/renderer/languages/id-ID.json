@@ -435,6 +435,40 @@
             "confirmQuitBtn": "Konfirmasi Keluar",
             "confirmEndStreamBtn": "Konfirmasi Akhiri Stream",
             "shortcutHint": "Pintasan"
+        },
+        "catalog": {
+            "allCategories": "Semua",
+            "categoriesLabel": "Kategori",
+            "noGamesMatch": "Tidak ada game yang cocok",
+            "clearFilters": "Hapus filter",
+            "ownership": {
+                "label": "Tampilkan",
+                "all": "Semua game",
+                "playable": "Dapat dimainkan",
+                "owned": "Hanya yang dimiliki"
+            },
+            "category": {
+                "action-and-adventure": "Aksi & petualangan",
+                "role-playing": "Permainan peran",
+                "simulation": "Simulasi",
+                "family-and-kids": "Keluarga & anak",
+                "shooter": "Tembak-menembak",
+                "strategy": "Strategi",
+                "other": "Lainnya",
+                "puzzle-and-trivia": "Teka-teki & kuis",
+                "platformer": "Platformer",
+                "classics": "Klasik",
+                "sports": "Olahraga",
+                "racing-and-flying": "Balap & terbang",
+                "fighting": "Pertarungan",
+                "card-and-board": "Kartu & papan",
+                "music": "Musik",
+                "educational": "Edukasi",
+                "multi-player-online-battle-arena": "Arena pertempuran daring multipemain",
+                "word": "Kata",
+                "casino": "Kasino",
+                "tools": "Alat"
+            }
         }
     }
 }
