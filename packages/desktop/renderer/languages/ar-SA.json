@@ -360,6 +360,8 @@
             "mouseHint": "Press Cmd+Esc to free the mouse and show the bar",
             "mouseHintHoldEsc": "Hold Esc to free the mouse and show the bar",
             "estimatedWaitingTimeMessage": "Estimated waiting time in queue:",
+            "queuePositionMessage": "موقعك في قائمة الانتظار: {{position}}",
+            "launchTimingTitle": "توقيت التشغيل",
             "timeHours": "hour(s)",
             "timeMinutes": "minute(s)",
             "timeSeconds": "second(s)",

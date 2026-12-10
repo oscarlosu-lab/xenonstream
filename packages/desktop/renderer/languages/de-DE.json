@@ -360,6 +360,8 @@
             "mouseHint": "Drücke Cmd+Esc, um die Maus freizugeben und die Leiste anzuzeigen",
             "mouseHintHoldEsc": "Halte Esc gedrückt, um die Maus freizugeben und die Leiste anzuzeigen",
             "estimatedWaitingTimeMessage": "Voraussichtliche Wartezeit:",
+            "queuePositionMessage": "Position in der Warteschlange: {{position}}",
+            "launchTimingTitle": "Startzeiten",
             "timeHours": "Stunde(n)",
             "timeMinutes": "Minute(n)",
             "timeSeconds": "Sekunde(n)",

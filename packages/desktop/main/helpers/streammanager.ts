@@ -2,6 +2,7 @@ import Application from '../application'
 import xCloudApi, { playResult } from './xcloudapi'
 import { acquireStreamPerformance, releaseStreamPerformance } from './streamPerformance'
 import { defaultSettings } from '../../renderer/context/userContext.defaults'
+import { addLaunchMark, extractQueueInfo, formatLaunchSummary, LaunchMark, nextStatePollDelayMs, QUEUE_REFRESH_MS, QueueInfo, summarizeLaunch } from '../../shared/streamLaunch'
 
 const DEFAULT_REMOTE_PORT = 9002
 
@@ -27,7 +28,16 @@ interface streamSession {
         code;
         message;
     };
+    // Launch timing (epoch ms) for the debug overlay and the stream-path log
+    startedAt: number;
+    launchMarks: LaunchMark[];
+    // Old fixed 1000 ms cadence, for A/B launch measurements
+    legacyLaunch?: boolean;
+    queue?: QueueInfo;
+    waitingTimesAt?: number;
 }
+
+export type StreamStateListener = (session: streamSession) => void
 
 export default class StreamManager {
 
@@ -35,9 +45,33 @@ export default class StreamManager {
 
     _sessions = {}
     _monitorTimeouts: Record<string, ReturnType<typeof setTimeout>> = {}
+    _stateListener?: StreamStateListener
     
     constructor(application){
         this._application = application
+    }
+
+    // Called on every player state change so the renderer does not have to poll for it.
+    setStateListener(listener: StreamStateListener | undefined){
+        this._stateListener = listener
+    }
+
+    notifyState(sessionId: string){
+        const session = this.getSession(sessionId)
+        if(session === undefined || this._stateListener === undefined){
+            return
+        }
+        try {
+            this._stateListener(session)
+        } catch (error) {
+            this._application.log('StreamManager', 'state listener failed:', error)
+        }
+    }
+
+    markLaunch(session: streamSession, name: string){
+        if(addLaunchMark(session.launchMarks, name, Date.now())){
+            this._application.log('StreamManager', 'launch '+session.id+' '+name+' +'+(Date.now() - session.startedAt)+'ms')
+        }
     }
 
     clearMonitorTimeout(sessionId: string): void {
@@ -75,7 +109,9 @@ export default class StreamManager {
         return isValid(settings.remote_port) ? settings.remote_port : DEFAULT_REMOTE_PORT
     }
 
-    startStream(type:string|'home'|'cloud', target, resolution?:number){
+    startStream(type:string|'home'|'cloud', target, resolution?:number, legacyLaunch = false){
+        const requestedAt = Date.now()
+        this.getApi(type)._legacyExchangeRetry = legacyLaunch
         return new Promise((resolve, reject) => {
             this.getApi(type).startStream(target, resolution).then((playResult:playResult) => {
             // this._application._xCloudApi.startStream(type, target).then((playResult) => {
@@ -89,8 +125,12 @@ export default class StreamManager {
                     path: playResult.sessionPath,
                     type: type,
                     playerState: 'pending',
+                    startedAt: requestedAt,
+                    launchMarks: [{ name: 'play-request', at: requestedAt }],
+                    legacyLaunch: legacyLaunch,
                 }
                 this._sessions[sessionId] = streamSession
+                this.markLaunch(streamSession, 'session-created')
                 this.monitorSession(sessionId)
                 acquireStreamPerformance()
                 this._application._discord?.setStreamingPresence(type, target)
@@ -204,12 +244,69 @@ export default class StreamManager {
         })
     }
 
+    setPlayerState(session: streamSession, playerState: string){
+        if(session.playerState === playerState){
+            return
+        }
+        session.playerState = playerState
+        if(playerState === 'started'){
+            this.markLaunch(session, 'started')
+            this._application.log('stream-path', 'launch-timing main '+formatLaunchSummary(summarizeLaunch(session.launchMarks)))
+        }
+        this.notifyState(session.id)
+    }
+
+    failSession(sessionId: string, error: unknown){
+        this._application.log('StreamManager', 'MSAL AUTH Error:', error)
+        const failedSession = this.getSession(sessionId)
+        if(failedSession !== undefined){
+            failedSession.errorDetails = {
+                code: 'MSALAuthError',
+                message: error instanceof Error ? error.message : String(error),
+            }
+            this.setPlayerState(failedSession, 'failed')
+        }
+    }
+
+    // Refresh the queue estimate (at most every QUEUE_REFRESH_MS) and push it to the renderer.
+    refreshQueue(sessionId: string, stateResult: unknown){
+        const session = this.getSession(sessionId)
+        if(session === undefined){
+            return
+        }
+        const now = Date.now()
+        if(session.waitingTimesAt !== undefined && now - session.waitingTimesAt < QUEUE_REFRESH_MS){
+            return
+        }
+        session.waitingTimesAt = now
+        this.getApi(session.type).getWaitingTimes(session.target).then((waitingTimes) => {
+            const activeSession = this.getSession(sessionId)
+            if(activeSession === undefined || activeSession.playerState === 'started' || activeSession.playerState === 'failed'){
+                return
+            }
+            activeSession.waitingTimes = waitingTimes
+            activeSession.queue = extractQueueInfo(waitingTimes, stateResult)
+            this._application.log('StreamManager', 'queue '+sessionId+' wait='+activeSession.queue.waitSeconds+'s position='+activeSession.queue.position)
+            if(activeSession.playerState === 'queued'){
+                this.notifyState(sessionId)
+            } else {
+                this.setPlayerState(activeSession, 'queued')
+            }
+        }).catch((err) => {
+            this._application.log('StreamManager', 'Error getting waiting times:', err)
+        })
+    }
+
     monitorSession(sessionId){
         this.clearMonitorTimeout(sessionId)
 
+        const pendingSession = this.getSession(sessionId)
+        const delay = (pendingSession === undefined || pendingSession.legacyLaunch === true)
+            ? 1000
+            : nextStatePollDelayMs(pendingSession.state, Date.now() - pendingSession.startedAt)
+
         this._monitorTimeouts[sessionId] = setTimeout(() => {
             delete this._monitorTimeouts[sessionId]
-            this._application.log('StreamManager', 'monitorSession('+sessionId+') checking state')
 
             const session = this.getSession(sessionId)
             if(session === undefined){
@@ -221,12 +318,15 @@ export default class StreamManager {
                 if(currentSession === undefined){
                     return
                 }
-                console.log('Streammanager - state:', result)
 
+                if(currentSession.state !== result.state){
+                    console.log('Streammanager - state:', result)
+                    this.markLaunch(currentSession, 'state:'+result.state)
+                }
                 currentSession.state = result.state
 
                 if(result.state === 'Provisioned'){
-                    currentSession.playerState = 'started'
+                    this.setPlayerState(currentSession, 'started')
 
                 } else if(result.state === 'Provisioning'){
                     // Lets loop again
@@ -241,52 +341,27 @@ export default class StreamManager {
                             return
                         }
                         this.getApi(activeSession.type).sendMSALAuth(sessionId, msalToken.data.lpt).then(() => {
-                            if(this.getSession(sessionId) !== undefined){
+                            const connectedSession = this.getSession(sessionId)
+                            if(connectedSession !== undefined){
+                                this.markLaunch(connectedSession, 'msal-sent')
                                 this.monitorSession(sessionId)
                             }
 
                         }).catch((error) => {
-                            this._application.log('StreamManager', 'MSAL AUTH Error:', error)
-                            const failedSession = this.getSession(sessionId)
-                            if(failedSession !== undefined){
-                                failedSession.errorDetails = {
-                                    code: 'MSALAuthError',
-                                    message: error instanceof Error ? error.message : String(error),
-                                }
-                                failedSession.playerState = 'failed'
-                            }
+                            this.failSession(sessionId, error)
                         })
                     }).catch((error) => {
-                        this._application.log('StreamManager', 'MSAL AUTH Error:', error)
-                        const failedSession = this.getSession(sessionId)
-                        if(failedSession !== undefined){
-                            failedSession.errorDetails = {
-                                code: 'MSALAuthError',
-                                message: error instanceof Error ? error.message : String(error),
-                            }
-                            failedSession.playerState = 'failed'
-                        }
+                        this.failSession(sessionId, error)
                     })
 
                 } else if(result.state === 'WaitingForResources'){
                     // Do Queue logic
-                    if(currentSession.waitingTimes === undefined){
-                        this.getApi(currentSession.type).getWaitingTimes(currentSession.target).then((waitingTimes) => {
-                            const activeSession = this.getSession(sessionId)
-                            if(activeSession !== undefined){
-                                activeSession.waitingTimes = waitingTimes
-                                activeSession.playerState = 'queued'
-                            }
-                        }).catch((err) => {
-                            this._application.log('StreamManager', 'Error getting waiting times:', err)
-                        })
-                    }
-                    
+                    this.refreshQueue(sessionId, result)
                     this.monitorSession(sessionId)
 
                 } else if(result.state === 'Failed'){
                     currentSession.errorDetails = result.errorDetails
-                    currentSession.playerState = 'failed'
+                    this.setPlayerState(currentSession, 'failed')
 
                 } else {
                     
@@ -308,7 +383,7 @@ export default class StreamManager {
                     this.monitorSession(sessionId)
                 }
             })
-        }, 1000)
+        }, delay)
     }
 
     getActiveSessions(){

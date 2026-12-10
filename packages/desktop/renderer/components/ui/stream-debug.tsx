@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import uPlot from 'uplot'
 import type XCloudPlayer from 'xbox-xcloud-player'
 import type { SharedStreamStatsSnapshot } from '../../lib/streamStats'
+import { getLaunchSummary } from '../../lib/launchTiming'
 
 const sampleIntervalMs = 1000
 const historyLength = 40
@@ -174,6 +175,12 @@ export default function StreamDebug({
             <p>{t('streamWindow.debugTitle')}:</p>
             <div id="component_streamcomponent_debug_webrtc_jitter" ref={jitterHost} />
             <div id="component_streamcomponent_debug_webrtc_dropped" ref={dropsHost} />
+            <div id="component_streamcomponent_debug_launch">
+                <strong>{t('streamWindow.launchTimingTitle')}:</strong>
+                {(getLaunchSummary()?.steps ?? []).map((step) => (
+                    <div key={step.name}>{step.name}: +{Math.round(step.sinceStartMs)} ms (Δ {Math.round(step.deltaMs)} ms)</div>
+                ))}
+            </div>
             <div id="component_streamcomponent_debug_text">
                 {report && Object.entries(report).map(([name, value]) => (
                     <div key={name}><strong>{name}:</strong> {String(value)}</div>

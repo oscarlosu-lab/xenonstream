@@ -1,4 +1,5 @@
 import { describeIceCandidate, pathVerdict } from '../../shared/iceLog'
+import { decideIceSend } from '../../shared/streamLaunch'
 import Ipc from './ipc'
 
 function emit(line: string) {
@@ -395,4 +396,69 @@ function candidateLabel(report): string {
 
 function candidateAddress(report): string {
     return report?.address || report?.ip || '?'
+}
+
+export interface IceSendResult {
+    candidates: RTCIceCandidate[]
+    reason: string
+    early: boolean
+}
+
+// Sends as soon as a usable host + server-reflexive set exists (or after a short deadline) instead of
+// always waiting for full gathering. With allowEarly=false this is the old full-gathering behaviour.
+export function waitForIceToSend(
+    peer: RTCPeerConnection | undefined,
+    readCandidates: () => RTCIceCandidate[],
+    gatheringStartedAt: number,
+    allowEarly: boolean,
+    signal?: { cancelled: boolean },
+): Promise<IceSendResult> {
+    if (!peer || typeof peer.addEventListener !== 'function') {
+        return Promise.resolve({ candidates: readCandidates(), reason: 'no peer', early: false })
+    }
+    return new Promise((resolve) => {
+        let done = false
+        let ticker: ReturnType<typeof setInterval> | undefined
+
+        const cleanup = () => {
+            if (ticker !== undefined) {
+                clearInterval(ticker)
+                ticker = undefined
+            }
+            peer.removeEventListener('icegatheringstatechange', check)
+            peer.removeEventListener('icecandidate', check)
+        }
+
+        function check() {
+            if (done) {
+                return
+            }
+            if (signal?.cancelled) {
+                done = true
+                cleanup()
+                resolve({ candidates: readCandidates(), reason: 'cancelled', early: false })
+                return
+            }
+            const candidates = readCandidates()
+            const decision = decideIceSend({
+                candidates: candidates.map((item) => item?.candidate || ''),
+                gatheringComplete: peer.iceGatheringState === 'complete',
+                elapsedMs: Date.now() - gatheringStartedAt,
+                allowEarly,
+            })
+            if (!decision.send) {
+                return
+            }
+            done = true
+            cleanup()
+            emit(`[stream-path] sending ${candidates.length} local candidates (${decision.reason}, gathering=${peer.iceGatheringState}, +${Date.now() - gatheringStartedAt}ms)`)
+            logIceList('local', candidates)
+            resolve({ candidates, reason: decision.reason, early: decision.early })
+        }
+
+        peer.addEventListener('icegatheringstatechange', check)
+        peer.addEventListener('icecandidate', check)
+        ticker = setInterval(check, 100)
+        check()
+    })
 }

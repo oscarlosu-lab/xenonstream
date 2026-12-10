@@ -360,6 +360,8 @@
             "mouseHint": "Cmd+Esc を押すとマウスを解放してバーを表示します",
             "mouseHintHoldEsc": "Esc を長押しするとマウスを解放してバーを表示します",
             "estimatedWaitingTimeMessage": "待ち時間の目安:",
+            "queuePositionMessage": "待機列の順番: {{position}}",
+            "launchTimingTitle": "起動時間",
             "timeHours": "時間",
             "timeMinutes": "分",
             "timeSeconds": "秒",

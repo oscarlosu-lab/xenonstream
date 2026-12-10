@@ -360,6 +360,8 @@
             "mouseHint": "Cmd+Esc를 누르면 마우스가 해제되고 막대가 표시됩니다",
             "mouseHintHoldEsc": "Esc를 길게 누르면 마우스가 해제되고 막대가 표시됩니다",
             "estimatedWaitingTimeMessage": "예상 대기 시간:",
+            "queuePositionMessage": "대기열 순서: {{position}}",
+            "launchTimingTitle": "실행 시간",
             "timeHours": "시간",
             "timeMinutes": "분",
             "timeSeconds": "초",

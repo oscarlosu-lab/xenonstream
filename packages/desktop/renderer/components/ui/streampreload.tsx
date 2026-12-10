@@ -7,11 +7,13 @@ import { useTranslation } from 'react-i18next'
 interface StreamPreloadProps {
   onDisconnect?: () => void;
   waitingTime?: number;
+  queuePosition?: number;
 }
 
 function StreamPreload({
     onDisconnect,
     waitingTime = 0,
+    queuePosition = 0,
 }: StreamPreloadProps) {
     const { t } = useTranslation()
     const [waitingSeconds, setWaitingSeconds] = React.useState(waitingTime > 0 ? waitingTime : 0)
@@ -104,6 +106,7 @@ function StreamPreload({
                         <p id="component_streamcomponent_connectionstatus"></p>
 
                         <p id="component_streamcomponent_waitingtimes"></p>
+                        {queuePosition > 0 && <p id="component_streamcomponent_queueposition">{t('streamWindow.queuePositionMessage', { position: queuePosition })}</p>}
                     </Card>
                 </div>
 
