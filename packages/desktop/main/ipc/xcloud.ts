@@ -30,6 +30,9 @@ export default class IpcxCloud extends IpcBase {
 
     _newTitles = []
     _newTitlesLastUpdate = 0
+
+    _mkbProducts = new Set<string>()
+    _mkbProductsLastUpdate = 0
     private _waitEntries: Set<{ timeoutId: ReturnType<typeof setTimeout>; resolveCallback: (value: any) => void }> = new Set()
     private _isDestroyed = false
 
@@ -202,6 +205,41 @@ export default class IpcxCloud extends IpcBase {
         }
 
         return this.filterTitlesByEntitlement(this._newTitles, args?.showNonEntitled)
+    }
+
+    // Product ids of the games that support a mouse and keyboard natively. The list rarely changes: kept for 6 hours.
+    async loadMouseKeyboardProducts(): Promise<Set<string>> {
+        if(this._mkbProductsLastUpdate > Date.now() - 6*3600*1000){
+            return this._mkbProducts
+        }
+        const list:any = await this._titleManager.getMouseKeyboardTitles()
+        const products = new Set<string>()
+        for(const entry of Object.values(list || {}) as any[]){
+            if(typeof entry?.id === 'string' && entry.id !== ''){
+                products.add(entry.id)
+            }
+        }
+        this._mkbProducts = products
+        this._mkbProductsLastUpdate = Date.now()
+        return products
+    }
+
+    // Whether a cloud game supports a mouse and keyboard natively. Any failure answers false: it only drives a hint.
+    async supportsMouseKeyboard(args:getTitleArgs){
+        if(typeof args?.titleId !== 'string' || args.titleId === ''){
+            return false
+        }
+        try {
+            if(!this._titlesAreLoaded){
+                await this.loadTitles()
+            }
+            const products = await this.loadMouseKeyboardProducts()
+            const title = this._titleManager.findTitle(args.titleId)
+            return products.has(args.titleId) || (title?.productId !== undefined && products.has(title.productId))
+        } catch(error) {
+            this._application.log('Ipc:xCloud', 'Could not load the mouse and keyboard titles:', error)
+            return false
+        }
     }
 
     async getTitle(args:getTitleArgs){

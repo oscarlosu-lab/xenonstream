@@ -439,6 +439,52 @@ export function sanitizeTitlePresets(raw: unknown): Record<string, string> {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
+// Games with native mouse and keyboard
+
+export type NativeMouseKeyboardChoice = 'native' | 'virtual'
+
+export interface StreamRef {
+    type: 'cloud' | 'home'
+    titleId?: string
+}
+
+/** The stream route is /stream/xcloud_<titleId> for a cloud game and /stream/<consoleId> for Remote Play. */
+export function streamFromServerId(serverId: unknown): StreamRef {
+    if (typeof serverId === 'string' && serverId.startsWith('xcloud')) {
+        return { type: 'cloud', titleId: serverId.substring(7) }
+    }
+    return { type: 'home' }
+}
+
+export function sanitizeNativeTitles(raw: unknown): Record<string, NativeMouseKeyboardChoice> {
+    const result: Record<string, NativeMouseKeyboardChoice> = {}
+    for (const [titleId, choice] of Object.entries(sanitizeTitlePresets(raw))) {
+        if (choice === 'native' || choice === 'virtual') {
+            result[titleId] = choice
+        }
+    }
+    return result
+}
+
+/**
+ * Whether a stream uses the console's own mouse and keyboard support instead of Keyboard to Gamepad: the global
+ * setting, or the user's choice for this cloud game. Remote Play has no per-title choice.
+ */
+export function streamUsesNativeMouseKeyboard(
+    globalMouseKeyboard: boolean,
+    nativeTitles: unknown,
+    stream: { type: 'cloud' | 'home'; titleId?: string },
+): boolean {
+    if (globalMouseKeyboard) {
+        return true
+    }
+    if (stream.type !== 'cloud' || !stream.titleId) {
+        return false
+    }
+    return sanitizeNativeTitles(nativeTitles)[stream.titleId] === 'native'
+}
+
+// ---------------------------------------------------------------------------------------------------------------
 // Runtime configuration
 
 export interface GlobalMouseSettings {

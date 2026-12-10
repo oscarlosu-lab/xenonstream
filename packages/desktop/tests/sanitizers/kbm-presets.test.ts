@@ -15,6 +15,8 @@ import {
     sanitizeTitlePresets,
     sanitizeUserPresets,
     selectPreset,
+    streamFromServerId,
+    streamUsesNativeMouseKeyboard,
 } from '../../shared/kbmPresets'
 import { codeLabel, legacyKeyToCode, migrateLegacyKeymap } from '../../shared/keyCodes'
 import { defaultSettings } from '../../renderer/context/userContext.defaults'
@@ -192,5 +194,22 @@ describe('Auto-selection', () => {
 
     test('title preset map sanitize', () => {
         expect(sanitizeTitlePresets({ ok_1: 'builtin:action', 'bad id!': 'x', n: 5 })).toEqual({ ok_1: 'builtin:action' })
+    })
+})
+
+describe('Games with native mouse and keyboard', () => {
+    test('stream route gives the stream kind and title', () => {
+        expect(streamFromServerId('xcloud_FORZA5')).toEqual({ type: 'cloud', titleId: 'FORZA5' })
+        expect(streamFromServerId('F4000ABCDEF')).toEqual({ type: 'home' })
+        expect(streamFromServerId(undefined)).toEqual({ type: 'home' })
+    })
+
+    test('per-title choice switches a cloud game to native; the global setting always wins; Remote Play has no choice', () => {
+        const titles = { T1: 'native', T2: 'virtual', T3: 'junk' }
+        expect(streamUsesNativeMouseKeyboard(false, titles, { type: 'cloud', titleId: 'T1' })).toBe(true)
+        expect(streamUsesNativeMouseKeyboard(false, titles, { type: 'cloud', titleId: 'T2' })).toBe(false)
+        expect(streamUsesNativeMouseKeyboard(false, titles, { type: 'cloud', titleId: 'T3' })).toBe(false)
+        expect(streamUsesNativeMouseKeyboard(true, {}, { type: 'cloud', titleId: 'T2' })).toBe(true)
+        expect(streamUsesNativeMouseKeyboard(false, titles, { type: 'home' })).toBe(false)
     })
 })
