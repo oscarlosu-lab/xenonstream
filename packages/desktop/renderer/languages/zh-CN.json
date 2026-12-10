@@ -148,7 +148,13 @@
                 "gyroConnectBtn": "检测 / 配对陀螺仪手柄",
                 "gyroStatusConnected": "已连接",
                 "gyroStatusDisconnected": "尚未配对 WebHID 陀螺仪手柄",
-                "gyroStatusUnsupported": "当前平台不支持 WebHID"
+                "gyroStatusUnsupported": "当前平台不支持 WebHID",
+                "oskTitle": "屏幕键盘",
+                "oskDescription": "使用手柄在文本框上按 A 时显示的键盘。自动模式在 Steam 会话（Steam Deck、Big Picture）中使用 Steam 键盘，其他情况下使用内置键盘。",
+                "oskModeLabel": "键盘",
+                "oskModeAuto": "自动（推荐）",
+                "oskModeSteam": "仅 Steam 键盘",
+                "oskModeOff": "关闭"
             },
             "streaming": {
                 "pageTitle": "设置：串流",
@@ -469,6 +475,22 @@
                 "casino": "赌场",
                 "tools": "工具"
             }
+        },
+        "osk": {
+            "title": "键盘",
+            "done": "完成",
+            "cancel": "取消",
+            "space": "空格",
+            "backspace": "删除",
+            "shift": "Shift",
+            "cursorLeft": "光标左移",
+            "cursorRight": "光标右移",
+            "letters": "字母",
+            "symbols": "符号",
+            "accents": "重音字母",
+            "hintType": "输入",
+            "hintCursor": "移动光标",
+            "hintPages": "翻页"
         }
     }
 }

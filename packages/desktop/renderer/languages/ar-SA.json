@@ -148,7 +148,13 @@
                 "gyroConnectBtn": "اكتشاف / إقران يد الجيروسكوب",
                 "gyroStatusConnected": "متصل",
                 "gyroStatusDisconnected": "لم يتم إقران يد WebHID بعد",
-                "gyroStatusUnsupported": "WebHID غير متوفر على هذه المنصة"
+                "gyroStatusUnsupported": "WebHID غير متوفر على هذه المنصة",
+                "oskTitle": "لوحة المفاتيح على الشاشة",
+                "oskDescription": "لوحة المفاتيح التي تظهر عند الضغط على A في حقل نصي باستخدام وحدة التحكم. يستخدم الوضع التلقائي لوحة مفاتيح Steam في جلسة Steam (Steam Deck و Big Picture) واللوحة المدمجة في غير ذلك.",
+                "oskModeLabel": "لوحة المفاتيح",
+                "oskModeAuto": "تلقائي (موصى به)",
+                "oskModeSteam": "لوحة مفاتيح Steam فقط",
+                "oskModeOff": "إيقاف"
             },
             "streaming": {
                 "pageTitle": "Settings: Streaming",
@@ -469,6 +475,22 @@
                 "casino": "كازينو",
                 "tools": "أدوات"
             }
+        },
+        "osk": {
+            "title": "لوحة المفاتيح",
+            "done": "تم",
+            "cancel": "إلغاء",
+            "space": "مسافة",
+            "backspace": "حذف",
+            "shift": "Shift",
+            "cursorLeft": "المؤشر لليسار",
+            "cursorRight": "المؤشر لليمين",
+            "letters": "الحروف",
+            "symbols": "الرموز",
+            "accents": "الحروف المشكّلة",
+            "hintType": "كتابة",
+            "hintCursor": "تحريك المؤشر",
+            "hintPages": "الصفحات"
         }
     }
 }

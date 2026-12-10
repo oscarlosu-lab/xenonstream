@@ -521,9 +521,11 @@ export default function useGamepadNavigation(
                     cycleSelectElement(current as HTMLSelectElement, 1)
                     return
                 }
-                if (current.tagName === 'INPUT' && (current as HTMLInputElement).type === 'text') {
+                if (current.tagName === 'INPUT' && ((current as HTMLInputElement).type === 'text' || (current as HTMLInputElement).type === 'search')) {
                     current.focus()
                     ;(current as HTMLInputElement).select?.()
+                    // The on-screen keyboard host decides (per setting) which keyboard to show, if any.
+                    window.dispatchEvent(new CustomEvent('xenonstream:open-osk', { detail: { input: current } }))
                     return
                 }
                 current.click()

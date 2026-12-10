@@ -148,7 +148,13 @@
                 "gyroConnectBtn": "Wykryj / Sparuj Kontroler Gyro",
                 "gyroStatusConnected": "Połączono",
                 "gyroStatusDisconnected": "Nie sparowano kontrolera gyro WebHID",
-                "gyroStatusUnsupported": "WebHID niedostępny na tej platformie"
+                "gyroStatusUnsupported": "WebHID niedostępny na tej platformie",
+                "oskTitle": "Klawiatura ekranowa",
+                "oskDescription": "Klawiatura wyświetlana po naciśnięciu A na polu tekstowym kontrolerem. Tryb automatyczny używa klawiatury Steam w sesji Steam (Steam Deck, Big Picture), a wszędzie indziej wbudowanej klawiatury.",
+                "oskModeLabel": "Klawiatura",
+                "oskModeAuto": "Automatycznie (zalecane)",
+                "oskModeSteam": "Tylko klawiatura Steam",
+                "oskModeOff": "Wyłączona"
             },
             "streaming": {
                 "pageTitle": "Ustawienia: Strumieniowanie",
@@ -469,6 +475,22 @@
                 "casino": "Kasyno",
                 "tools": "Narzędzia"
             }
+        },
+        "osk": {
+            "title": "Klawiatura",
+            "done": "Gotowe",
+            "cancel": "Anuluj",
+            "space": "Spacja",
+            "backspace": "Usuń",
+            "shift": "Shift",
+            "cursorLeft": "Kursor w lewo",
+            "cursorRight": "Kursor w prawo",
+            "letters": "Litery",
+            "symbols": "Symbole",
+            "accents": "Akcenty",
+            "hintType": "Wpisz",
+            "hintCursor": "Przesuń kursor",
+            "hintPages": "Strony"
         }
     }
 }

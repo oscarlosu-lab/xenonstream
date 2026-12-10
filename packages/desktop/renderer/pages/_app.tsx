@@ -9,6 +9,7 @@ import Footer from '../components/footer'
 import Auth from '../components/auth'
 import SidebarFriends from '../components/sidebar/friends'
 import SystemMenuOverlay from '../components/ui/systemmenu'
+import OnScreenKeyboardHost from '../components/ui/osk/host'
 import useGamepadNavigation from '../lib/use-gamepad-navigation'
 import { GamepadComboHoldDetector, clampMenuShortcutHoldMs, normalizeMenuShortcutPreset } from '../../shared/gamepadShortcut'
 import type { DeviceLogin } from '../../device-login'
@@ -86,6 +87,7 @@ function GamepadControllerShell({ children }: { children: React.ReactNode }) {
                     onClose={() => setAppMenuOpen(false)}
                 />
             ) : null}
+            {!isStreaming ? <OnScreenKeyboardHost mode={settings.ui_onscreen_keyboard} /> : null}
         </React.Fragment>
     )
 }

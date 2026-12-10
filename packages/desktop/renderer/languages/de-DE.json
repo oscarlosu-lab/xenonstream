@@ -148,7 +148,13 @@
                 "gyroConnectBtn": "Gyro-Controller erkennen / koppeln",
                 "gyroStatusConnected": "Verbunden",
                 "gyroStatusDisconnected": "Noch kein WebHID-Gyro-Controller gekoppelt",
-                "gyroStatusUnsupported": "WebHID auf dieser Plattform nicht verfügbar"
+                "gyroStatusUnsupported": "WebHID auf dieser Plattform nicht verfügbar",
+                "oskTitle": "Bildschirmtastatur",
+                "oskDescription": "Tastatur, die erscheint, wenn du mit dem Controller A auf einem Textfeld drückst. Automatisch nutzt in einer Steam-Sitzung (Steam Deck, Big Picture) die Steam-Tastatur und sonst die integrierte Tastatur.",
+                "oskModeLabel": "Tastatur",
+                "oskModeAuto": "Automatisch (empfohlen)",
+                "oskModeSteam": "Nur Steam-Tastatur",
+                "oskModeOff": "Aus"
             },
             "streaming": {
                 "pageTitle": "Einstellungen: Streaming",
@@ -469,6 +475,22 @@
                 "casino": "Casino",
                 "tools": "Tools"
             }
+        },
+        "osk": {
+            "title": "Tastatur",
+            "done": "Fertig",
+            "cancel": "Abbrechen",
+            "space": "Leertaste",
+            "backspace": "Löschen",
+            "shift": "Umschalt",
+            "cursorLeft": "Cursor nach links",
+            "cursorRight": "Cursor nach rechts",
+            "letters": "Buchstaben",
+            "symbols": "Symbole",
+            "accents": "Akzente",
+            "hintType": "Eingeben",
+            "hintCursor": "Cursor bewegen",
+            "hintPages": "Seiten"
         }
     }
 }

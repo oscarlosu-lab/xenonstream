@@ -148,7 +148,13 @@
                 "gyroConnectBtn": "Detect / Pair Gyro Controller",
                 "gyroStatusConnected": "Connected",
                 "gyroStatusDisconnected": "No WebHID gyro controller paired yet",
-                "gyroStatusUnsupported": "WebHID unavailable on this platform"
+                "gyroStatusUnsupported": "WebHID unavailable on this platform",
+                "oskTitle": "On-screen keyboard",
+                "oskDescription": "Keyboard shown when you press A on a text field with a controller. Automatic uses the Steam keyboard in a Steam session (Steam Deck, Big Picture) and the built-in keyboard everywhere else.",
+                "oskModeLabel": "Keyboard",
+                "oskModeAuto": "Automatic (recommended)",
+                "oskModeSteam": "Steam keyboard only",
+                "oskModeOff": "Off"
             },
             "streaming": {
                 "pageTitle": "Settings: Streaming",
@@ -469,6 +475,22 @@
                 "casino": "Casino",
                 "tools": "Tools"
             }
+        },
+        "osk": {
+            "title": "Keyboard",
+            "done": "Done",
+            "cancel": "Cancel",
+            "space": "Space",
+            "backspace": "Delete",
+            "shift": "Shift",
+            "cursorLeft": "Cursor left",
+            "cursorRight": "Cursor right",
+            "letters": "Letters",
+            "symbols": "Symbols",
+            "accents": "Accents",
+            "hintType": "Type",
+            "hintCursor": "Move cursor",
+            "hintPages": "Pages"
         }
     }
 }

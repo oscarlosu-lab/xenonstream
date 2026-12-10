@@ -148,7 +148,13 @@
                 "gyroConnectBtn": "Détecter / Associer Manette Gyro",
                 "gyroStatusConnected": "Connecté",
                 "gyroStatusDisconnected": "Aucune manette gyro WebHID associée",
-                "gyroStatusUnsupported": "WebHID indisponible sur cette plateforme"
+                "gyroStatusUnsupported": "WebHID indisponible sur cette plateforme",
+                "oskTitle": "Clavier à l’écran",
+                "oskDescription": "Clavier affiché lorsque vous appuyez sur A dans un champ de texte avec une manette. Automatique utilise le clavier Steam dans une session Steam (Steam Deck, Big Picture) et le clavier intégré ailleurs.",
+                "oskModeLabel": "Clavier",
+                "oskModeAuto": "Automatique (recommandé)",
+                "oskModeSteam": "Clavier Steam uniquement",
+                "oskModeOff": "Désactivé"
             },
             "streaming": {
                 "pageTitle": "Paramètres : Streaming",
@@ -469,6 +475,22 @@
                 "casino": "Casino",
                 "tools": "Outils"
             }
+        },
+        "osk": {
+            "title": "Clavier",
+            "done": "Terminé",
+            "cancel": "Annuler",
+            "space": "Espace",
+            "backspace": "Effacer",
+            "shift": "Majuscule",
+            "cursorLeft": "Curseur à gauche",
+            "cursorRight": "Curseur à droite",
+            "letters": "Lettres",
+            "symbols": "Symboles",
+            "accents": "Accents",
+            "hintType": "Saisir",
+            "hintCursor": "Déplacer le curseur",
+            "hintPages": "Pages"
         }
     }
 }

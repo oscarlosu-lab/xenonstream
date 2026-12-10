@@ -11,6 +11,7 @@ import { MOUSE_SENSITIVITY_MAX, MOUSE_SENSITIVITY_MIN, normalizeMouseSensitivity
 import { defaultSettings } from '../../context/userContext.defaults'
 import { REMAPPABLE_BUTTONS, RemappableButton, sanitizeButtonRemap } from '../../../shared/gamepadRemap'
 import { clampMenuShortcutHoldMs, MENU_SHORTCUT_HOLD_MAX_MS, MENU_SHORTCUT_HOLD_MIN_MS, normalizeMenuShortcutPreset } from '../../../shared/gamepadShortcut'
+import { normalizeOskMode } from '../../../shared/oskLayout'
 import { clampGyroDeadzone, clampGyroSensitivity, clampGyroSmoothing, normalizeGyroActivation, normalizeGyroMode } from '../../../shared/gyroProcessor'
 import { clampVibrationStrength, testGamepadVibration } from '../../lib/gamepaddriver'
 import { GyroDeviceStatus, requestGyroHidController } from '../../lib/gyroService'
@@ -241,6 +242,7 @@ function SettingsInput() {
             input_gamepad_remap: {},
             input_menu_shortcut: defaultSettings.input_menu_shortcut,
             input_menu_shortcut_hold_ms: defaultSettings.input_menu_shortcut_hold_ms,
+            ui_onscreen_keyboard: defaultSettings.ui_onscreen_keyboard,
             input_gyro_mode: defaultSettings.input_gyro_mode,
             input_gyro_activation: defaultSettings.input_gyro_activation,
             input_gyro_sensitivity: defaultSettings.input_gyro_sensitivity,
@@ -421,6 +423,26 @@ function SettingsInput() {
                         <li><label>F9:</label> {t('streamWindow.fpsOverlayTitle')}</li>
                         <li><label>~ / P:</label> {t('streamWindow.debugTitle')} / {t('streamWindow.screenshotTitle')}</li>
                     </ul>
+                    </div>
+                </Card>
+
+                <Card>
+                    <div id="settings_onscreen_keyboard">
+                    <h1>{t('settings.input.oskTitle')}</h1>
+                    <p><small>{t('settings.input.oskDescription')}</small></p>
+
+                    <p>
+                        <label htmlFor="setting-onscreen-keyboard">{t('settings.input.oskModeLabel')}</label>
+                        <select
+                            id="setting-onscreen-keyboard"
+                            value={normalizeOskMode(settings.ui_onscreen_keyboard)}
+                            onChange={(e) => setSettings({ ...settings, ui_onscreen_keyboard: normalizeOskMode(e.target.value) })}
+                        >
+                            <option value="auto">{t('settings.input.oskModeAuto')}</option>
+                            <option value="steam">{t('settings.input.oskModeSteam')}</option>
+                            <option value="off">{t('settings.input.oskModeOff')}</option>
+                        </select>
+                    </p>
                     </div>
                 </Card>
 

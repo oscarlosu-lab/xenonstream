@@ -148,7 +148,13 @@
                 "gyroConnectBtn": "Найти / Подключить контроллер с гироскопом",
                 "gyroStatusConnected": "Подключено",
                 "gyroStatusDisconnected": "Контроллер WebHID ещё не подключён",
-                "gyroStatusUnsupported": "WebHID недоступен на этой платформе"
+                "gyroStatusUnsupported": "WebHID недоступен на этой платформе",
+                "oskTitle": "Экранная клавиатура",
+                "oskDescription": "Клавиатура, которая появляется при нажатии A на текстовом поле с геймпада. В автоматическом режиме в сеансе Steam (Steam Deck, Big Picture) используется клавиатура Steam, в остальных случаях — встроенная.",
+                "oskModeLabel": "Клавиатура",
+                "oskModeAuto": "Автоматически (рекомендуется)",
+                "oskModeSteam": "Только клавиатура Steam",
+                "oskModeOff": "Выключена"
             },
             "streaming": {
                 "pageTitle": "Настройки: Трансляция",
@@ -469,6 +475,22 @@
                 "casino": "Казино",
                 "tools": "Инструменты"
             }
+        },
+        "osk": {
+            "title": "Клавиатура",
+            "done": "Готово",
+            "cancel": "Отмена",
+            "space": "Пробел",
+            "backspace": "Удалить",
+            "shift": "Shift",
+            "cursorLeft": "Курсор влево",
+            "cursorRight": "Курсор вправо",
+            "letters": "Буквы",
+            "symbols": "Символы",
+            "accents": "Диакритика",
+            "hintType": "Ввод",
+            "hintCursor": "Переместить курсор",
+            "hintPages": "Страницы"
         }
     }
 }

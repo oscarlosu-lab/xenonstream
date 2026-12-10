@@ -148,7 +148,13 @@
                 "gyroConnectBtn": "Deteksi / Pasangkan Kontroler Gyro",
                 "gyroStatusConnected": "Terhubung",
                 "gyroStatusDisconnected": "Belum ada kontroler gyro WebHID yang dipasangkan",
-                "gyroStatusUnsupported": "WebHID tidak tersedia di platform ini"
+                "gyroStatusUnsupported": "WebHID tidak tersedia di platform ini",
+                "oskTitle": "Keyboard layar",
+                "oskDescription": "Keyboard yang muncul saat Anda menekan A pada kolom teks dengan controller. Otomatis memakai keyboard Steam dalam sesi Steam (Steam Deck, Big Picture) dan keyboard bawaan di tempat lain.",
+                "oskModeLabel": "Keyboard",
+                "oskModeAuto": "Otomatis (disarankan)",
+                "oskModeSteam": "Hanya keyboard Steam",
+                "oskModeOff": "Mati"
             },
             "streaming": {
                 "pageTitle": "Settings: Streaming",
@@ -469,6 +475,22 @@
                 "casino": "Kasino",
                 "tools": "Alat"
             }
+        },
+        "osk": {
+            "title": "Keyboard",
+            "done": "Selesai",
+            "cancel": "Batal",
+            "space": "Spasi",
+            "backspace": "Hapus",
+            "shift": "Shift",
+            "cursorLeft": "Kursor ke kiri",
+            "cursorRight": "Kursor ke kanan",
+            "letters": "Huruf",
+            "symbols": "Simbol",
+            "accents": "Aksen",
+            "hintType": "Ketik",
+            "hintCursor": "Pindahkan kursor",
+            "hintPages": "Halaman"
         }
     }
 }
