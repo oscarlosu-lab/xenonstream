@@ -29,7 +29,7 @@
     "flatpak-build": "nextron build --no-pack && electron-builder --dir"
   },
   "dependencies": {
-    "axios": "^1.21.1",
+    "axios": "^1.22.0",
     "compare-versions": "^6.1.1",
     "debug": "^4.3.4",
     "electron-serve": "^3.0.0",
