@@ -3,16 +3,16 @@ import Head from 'next/head'
 import Ipc from '../../lib/ipc'
 import Link from 'next/link'
 import Loader from '../../components/ui/loader'
-import ViewportGrid from '../../components/ui/viewportgrid'
+import ScrollGrid from '../../components/ui/scrollgrid'
 import GameTitleDynamic from '../../components/ui/game/titledynamic'
 import BreadcrumbBar from '../../components/ui/breadcrumbbar'
 import Button from '../../components/ui/button'
 import CatalogFilterBar from '../../components/xcloud/catalogFilterBar'
 import { useQuery } from 'react-query'
 import { useTranslation } from 'react-i18next'
-import { catalogGridKey, CategoryCount, cycleCategory, OwnershipFilter } from '../../../shared/catalogFilters'
+import { catalogGridKey, CategoryCount, OwnershipFilter } from '../../../shared/catalogFilters'
 import { useCatalogSessionState } from '../../lib/catalog-session'
-import { GAMEPAD_FILTER_EVENT, GAMEPAD_FOCUS_REQUEST_EVENT } from '../../lib/use-gamepad-navigation'
+import { GAMEPAD_FOCUS_REQUEST_EVENT } from '../../lib/use-gamepad-navigation'
 
 const SEARCH_DEBOUNCE_MS = 150
 
@@ -60,16 +60,13 @@ function xCloudLibrary() {
         }
     }, [categoryNames, filters.category, updateFilters])
 
-    // LT / RT cycle the categories; focus then returns to the first visible title.
-    React.useEffect(() => {
-        const onFilter = (event: Event) => {
-            const step = (event as CustomEvent<{ step?: number }>).detail?.step === -1 ? -1 : 1
-            focusFirstTitleRef.current = true
-            updateFilters({ category: cycleCategory(categoryNames, filters.category, step) })
-        }
-        window.addEventListener(GAMEPAD_FILTER_EVENT, onFilter)
-        return () => window.removeEventListener(GAMEPAD_FILTER_EVENT, onFilter)
-    }, [categoryNames, filters.category, updateFilters])
+    // LB / RB switch the category tab (buttons in the filter bar); focus then returns to the first title.
+    // LT / RT jump one screen inside the grid (ScrollGrid).
+    const stepCategory = React.useCallback((category: string) => {
+        focusFirstTitleRef.current = true
+        updateFilters({ category })
+        window.scrollTo({ top: 0 })
+    }, [updateFilters])
 
     React.useEffect(() => {
         if (!focusFirstTitleRef.current || titlesQuery.isFetching) {
@@ -129,7 +126,7 @@ function xCloudLibrary() {
         }
 
         return (
-            <ViewportGrid key={ catalogGridKey({ query: trimmedSearch, category: filters.category, ownership: filters.ownership }) } drawPagination={true}>
+            <ScrollGrid key={ catalogGridKey({ query: trimmedSearch, category: filters.category, ownership: filters.ownership }) } gamepadJump={ true }>
                 { titles.map((item, index) => (
                     <GameTitleDynamic
                         titleId={ item }
@@ -137,7 +134,7 @@ function xCloudLibrary() {
                         initialFocus={ index === 0 }
                     />
                 )) }
-            </ViewportGrid>
+            </ScrollGrid>
         )
     }
 
@@ -181,6 +178,7 @@ function xCloudLibrary() {
                 category={ filters.category }
                 ownership={ filters.ownership }
                 onCategoryChange={ (category: string) => updateFilters({ category }) }
+                onCategoryStep={ stepCategory }
                 onOwnershipChange={ (ownership: OwnershipFilter) => updateFilters({ ownership }) }
             />
 

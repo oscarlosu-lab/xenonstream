@@ -1,9 +1,11 @@
 import React from 'react'
 import { useTranslation } from 'react-i18next'
+import { Glyph } from '../ui/buttonhints'
 import {
     availableOwnershipFilters,
     categoryLabel,
     CategoryCount,
+    cycleCategory,
     OwnershipFilter,
 } from '../../../shared/catalogFilters'
 
@@ -12,6 +14,8 @@ interface CatalogFilterBarProps {
     category: string
     ownership: OwnershipFilter
     onCategoryChange: (category: string) => void
+    /** LB / RB: switch tab and move focus back to the grid. Defaults to `onCategoryChange`. */
+    onCategoryStep?: (category: string) => void
     onOwnershipChange: (ownership: OwnershipFilter) => void
 }
 
@@ -20,8 +24,10 @@ function CatalogFilterBar({
     category,
     ownership,
     onCategoryChange,
+    onCategoryStep,
     onOwnershipChange,
 }: CatalogFilterBarProps) {
+    const step = onCategoryStep ?? onCategoryChange
     const { t } = useTranslation()
     const translate = React.useCallback((key: string, options?: { defaultValue?: string }) => String(t(key, options)), [t])
 
@@ -29,8 +35,19 @@ function CatalogFilterBar({
     const ownershipLabels: Record<OwnershipFilter, string> = {
         all: t('catalog.ownership.all'),
         playable: t('catalog.ownership.playable'),
+        gamepass: t('catalog.ownership.gamepass'),
+        free: t('catalog.ownership.free'),
         owned: t('catalog.ownership.owned'),
     }
+
+    const strip = React.useRef<HTMLDivElement>(null)
+    const names = React.useMemo(() => categories.map((entry) => entry.name), [categories])
+
+    // Keep the selected tab in view, like the console store pivots.
+    React.useEffect(() => {
+        const active = strip.current?.querySelector<HTMLElement>('[aria-checked="true"]')
+        active?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
+    }, [category, categories])
 
     return (
         <div className="component_catalogfilters">
@@ -49,7 +66,19 @@ function CatalogFilterBar({
                 )) }
             </div>
 
+            <div className="catalogfilters_tabs">
+            { /* LB / RB switch tabs from anywhere on the page; the pad skips these buttons when moving focus. */ }
+            <button
+                type="button"
+                className="catalogfilters_tabstep"
+                aria-label={ t('catalog.previousCategory') }
+                data-gamepad-page-prev=""
+                data-gamepad-skip=""
+                tabIndex={ -1 }
+                onClick={ () => step(cycleCategory(names, category, -1)) }
+            ><Glyph button="lb" /></button>
             <div
+                ref={ strip }
                 role="radiogroup"
                 aria-label={t('catalog.categoriesLabel')}
                 className="catalogfilters_group catalogfilters_categories"
@@ -76,6 +105,16 @@ function CatalogFilterBar({
                         { categoryLabel(entry.name, translate) }
                     </button>
                 )) }
+            </div>
+            <button
+                type="button"
+                className="catalogfilters_tabstep"
+                aria-label={ t('catalog.nextCategory') }
+                data-gamepad-page-next=""
+                data-gamepad-skip=""
+                tabIndex={ -1 }
+                onClick={ () => step(cycleCategory(names, category, 1)) }
+            ><Glyph button="rb" /></button>
             </div>
         </div>
     )

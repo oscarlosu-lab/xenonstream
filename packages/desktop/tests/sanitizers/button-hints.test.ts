@@ -10,9 +10,11 @@ describe('Console-style button hints', () => {
         expect(hints[2].hold).toBe(true)
     })
 
-    test('library lists search, categories and pages', () => {
+    test('library lists search, LB/RB category tabs and LT/RT jumps', () => {
         const labels = hintsForRoute('/xcloud/library', 'view_menu').map((h) => h.label)
-        expect(labels).toEqual(['select', 'back', 'search', 'category', 'page', 'options', 'menu'])
+        expect(labels).toEqual(['select', 'back', 'search', 'category', 'jump', 'options', 'menu'])
+        expect(hintsForRoute('/xcloud/library', 'view_menu').find((h) => h.label === 'category')?.buttons).toEqual(['lb', 'rb'])
+        expect(hintsForRoute('/xcloud/library', 'view_menu').find((h) => h.label === 'jump')?.buttons).toEqual(['lt', 'rt'])
     })
 
     test('combo follows the chosen preset and disappears when disabled', () => {

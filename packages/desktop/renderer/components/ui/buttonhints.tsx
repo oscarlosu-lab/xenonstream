@@ -34,7 +34,7 @@ function useGamepadConnected(): boolean {
     return connected
 }
 
-function Glyph({ button }: { button: HintButton }) {
+export function Glyph({ button }: { button: HintButton }) {
     return <span className={ `component_buttonhints_glyph component_buttonhints_glyph_${button}` }>{ GLYPH_TEXT[button] }</span>
 }
 

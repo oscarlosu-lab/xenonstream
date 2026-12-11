@@ -461,7 +461,9 @@
                 "label": "Tampilkan",
                 "all": "Semua game",
                 "playable": "Dapat dimainkan",
-                "owned": "Hanya yang dimiliki"
+                "owned": "Hanya yang dimiliki",
+                "gamepass": "Game Pass",
+                "free": "Gratis"
             },
             "category": {
                 "action-and-adventure": "Aksi & petualangan",
@@ -484,7 +486,9 @@
                 "word": "Kata",
                 "casino": "Kasino",
                 "tools": "Alat"
-            }
+            },
+            "previousCategory": "Kategori sebelumnya",
+            "nextCategory": "Kategori berikutnya"
         },
         "badges": {
             "owned": "Dimiliki",
@@ -509,7 +513,8 @@
             "details": "Detail",
             "menu": "Menu sistem",
             "hold": "Tahan: {{action}}",
-            "options": "Opsi"
+            "options": "Opsi",
+            "jump": "Lompat"
         },
         "tileOptions": {
             "label": "Opsi game",
@@ -518,6 +523,10 @@
             "pin": "Sematkan ke Beranda",
             "unpin": "Lepas dari Beranda",
             "close": "Tutup"
+        },
+        "profile": {
+            "title": "Profil",
+            "manageAccount": "Kelola akun"
         }
     }
 }

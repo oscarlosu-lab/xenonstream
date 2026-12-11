@@ -8,8 +8,10 @@ div.component_buttonhints {
     z-index: 900;
     display: flex;
     align-items: center;
-    justify-content: flex-end;
+    /* "safe": if the hints ever overflow, cut the least important ones (right), never A / B (left). */
+    justify-content: safe flex-end;
     gap: 18px;
+    overflow: hidden;
     padding: 0 24px;
     box-sizing: border-box;
     background: linear-gradient(0deg, rgba(5, 9, 12, 0.96) 0%, rgba(5, 9, 12, 0.82) 70%, rgba(5, 9, 12, 0) 100%);
@@ -76,4 +78,23 @@ span.component_buttonhints_label {
     left: auto;
     right: 0;
     justify-content: flex-start;
+}
+
+/* Steam Deck (1280x800) and smaller: the library shows seven hints, tighten the spacing to fit them. */
+@media (max-width: 1280px) {
+    div.component_buttonhints {
+        gap: 10px;
+        padding: 0 10px;
+    }
+
+    span.component_buttonhints_item {
+        gap: 4px;
+    }
+}
+
+/* Narrower than the Deck: keep A / B and the system menu combo readable, show only the glyphs of the rest. */
+@media (max-width: 1240px) {
+    span.component_buttonhints_item:not(:first-child):not(:nth-child(2)):not(:last-child) span.component_buttonhints_label {
+        display: none;
+    }
 }

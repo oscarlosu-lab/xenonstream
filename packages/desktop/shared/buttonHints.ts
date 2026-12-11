@@ -35,8 +35,8 @@ export function hintsForRoute(pathname: string, preset: GamepadMenuShortcutPrese
 
     if (pathname === '/xcloud/library') {
         hints.push({ buttons: ['y'], label: 'search' })
-        hints.push({ buttons: ['lt', 'rt'], label: 'category', pair: true })
-        hints.push({ buttons: ['lb', 'rb'], label: 'page', pair: true })
+        hints.push({ buttons: ['lb', 'rb'], label: 'category', pair: true })
+        hints.push({ buttons: ['lt', 'rt'], label: 'jump', pair: true })
     } else if (pathname === '/xcloud/home') {
         hints.push({ buttons: ['y'], label: 'details' })
     }

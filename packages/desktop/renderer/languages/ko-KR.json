@@ -461,7 +461,9 @@
                 "label": "표시",
                 "all": "모든 게임",
                 "playable": "플레이 가능",
-                "owned": "보유한 게임만"
+                "owned": "보유한 게임만",
+                "gamepass": "Game Pass",
+                "free": "무료 플레이"
             },
             "category": {
                 "action-and-adventure": "액션 및 어드벤처",
@@ -484,7 +486,9 @@
                 "word": "단어",
                 "casino": "카지노",
                 "tools": "도구"
-            }
+            },
+            "previousCategory": "이전 카테고리",
+            "nextCategory": "다음 카테고리"
         },
         "badges": {
             "owned": "구매함",
@@ -509,7 +513,8 @@
             "details": "세부 정보",
             "menu": "시스템 메뉴",
             "hold": "길게 누르기: {{action}}",
-            "options": "옵션"
+            "options": "옵션",
+            "jump": "건너뛰기"
         },
         "tileOptions": {
             "label": "게임 옵션",
@@ -518,6 +523,10 @@
             "pin": "홈에 고정",
             "unpin": "홈에서 고정 해제",
             "close": "닫기"
+        },
+        "profile": {
+            "title": "프로필",
+            "manageAccount": "계정 관리"
         }
     }
 }

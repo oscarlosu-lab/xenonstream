@@ -3,7 +3,8 @@ export const defaultSettings = {
     xcloud_bitrate: 0,
     xcloud_show_non_entitled: true,
     // Title ids pinned to Home (newest first), see shared/pins.ts.
-    xcloud_pinned: [] as string[],
+    // Plain JS on purpose: the main-process bundle also imports this file without TypeScript.
+    xcloud_pinned: [''].slice(1),
     // Escape hatch: keep the pre-1.4 consoles-only Home and the separate xCloud page.
     ui_classic_layout: false,
     video_profiles: [],

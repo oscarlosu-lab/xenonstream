@@ -461,7 +461,9 @@
                 "label": "表示",
                 "all": "すべてのゲーム",
                 "playable": "プレイ可能",
-                "owned": "購入済みのみ"
+                "owned": "購入済みのみ",
+                "gamepass": "Game Pass",
+                "free": "無料プレイ"
             },
             "category": {
                 "action-and-adventure": "アクション & アドベンチャー",
@@ -484,7 +486,9 @@
                 "word": "ワード",
                 "casino": "カジノ",
                 "tools": "ツール"
-            }
+            },
+            "previousCategory": "前のカテゴリ",
+            "nextCategory": "次のカテゴリ"
         },
         "badges": {
             "owned": "購入済み",
@@ -509,7 +513,8 @@
             "details": "詳細",
             "menu": "システムメニュー",
             "hold": "長押し: {{action}}",
-            "options": "オプション"
+            "options": "オプション",
+            "jump": "ジャンプ"
         },
         "tileOptions": {
             "label": "ゲームのオプション",
@@ -518,6 +523,10 @@
             "pin": "ホームにピン留め",
             "unpin": "ホームからピン留めを外す",
             "close": "閉じる"
+        },
+        "profile": {
+            "title": "プロフィール",
+            "manageAccount": "アカウントの管理"
         }
     }
 }

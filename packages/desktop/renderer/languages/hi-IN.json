@@ -461,7 +461,9 @@
                 "label": "दिखाएँ",
                 "all": "सभी गेम",
                 "playable": "खेलने योग्य",
-                "owned": "केवल स्वामित्व वाले"
+                "owned": "केवल स्वामित्व वाले",
+                "gamepass": "Game Pass",
+                "free": "मुफ़्त"
             },
             "category": {
                 "action-and-adventure": "एक्शन और रोमांच",
@@ -484,7 +486,9 @@
                 "word": "शब्द",
                 "casino": "कैसीनो",
                 "tools": "टूल्स"
-            }
+            },
+            "previousCategory": "पिछली श्रेणी",
+            "nextCategory": "अगली श्रेणी"
         },
         "badges": {
             "owned": "खरीदा गया",
@@ -509,7 +513,8 @@
             "details": "विवरण",
             "menu": "सिस्टम मेनू",
             "hold": "दबाए रखें: {{action}}",
-            "options": "विकल्प"
+            "options": "विकल्प",
+            "jump": "आगे-पीछे जाएँ"
         },
         "tileOptions": {
             "label": "गेम विकल्प",
@@ -518,6 +523,10 @@
             "pin": "होम पर पिन करें",
             "unpin": "होम से अनपिन करें",
             "close": "बंद करें"
+        },
+        "profile": {
+            "title": "प्रोफ़ाइल",
+            "manageAccount": "खाता प्रबंधित करें"
         }
     }
 }

@@ -57,3 +57,17 @@ describe('☰ tap for tile options', () => {
         expect(readMenuTap(state, undefined, 0)).toBe(false)
     })
 })
+
+describe('settings defaults', () => {
+    test('stay plain JavaScript: the main-process bundle loads them without TypeScript', () => {
+        const fs = require('node:fs') as typeof import('node:fs')
+        const vm = require('node:vm') as typeof import('node:vm')
+        const path = require('node:path') as typeof import('node:path')
+        const source = fs.readFileSync(path.join(__dirname, '../../renderer/context/userContext.defaults.ts'), 'utf8')
+            .replace(/^export const /m, 'var ')
+        const context: { defaultSettings?: { xcloud_pinned?: unknown } } = {}
+        expect(() => vm.runInNewContext(source, context)).not.toThrow()
+        expect(Array.isArray(context.defaultSettings?.xcloud_pinned)).toBe(true)
+        expect(context.defaultSettings?.xcloud_pinned).toHaveLength(0)
+    })
+})

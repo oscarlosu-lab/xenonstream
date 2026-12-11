@@ -93,7 +93,7 @@ function SettingsHome() {
                             marginLeft: 20,
                             marginRight: 40,
                         }}>
-                            <Image src={ user.gamerpic } alt={ user.gamertag } width='100' height='100' className="component_auth_profile_gamerpic_img" />
+                            { user.gamerpic ? <Image src={ user.gamerpic } alt={ user.gamertag || '' } width='100' height='100' className="component_auth_profile_gamerpic_img" /> : null }
                         </div>
 
                         <div className="component_auth_profile_userdetails">
@@ -115,7 +115,7 @@ function SettingsHome() {
 
                     {accounts.map((account) => (
                         <div key={account.xuid} style={{ display: 'flex', alignItems: 'center', gap: 15, paddingBottom: 10 }}>
-                            <Image src={ account.gamerpic } alt={ account.gamertag } width='40' height='40' className="component_auth_profile_gamerpic_img" />
+                            { account.gamerpic ? <Image src={ account.gamerpic } alt={ account.gamertag || '' } width='40' height='40' className="component_auth_profile_gamerpic_img" /> : null }
                             <div style={{ flex: 1 }}>
                                 <strong>{ account.gamertag }</strong><br />
                                 {t('settings.about.gamerscore')}: { account.gamerscore }

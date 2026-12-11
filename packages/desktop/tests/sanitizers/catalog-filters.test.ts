@@ -80,7 +80,7 @@ function makeManager() {
         manager._xCloudTitles[item.titleId] = new Title(item as any)
     }
     manager.populateTitleInfo({
-        P1: { StoreId: 'P1', XCloudTitleId: 'T1', ProductTitle: 'Pokémon Café Remix', Categories: ['Puzzle & trivia', ' Family & kids ', 'Puzzle & trivia'] },
+        P1: { StoreId: 'P1', XCloudTitleId: 'T1', ProductTitle: 'Pokémon Café Remix', PassMetadataByPassProductId: { CFQ7TTC0KHS0: { EntryDateUTC: '2024-01-01' } }, Categories: ['Puzzle & trivia', ' Family & kids ', 'Puzzle & trivia'] },
         P2: { StoreId: 'P2', XCloudTitleId: 'T2', ProductTitle: 'Free Racer', Categories: ['Racing & flying'] },
         P3: { StoreId: 'P3', XCloudTitleId: 'T3', ProductTitle: 'Locked Shooter', Categories: ['Shooter'] },
     } as any)
@@ -112,8 +112,8 @@ describe('Catalog ownership filter', () => {
         // The Game Pass catalog is global (it lists subscription offerings for almost every title) and the xCloud
         // title record only exposes hasEntitlement / isFreeInStore, which do not separate a purchase from the subscription.
         expect(OWNED_ONLY_SIGNAL_AVAILABLE).toBe(false)
-        expect(availableOwnershipFilters()).toEqual(['all', 'playable'])
-        expect(availableOwnershipFilters(true)).toEqual(['all', 'playable', 'owned'])
+        expect(availableOwnershipFilters()).toEqual(['all', 'playable', 'gamepass', 'free'])
+        expect(availableOwnershipFilters(true)).toEqual(['all', 'playable', 'gamepass', 'free', 'owned'])
         expect(normalizeOwnershipFilter('owned')).toBe('playable')
         expect(normalizeOwnershipFilter('owned', true)).toBe('owned')
         expect(normalizeOwnershipFilter('bogus')).toBe('playable')
@@ -121,6 +121,26 @@ describe('Catalog ownership filter', () => {
         const manager = makeManager()
         // A request for "owned" falls back to "playable" instead of returning an empty list
         expect(manager.filterTitles({ ownership: 'owned' })).toEqual(['T1', 'T2', 'T4'])
+    })
+})
+
+describe('Catalog Game Pass and Free filters', () => {
+    test('match the catalog flags', () => {
+        const titles: CatalogTitleLike[] = [
+            { titleId: 'pass', hasEntitlement: true, inGamePass: true },
+            { titleId: 'free', hasEntitlement: true, isFreeInStore: true },
+            { titleId: 'other', hasEntitlement: false },
+        ]
+        expect(ids(filterCatalogTitles(titles, { ownership: 'gamepass' }))).toEqual(['pass'])
+        expect(ids(filterCatalogTitles(titles, { ownership: 'free' }))).toEqual(['free'])
+        expect(normalizeOwnershipFilter('gamepass')).toBe('gamepass')
+        expect(normalizeOwnershipFilter('free')).toBe('free')
+    })
+
+    test('the title manager reads them from the catalog and the xCloud record', () => {
+        const manager = makeManager()
+        expect(manager.filterTitles({ ownership: 'gamepass' })).toEqual(['T1'])
+        expect(manager.filterTitles({ ownership: 'free' })).toEqual(['T2'])
     })
 })
 
@@ -257,10 +277,10 @@ describe('Catalog category slugs and i18n', () => {
                 expect(typeof catalog.category[slug]).toBe('string')
                 expect(catalog.category[slug].trim()).not.toBe('')
             }
-            for (const key of ['allCategories', 'noGamesMatch', 'clearFilters']) {
+            for (const key of ['allCategories', 'noGamesMatch', 'clearFilters', 'previousCategory', 'nextCategory']) {
                 expect(catalog[key].trim()).not.toBe('')
             }
-            for (const key of ['all', 'playable', 'owned', 'label']) {
+            for (const key of ['all', 'playable', 'gamepass', 'free', 'owned', 'label']) {
                 expect(catalog.ownership[key].trim()).not.toBe('')
             }
         }

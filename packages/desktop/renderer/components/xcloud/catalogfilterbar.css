@@ -60,3 +60,37 @@
         flex: 1 1 100%;
     }
 }
+
+/* Category tabs with LB / RB at each end, like the console store */
+.catalogfilters_tabs {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.catalogfilters_tabs .catalogfilters_categories {
+    flex: 1 1 0;
+}
+
+.catalogfilters_tabstep {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    padding: 2px;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    opacity: 0.85;
+}
+
+.catalogfilters_tabstep:hover {
+    opacity: 1;
+}
+
+@media (max-width: 1280px) {
+    .catalogfilters_tabs {
+        flex: 1 1 100%;
+    }
+}

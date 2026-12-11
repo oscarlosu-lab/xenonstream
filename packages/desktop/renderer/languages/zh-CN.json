@@ -461,7 +461,9 @@
                 "label": "显示",
                 "all": "所有游戏",
                 "playable": "可玩",
-                "owned": "仅已拥有"
+                "owned": "仅已拥有",
+                "gamepass": "Game Pass",
+                "free": "免费游戏"
             },
             "category": {
                 "action-and-adventure": "动作和冒险",
@@ -484,7 +486,9 @@
                 "word": "文字",
                 "casino": "赌场",
                 "tools": "工具"
-            }
+            },
+            "previousCategory": "上一个类别",
+            "nextCategory": "下一个类别"
         },
         "badges": {
             "owned": "已购买",
@@ -509,7 +513,8 @@
             "details": "详细信息",
             "menu": "系统菜单",
             "hold": "按住：{{action}}",
-            "options": "选项"
+            "options": "选项",
+            "jump": "跳转"
         },
         "tileOptions": {
             "label": "游戏选项",
@@ -518,6 +523,10 @@
             "pin": "固定到主页",
             "unpin": "从主页取消固定",
             "close": "关闭"
+        },
+        "profile": {
+            "title": "个人资料",
+            "manageAccount": "管理帐户"
         }
     }
 }

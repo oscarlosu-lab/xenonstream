@@ -461,7 +461,9 @@
                 "label": "عرض",
                 "all": "جميع الألعاب",
                 "playable": "قابلة للعب",
-                "owned": "المملوكة فقط"
+                "owned": "المملوكة فقط",
+                "gamepass": "Game Pass",
+                "free": "مجانية"
             },
             "category": {
                 "action-and-adventure": "أكشن ومغامرات",
@@ -484,7 +486,9 @@
                 "word": "كلمات",
                 "casino": "كازينو",
                 "tools": "أدوات"
-            }
+            },
+            "previousCategory": "الفئة السابقة",
+            "nextCategory": "الفئة التالية"
         },
         "badges": {
             "owned": "مملوكة",
@@ -509,7 +513,8 @@
             "details": "التفاصيل",
             "menu": "قائمة النظام",
             "hold": "اضغط مطولًا: {{action}}",
-            "options": "خيارات"
+            "options": "خيارات",
+            "jump": "انتقال"
         },
         "tileOptions": {
             "label": "خيارات اللعبة",
@@ -518,6 +523,10 @@
             "pin": "تثبيت في الصفحة الرئيسية",
             "unpin": "إلغاء التثبيت من الصفحة الرئيسية",
             "close": "إغلاق"
+        },
+        "profile": {
+            "title": "الملف الشخصي",
+            "manageAccount": "إدارة الحساب"
         }
     }
 }

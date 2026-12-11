@@ -1,7 +1,7 @@
 // Catalog browsing helpers shared by the main process (filtering) and the renderer (UI state).
 // Pure functions only, so they can be unit tested without Electron.
 
-export type OwnershipFilter = 'all' | 'playable' | 'owned'
+export type OwnershipFilter = 'all' | 'playable' | 'gamepass' | 'free' | 'owned'
 
 /**
  * Whether XenonStream can tell a purchased title apart from a subscription-only title.
@@ -17,7 +17,7 @@ export type OwnershipFilter = 'all' | 'playable' | 'owned'
  */
 export const OWNED_ONLY_SIGNAL_AVAILABLE = false
 
-export const OWNERSHIP_FILTERS: readonly OwnershipFilter[] = ['all', 'playable', 'owned']
+export const OWNERSHIP_FILTERS: readonly OwnershipFilter[] = ['all', 'playable', 'gamepass', 'free', 'owned']
 
 export function availableOwnershipFilters(ownedSignalAvailable = OWNED_ONLY_SIGNAL_AVAILABLE): OwnershipFilter[] {
     return OWNERSHIP_FILTERS.filter((mode) => mode !== 'owned' || ownedSignalAvailable)
@@ -35,6 +35,10 @@ export interface CatalogTitleLike {
     titleId: string
     hasEntitlement?: boolean
     isOwned?: boolean
+    /** Listed in at least one Game Pass offering (catalog data, same for every user). */
+    inGamePass?: boolean
+    /** Free to play in the Store. */
+    isFreeInStore?: boolean
     categories?: readonly string[]
     name?: string
 }
@@ -159,6 +163,12 @@ export function matchesOwnership(title: CatalogTitleLike, ownership: OwnershipFi
     if (ownership === 'playable') {
         return title.hasEntitlement === true
     }
+    if (ownership === 'gamepass') {
+        return title.inGamePass === true
+    }
+    if (ownership === 'free') {
+        return title.isFreeInStore === true
+    }
     if (ownership === 'owned') {
         return title.hasEntitlement === true && title.isOwned === true
     }
@@ -197,7 +207,7 @@ export function buildCategoryCounts(titles: readonly CatalogTitleLike[]): Catego
 }
 
 /**
- * Next category when cycling with LT / RT. `''` stands for "All" and is the first entry; cycling wraps around.
+ * Next category when cycling with LB / RB (library tabs). `''` stands for "All" and is the first entry; cycling wraps around.
  */
 export function cycleCategory(categories: readonly string[], current: string, step: -1 | 1): string {
     const entries = ['', ...categories]
@@ -206,7 +216,7 @@ export function cycleCategory(categories: readonly string[], current: string, st
     return entries[(start + step + entries.length) % entries.length]
 }
 
-/** Key of the library grid: any filter change remounts the grid, which restarts pagination at page 1. */
+/** Key of the library grid: any filter change remounts the grid, which scrolls back to the top. */
 export function catalogGridKey(filter: CatalogFilter): string {
     return ['library', (filter.query || '').trim(), filter.category || '', filter.ownership || 'all'].join('_')
 }

@@ -1,132 +1,53 @@
 import React from 'react'
 import Head from 'next/head'
+import Link from 'next/link'
+import Image from 'next/image'
+import { useTranslation } from 'react-i18next'
+import Ipc from '../lib/ipc'
+import Card from '../components/ui/card'
 
-// import { useAchievements } from '../context/userContext'
+interface CachedUser {
+    gamertag?: string
+    gamerpic?: string
+    gamerscore?: string
+}
 
 function Profile() {
-    // const {achievements, setAchievements} = useAchievements()
-    // const [page, setPage] = React.useState(0)
-    // const loadingAchievements = []
-    // const resultsPerPage = 10
+    const { t } = useTranslation()
+    const [user, setUser] = React.useState<CachedUser>({})
 
     React.useEffect(() => {
-    // if(achievements.length <= 0){
-    //   ipcRenderer.send('xboxweb', {
-    //     type: 'get_recent_achievements'
-    //   })
-    //   loadingAchievements = []
-    // }
-
-        // ipcRenderer.on('xboxweb', (event, args) => {
-        //   if(args.type === 'error'){
-        //     alert((args.data !== undefined) ? args.message+': '+JSON.stringify(args.data) : args.message)
-
-        //   } else if(args.type == 'get_recent_achievements') {
-        //     console.log('Received achievements:', args)
-        //     loadingAchievements = [...loadingAchievements, ...args.data.titles]
-
-        //     if(args.data.pagingInfo.continuationToken !== null){
-        //       ipcRenderer.send('xboxweb', {
-        //         type: 'get_recent_achievements',
-        //         continuationToken: args.data.pagingInfo.continuationToken
-        //       })
-        //     } else {
-        //       setAchievements(loadingAchievements)
-        //     }
-
-        //   } else {
-        //     console.log('got unknown response:', args)
-        //   }
-        // })
-
-        return () => {
-            // ipcRenderer.removeAllListeners('xboxweb');
-        }
+        let alive = true
+        Ipc.send('app', 'loadCachedUser').then((cached) => {
+            if (alive && cached && typeof cached === 'object') setUser(cached as CachedUser)
+        }).catch(() => undefined)
+        return () => { alive = false }
     }, [])
-
-    // function filterAchievements(achievements){
-
-    //     // Sort
-    //     achievements.sort((a:any, b:any) =>{
-    //         return (new Date(b.lastUnlock) as any) - (new Date(a.lastUnlock) as any)
-    //     })
-
-    //     return achievements
-    // }
-
-    // function nextPage(){
-    //     setPage(page+1)
-    //     window.scrollTo({ top: 0 })
-    // }
-
-    // function prevPage(){
-    //     setPage(page-1)
-    //     window.scrollTo({ top: 0 })
-    // }
-
-    // function gotoPage(page){
-    //     setPage(parseInt(page)-1)
-    //     window.scrollTo({ top: 0 })
-    // }
-
-    // function drawPageButtons(){
-    //   const buttons = []
-    //   const totalPages = Math.ceil(filterAchievements(achievements).length/resultsPerPage)
-  
-    //   buttons.push((<Button onClick={ prevPage } disabled={page <= 0} label="Previous page"></Button>))
-    //   for(let i=1; i <= totalPages; i++){
-    //     buttons.push((<Button key={i} label={i.toString()} className={ page == (i-1) ? 'btn-primary': '' } onClick={ () => { gotoPage(i) }}></Button>))
-    //   }
-    //   buttons.push((<Button onClick={ nextPage } disabled={page >= totalPages-1} label="Next page"></Button>))
-
-    //   return buttons
-    // }
 
     return (
         <React.Fragment>
             <Head>
-                <title>XenonStream - My Profile</title>
+                <title>XenonStream - { t('profile.title') }</title>
             </Head>
 
-            <div style={{ paddingTop: '20px' }}>
-                {/* <Card className='padbottom'>
-          <h1>Recent achievements</h1>
-
-          <div>
-
-            <div className='components_achievement_gamerow' style={{
-              borderBottom: '1px solid #ffffff',
-              marginBottom: 10
-            }}>
-              <div>
-                Game
-              </div>
-
-              <div className='components_achievement_gamerow_right'>
-                Achievements
-              </div>
+            <div className="page_profile" style={{ paddingTop: 20 }}>
+                <Card>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 32, padding: 20 }}>
+                        <div className="component_auth_profile_gamerpic">
+                            { user.gamerpic ? <Image src={ user.gamerpic } alt={ user.gamertag || '' } width={ 100 } height={ 100 } className="component_auth_profile_gamerpic_img" /> : null }
+                        </div>
+                        <div>
+                            <h1 style={{ paddingBottom: 5 }}>{ user.gamertag }</h1>
+                            { user.gamerscore !== undefined ? <p>{ t('settings.about.gamerscore') }: { user.gamerscore }</p> : null }
+                            <p style={{ marginTop: 16 }}>
+                                <Link href="/settings/home" className="btn btn-primary" data-gamepad-initial-focus="">
+                                    { t('profile.manageAccount') }
+                                </Link>
+                            </p>
+                        </div>
+                    </div>
+                </Card>
             </div>
-
-            {filterAchievements(achievements).slice(page*resultsPerPage, ((page*resultsPerPage)+resultsPerPage)).map((item, i) => {
-              // console.log(item)
-              return <AchievementGameRow achievement={ item }></AchievementGameRow>
-            })}
-
-            {achievements.length === 0 ? <Loader></Loader> : ''}
-
-            <div style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              paddingTop: 10
-            }}>
-              { drawPageButtons() }
-            </div>
-          </div>
-        </Card> */}
-
-
-            </div>
-
         </React.Fragment>
     )
 }

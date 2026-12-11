@@ -7,3 +7,14 @@ div#component_viewportgrid_pagination {
 div#component_viewportgrid_pagination button {
     margin-right: 5px;
 }
+/* Continuous library grid */
+div.component_scrollgrid_cell {
+    width: 145px;
+    height: 155px;
+    /* Keep the focused tile clear of the header and the button hints bar. */
+    scroll-margin: 96px 0 72px;
+}
+
+div.component_scrollgrid_sentinel {
+    height: 1px;
+}

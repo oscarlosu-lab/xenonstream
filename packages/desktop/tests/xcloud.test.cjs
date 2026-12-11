@@ -69,6 +69,7 @@ function createManager(cache = {}) {
         './http': class {},
         '../../shared/catalogFilters': loadModule('shared/catalogFilters.ts'),
         '../../shared/homeRows': loadModule('shared/homeRows.ts', { './titleBadges': loadModule('shared/titleBadges.ts') }),
+        '../../shared/titleBadges': loadModule('shared/titleBadges.ts'),
     })
     return { manager: new TitleManager(application), store }
 }

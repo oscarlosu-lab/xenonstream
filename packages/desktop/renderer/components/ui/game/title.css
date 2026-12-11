@@ -3,6 +3,8 @@ div.component_gametitle {
     width: 140px;
     border-radius: 12px;
     overflow: hidden;
+    /* Keeps the badge / info z-index values inside the tile, so they never paint over the fixed breadcrumb. */
+    isolation: isolate;
     transition: transform 0.14s ease-out, box-shadow 0.14s ease-out;
 }
 

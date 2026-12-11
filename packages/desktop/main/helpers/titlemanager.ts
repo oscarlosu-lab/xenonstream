@@ -3,6 +3,7 @@ import HTTP from './http'
 import Store from 'electron-store'
 import path from 'node:path'
 import { selectOptimizedTitles } from '../../shared/homeRows'
+import { isFreeToPlay, isInGamePass } from '../../shared/titleBadges'
 import {
     buildCategoryCounts,
     CatalogTitleLike,
@@ -315,6 +316,8 @@ export default class TitleManager {
             hasEntitlement: titleObj.hasEntitlement === true,
             categories: titleObj.categories,
             name: titleObj.catalogDetails?.ProductTitle,
+            inGamePass: isInGamePass(titleObj),
+            isFreeInStore: isFreeToPlay(titleObj),
         }))
     }
 

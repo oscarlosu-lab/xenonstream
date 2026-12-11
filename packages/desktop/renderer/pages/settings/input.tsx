@@ -30,7 +30,7 @@ function KeySettings({keyConfigs, setKeyConfig}) {
     const mappableButtons = ['DPadUp', 'DPadDown', 'DPadLeft', 'DPadRight', 'A', 'B', 'X', 'Y', 'View', 'Menu', 'Nexus', 'LeftShoulder', 'RightShoulder', 'LeftTrigger', 'RightTrigger', 'LeftThumb', 'RightThumb', ...STICK_KEYS]
     // console.log('KEYS:', keyConfigs, mappableButtons)
     keyConfigs = invert(keyConfigs)
-    return <p>
+    return <div>
         {
             mappableButtons.map(
                 (btn:string) => {
@@ -85,14 +85,23 @@ function KeySettings({keyConfigs, setKeyConfig}) {
                     return <p key={btn}>
                         <label>{fullBtnText}</label>
                         <label style={{minWidth: 0, display: 'flex', alignItems: 'center', gap: '8px'}}>
-                            <input type='text' className='text' onKeyUp={(e) => setKeyConfig(btn, e)} value={keyConfigs[btn] ?? t('settings.input.none')}/>
+                            <input type='text' className='text' onKeyUp={(e) => setKeyConfig(btn, e)} readOnly value={keyConfigs[btn] ?? t('settings.input.none')}/>
                             { keyConfigs[btn] !== undefined ? <Button label={<i className="fa-solid fa-xmark"></i>} title={t('settings.input.none')} className='btn-small' onClick={() => setKeyConfig(btn, { key: 'Escape', target: { blur: () => undefined } })}></Button> : '' }
                         </label>
                     </p>
                 }
             )
         }
-    </p>
+    </div>
+}
+
+// Chromium may expose no actuator (undefined, not null) and newer versions list `effects` instead of `type`.
+function rumbleLabel(actuator: unknown, notSupported: string): string {
+    if (!actuator || typeof actuator !== 'object') return notSupported
+    const { type, effects } = actuator as { type?: unknown, effects?: unknown }
+    if (typeof type === 'string' && type !== '') return type
+    if (Array.isArray(effects) && effects.length > 0) return effects.filter((e) => typeof e === 'string').join(', ')
+    return notSupported
 }
 
 function SettingsInput() {
@@ -365,7 +374,7 @@ function SettingsInput() {
                                         <p key={ slot }>
                                             #{ slot + 1 } &nbsp;
                                             { (item) ?
-                                                item.id + ' ' + t('settings.input.axesLabel') + ': ' + item.axes.length + ', ' + t('settings.input.buttonsLabel') + ': ' + item.buttons.length + ', ' + t('settings.input.rumbleLabel') + ': ' + ((item.vibrationActuator !== null) ? (item.vibrationActuator as any).type : t('settings.input.notSupportedLabel'))
+                                                item.id + ' ' + t('settings.input.axesLabel') + ': ' + item.axes.length + ', ' + t('settings.input.buttonsLabel') + ': ' + item.buttons.length + ', ' + t('settings.input.rumbleLabel') + ': ' + rumbleLabel(item.vibrationActuator, t('settings.input.notSupportedLabel'))
                                                 : t('settings.input.noControllerDetected')
                                             }
                                         </p>
@@ -580,11 +589,7 @@ function SettingsInput() {
 
                 <Card hidden={ !keyboardToGamepad }>
                     <h1>{t('settings.input.keyboardMappingsTitle')}</h1>
-                    <p>
-                        {
-                            <KeySettings keyConfigs={controllerKeys} setKeyConfig={setKeyConfig} />
-                        }
-                    </p>
+                    <KeySettings keyConfigs={controllerKeys} setKeyConfig={setKeyConfig} />
                 </Card>
 
                 <p style={{ textAlign: 'right' }}>

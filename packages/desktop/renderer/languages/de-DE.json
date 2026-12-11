@@ -461,7 +461,9 @@
                 "label": "Anzeigen",
                 "all": "Alle Spiele",
                 "playable": "Spielbar",
-                "owned": "Nur gekaufte"
+                "owned": "Nur gekaufte",
+                "gamepass": "Game Pass",
+                "free": "Free-to-play"
             },
             "category": {
                 "action-and-adventure": "Action & Abenteuer",
@@ -484,7 +486,9 @@
                 "word": "Wortspiele",
                 "casino": "Casino",
                 "tools": "Tools"
-            }
+            },
+            "previousCategory": "Vorherige Kategorie",
+            "nextCategory": "Nächste Kategorie"
         },
         "badges": {
             "owned": "Gekauft",
@@ -509,7 +513,8 @@
             "details": "Details",
             "menu": "Systemmenü",
             "hold": "Halten: {{action}}",
-            "options": "Optionen"
+            "options": "Optionen",
+            "jump": "Springen"
         },
         "tileOptions": {
             "label": "Spieloptionen",
@@ -518,6 +523,10 @@
             "pin": "An Startseite anheften",
             "unpin": "Von Startseite lösen",
             "close": "Schließen"
+        },
+        "profile": {
+            "title": "Profil",
+            "manageAccount": "Konto verwalten"
         }
     }
 }

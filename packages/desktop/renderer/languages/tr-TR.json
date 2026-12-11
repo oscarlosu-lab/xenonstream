@@ -461,7 +461,9 @@
                 "label": "Göster",
                 "all": "Tüm oyunlar",
                 "playable": "Oynanabilir",
-                "owned": "Yalnızca satın alınanlar"
+                "owned": "Yalnızca satın alınanlar",
+                "gamepass": "Game Pass",
+                "free": "Ücretsiz"
             },
             "category": {
                 "action-and-adventure": "Aksiyon ve macera",
@@ -484,7 +486,9 @@
                 "word": "Kelime",
                 "casino": "Kumarhane",
                 "tools": "Araçlar"
-            }
+            },
+            "previousCategory": "Önceki kategori",
+            "nextCategory": "Sonraki kategori"
         },
         "badges": {
             "owned": "Satın alındı",
@@ -509,7 +513,8 @@
             "details": "Ayrıntılar",
             "menu": "Sistem menüsü",
             "hold": "Basılı tut: {{action}}",
-            "options": "Seçenekler"
+            "options": "Seçenekler",
+            "jump": "Atla"
         },
         "tileOptions": {
             "label": "Oyun seçenekleri",
@@ -518,6 +523,10 @@
             "pin": "Ana sayfaya sabitle",
             "unpin": "Ana sayfadan kaldır",
             "close": "Kapat"
+        },
+        "profile": {
+            "title": "Profil",
+            "manageAccount": "Hesabı yönet"
         }
     }
 }
