@@ -1,5 +1,18 @@
 # Changelog
 
+## v1.4.0 (2026-12-11) — Console-Style Experience
+- **Console-Style Home (`pages/home.tsx`, `components/ui/row.tsx`, `shared/homeRows.ts`)**: A single Home made of horizontal rows: Jump back in, Pinned, My consoles, Recently added to Game Pass and Optimized for Xbox Series X|S, plus a Library tile. `/xcloud/home` now opens Home. Users without xCloud see only their consoles and pins. A **Classic layout** setting brings back the v1.3.0 home and library.
+- **Pin to Home**: Press `☰` on any tile for an options menu (Play, Details, Pin/Unpin), or use the Pin button on the game page. Up to 30 pins, kept in pin order.
+- **Library Like the Console Store (`pages/xcloud/library.tsx`)**: Categories are tabs switched with `LB` / `RB`, the list scrolls continuously instead of paging, and `LT` / `RT` jump one screen. Ownership filters (All, Playable, Game Pass, Free to play) sit above the tabs. A one-time tip explains the new buttons to users coming from earlier versions.
+- **Tile Badges (`shared/titleBadges.ts`)**: Game Pass, Free, Owned (approximate), Optimized for Series X|S, Xbox One and keyboard & mouse, read from the catalog. Free-to-play games are no longer counted as entitled.
+- **Game Page**: Hero art, publisher and release date, badges, a screenshots row, a big Start Stream button, Pin to Home and **View in Store**.
+- **Gamepad Reliability (`lib/use-gamepad-navigation.ts`)**: Every page gets an initial focus, retried while content loads; `B` on a text field clears or leaves it instead of going back; the right stick scrolls; the window takes focus on the first pad press. A button hints bar shows the buttons for each screen and the system menu combo.
+- **On-Screen Keyboard (`components/ui/osk/*`, `shared/oskLayout.ts`)**: A gamepad keyboard for text fields (`A` types, `X` deletes, `Y` space, `LT` / `RT` move the cursor, `☰` confirms, `B` closes). Inside a Steam session (Steam Deck, Big Picture) the Steam keyboard is still used. Settings > Input: Auto, Steam only or Off.
+- **Faster xCloud Launch (`main/helpers/streammanager.ts`, `lib/streamPath.ts`, `lib/launchTiming.ts`)**: Faster session polling during start-up, state pushed to the page instead of polled, and network candidates sent as soon as they are ready, falling back to the previous behaviour if the connection fails. A per-phase launch timing breakdown is logged for diagnostics.
+- **Mouse on a Stick & Keyboard Presets (`shared/virtualPad.ts`)**: Keyboard to Gamepad can drive a stick with the mouse (pointer lock), genre presets and physical key codes, import/export of presets, and per-title native keyboard & mouse where the game supports it.
+- **TV Mode**: Optional setting that starts XenonStream fullscreen and can be toggled live.
+- **Fixes**: Long labels in Settings wrap instead of overflowing in narrow windows (Arabic included); remaining English strings translated; new strings in all 16 languages. Electron `45.6.1` (**304 automated tests**: 44 Jest suites / 297 tests + 7 xCloud tests).
+
 ## v1.3.0 (2026-12-10) — Library Categories, Playable Filter & Name Search
 - **Category Filter (`shared/catalogFilters.ts`, `components/xcloud/catalogFilterBar.tsx`)**: The xCloud library now shows an "All" chip plus the catalog's own categories, sorted by title count, with empty ones hidden. Cycle them with `LT` / `RT` on a gamepad. The strip scrolls without a visible scrollbar, fades at its end edge (mirrored in RTL) and wraps onto its own line in narrow windows.
 - **Playable Toggle**: Switch between all games and the ones you can play now (Game Pass entitlement or free to play). An "owned only" view is not offered, because the catalog does not tell a purchase apart from a subscription entitlement.
