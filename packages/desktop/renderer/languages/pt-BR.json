@@ -689,6 +689,16 @@
             "hintType": "Digitar",
             "hintCursor": "Mover cursor",
             "hintPages": "Páginas"
+        },
+        "cloudUsage": {
+            "title": "Tempo de jogo na nuvem",
+            "used": "{{hours}} h {{minutes}} min este mês",
+            "usedOfLimit": "{{hours}} h {{minutes}} min de {{limit}} h este mês",
+            "warn": "Perto do seu limite mensal",
+            "over": "Limite mensal atingido",
+            "description": "Contado neste dispositivo a partir do momento em que a imagem do jogo aparece, então a fila e os anúncios antes do jogo ficam de fora. É uma estimativa: o Xbox mantém sua própria contagem, e é ela que vale. O streaming dos seus próprios consoles não é contado.",
+            "limitLabel": "Limite mensal (horas)",
+            "limitDescription": "Informe as horas de nuvem do seu plano para ser avisado em 80 %. 0 = sem limite."
         }
     }
 }

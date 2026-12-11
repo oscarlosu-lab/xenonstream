@@ -689,6 +689,16 @@
             "hintType": "Yaz",
             "hintCursor": "İmleci taşı",
             "hintPages": "Sayfalar"
+        },
+        "cloudUsage": {
+            "title": "Bulutta oyun süresi",
+            "used": "Bu ay {{hours}} sa {{minutes}} dk",
+            "usedOfLimit": "Bu ay {{limit}} saatin {{hours}} sa {{minutes}} dk'sı",
+            "warn": "Aylık sınırınıza yakınsınız",
+            "over": "Aylık sınıra ulaşıldı",
+            "description": "Oyun görüntüsü göründüğü andan itibaren bu cihazda sayılır; bu nedenle sıra bekleme ve oyundan önceki reklamlar dahil edilmez. Bu bir tahmindir: Xbox kendi sayımını tutar ve geçerli olan odur. Kendi konsollarınızdan yapılan yayın sayılmaz.",
+            "limitLabel": "Aylık sınır (saat)",
+            "limitDescription": "%80'de uyarı almak için planınızın bulut saatlerini girin. 0 = sınır yok."
         }
     }
 }

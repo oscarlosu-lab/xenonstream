@@ -11,6 +11,7 @@ import Card from '../components/ui/card'
 import Label from '../components/ui/label'
 import Loader from '../components/ui/loader'
 import HomeRows from '../components/xcloud/homeRows'
+import CloudUsage from '../components/ui/cloudUsage'
 import { useSettings } from '../context/userContext'
 import { useHomeRows } from '../lib/use-home-rows'
 import { homeSections, initialFocusSection } from '../../shared/homeRows'
@@ -242,6 +243,7 @@ function Home() {
                 <title>XenonStream - { rowsMode ? t('page.home.title') : t('page.myConsoles.pageTitle') }</title>
             </Head>
 
+            { (rowsMode && parseInt(cachedUser.data?.level) > 1) ? <CloudUsage compact /> : null }
             { rowsMode ? <HomeRows sections={ sections.slice(0, consolesAt) } focusSection={ focusSection } /> : null }
             { rowsMode ? <h2 className="title">{ t('page.home.consoles') }</h2> : null }
 

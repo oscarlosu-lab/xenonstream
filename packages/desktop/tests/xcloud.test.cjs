@@ -81,6 +81,7 @@ test('raw titles return immediately while catalog is stalled, then expose enrich
     const Ipc = load('main/ipc/xcloud.ts', {
         './base': load('main/ipc/base.ts'),
         '../helpers/titlemanager': class { constructor() { return manager } },
+        '../../shared/cloudUsage': loadModule('shared/cloudUsage.ts'),
     })
     let requests = 0
     const ipc = new Ipc({ ...application, _xCloudApi: {

@@ -689,6 +689,16 @@
             "hintType": "Ketik",
             "hintCursor": "Pindahkan kursor",
             "hintPages": "Halaman"
+        },
+        "cloudUsage": {
+            "title": "Waktu main di cloud",
+            "used": "{{hours}} j {{minutes}} mnt bulan ini",
+            "usedOfLimit": "{{hours}} j {{minutes}} mnt dari {{limit}} j bulan ini",
+            "warn": "Hampir mencapai batas bulanan",
+            "over": "Batas bulanan tercapai",
+            "description": "Dihitung di perangkat ini sejak gambar game muncul, jadi antrean dan iklan sebelum game tidak dihitung. Ini perkiraan: Xbox punya hitungannya sendiri, dan itulah yang berlaku. Streaming dari konsol Anda sendiri tidak dihitung.",
+            "limitLabel": "Batas bulanan (jam)",
+            "limitDescription": "Masukkan jam cloud paket Anda agar diperingatkan pada 80 %. 0 = tanpa batas."
         }
     }
 }

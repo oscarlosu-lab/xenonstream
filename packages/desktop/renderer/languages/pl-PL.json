@@ -689,6 +689,16 @@
             "hintType": "Wpisz",
             "hintCursor": "Przesuń kursor",
             "hintPages": "Strony"
+        },
+        "cloudUsage": {
+            "title": "Czas gry w chmurze",
+            "used": "{{hours}} godz. {{minutes}} min w tym miesiącu",
+            "usedOfLimit": "{{hours}} godz. {{minutes}} min z {{limit}} godz. w tym miesiącu",
+            "warn": "Blisko miesięcznego limitu",
+            "over": "Osiągnięto miesięczny limit",
+            "description": "Liczony na tym urządzeniu od chwili pojawienia się obrazu gry, więc kolejka i reklamy przed grą nie są wliczane. To szacunek: Xbox prowadzi własny licznik i to on obowiązuje. Streaming z Twoich konsol nie jest liczony.",
+            "limitLabel": "Miesięczny limit (godziny)",
+            "limitDescription": "Wpisz liczbę godzin w chmurze z Twojego planu, aby dostać ostrzeżenie przy 80 %. 0 = bez limitu."
         }
     }
 }

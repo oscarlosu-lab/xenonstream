@@ -2,6 +2,8 @@ export const defaultSettings = {
     xhome_bitrate: 0,
     xcloud_bitrate: 0,
     xcloud_show_non_entitled: true,
+    // Monthly cloud play limit in hours for the play time counter (0 = no limit), see shared/cloudUsage.ts.
+    xcloud_monthly_limit_hours: 0,
     // Title ids pinned to Home (newest first), see shared/pins.ts.
     // Plain JS on purpose: the main-process bundle also imports this file without TypeScript.
     xcloud_pinned: [''].slice(1),

@@ -5,6 +5,8 @@ import SettingsSidebar from '../../components/settings/sidebar'
 import Card from '../../components/ui/card'
 import Button from '../../components/ui/button'
 import Ipc from '../../lib/ipc'
+import CloudUsage from '../../components/ui/cloudUsage'
+import { CLOUD_USAGE_MAX_LIMIT_HOURS, normalizeLimitHours } from '../../../shared/cloudUsage'
 
 import { useTranslation } from 'react-i18next'
 
@@ -30,7 +32,7 @@ function SettingsStreaming() {
     function resetDefaults(){
         if(!confirm(t('settings.common.resetDefaultsConfirm'))) return
 
-        const keys = ['xcloud_bitrate', 'xhome_bitrate', 'xcloud_show_non_entitled', 'video_profiles', 'video_codec', 'force_region_ip', 'preferred_game_language', 'remote_port', 'remote_port_consoles']
+        const keys = ['xcloud_bitrate', 'xhome_bitrate', 'xcloud_show_non_entitled', 'xcloud_monthly_limit_hours', 'video_profiles', 'video_codec', 'force_region_ip', 'preferred_game_language', 'remote_port', 'remote_port_consoles']
         const reset = {}
         keys.forEach((k) => { reset[k] = defaultSettings[k] })
         setSettings({ ...settings, ...reset })
@@ -53,6 +55,17 @@ function SettingsStreaming() {
         setSettings({
             ...settings,
             xhome_bitrate: parseInt(e.target.value),
+        })
+    }
+
+    // Free typing in the field; the value is cleaned up and saved when the field loses focus.
+    const [limitDraft, setLimitDraft] = React.useState<string | undefined>(undefined)
+    function saveMonthlyLimit(){
+        if(limitDraft === undefined) return
+        setLimitDraft(undefined)
+        setSettings({
+            ...settings,
+            xcloud_monthly_limit_hours: normalizeLimitHours(limitDraft),
         })
     }
 
@@ -138,6 +151,17 @@ function SettingsStreaming() {
                         <label>{t('settings.streaming.xHomeStreamingBitrateLabel')}</label>
                         <input type="range" min="0" max="40960" step="1024" value={settings.xhome_bitrate} onChange={ setxHomeBitrate } />
                         <span style={{ display: 'block', marginTop: 4 }}>{ settings.xhome_bitrate === 0 ? t('settings.streaming.unlimitedLabel') : Math.floor(settings.xhome_bitrate / 1024) + ' ' + t('settings.streaming.mbpsLabel') }</span>
+                    </p>
+
+                    <p>
+                        <label>{t('cloudUsage.title')}</label>
+                        <CloudUsage />
+                        <small>{t('cloudUsage.description')}</small>
+                    </p>
+                    <p>
+                        <label>{t('cloudUsage.limitLabel')}</label>
+                        <input type="number" min="0" max={ CLOUD_USAGE_MAX_LIMIT_HOURS } step="1" value={ limitDraft ?? settings.xcloud_monthly_limit_hours } onChange={ (e) => setLimitDraft(e.target.value) } onBlur={ saveMonthlyLimit } />
+                        <br /><small>{t('cloudUsage.limitDescription')}</small>
                     </p>
 
                     <p>

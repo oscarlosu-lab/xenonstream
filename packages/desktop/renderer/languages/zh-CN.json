@@ -689,6 +689,16 @@
             "hintType": "输入",
             "hintCursor": "移动光标",
             "hintPages": "翻页"
+        },
+        "cloudUsage": {
+            "title": "云游戏时长",
+            "used": "本月 {{hours}} 小时 {{minutes}} 分钟",
+            "usedOfLimit": "本月已用 {{hours}} 小时 {{minutes}} 分钟，共 {{limit}} 小时",
+            "warn": "即将达到每月上限",
+            "over": "已达到每月上限",
+            "description": "在本设备上从游戏画面出现时开始计时，因此不包括排队时间和游戏前的广告。这只是估算：Xbox 有自己的计时，以其为准。从你自己的主机串流不计入。",
+            "limitLabel": "每月上限（小时）",
+            "limitDescription": "输入你方案的云游戏小时数，在用到 80 % 时提醒。0 = 不限。"
         }
     }
 }

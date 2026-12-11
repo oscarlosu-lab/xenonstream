@@ -689,6 +689,16 @@
             "hintType": "Type",
             "hintCursor": "Move cursor",
             "hintPages": "Pages"
+        },
+        "cloudUsage": {
+            "title": "Cloud play time",
+            "used": "{{hours}} h {{minutes}} min this month",
+            "usedOfLimit": "{{hours}} h {{minutes}} min of {{limit}} h this month",
+            "warn": "Close to your monthly limit",
+            "over": "Monthly limit reached",
+            "description": "Counted on this device from the moment the game picture appears, so queue time and ads before the game are left out. It is an estimate: Xbox keeps its own count, and that is the one that applies. Streaming from your own consoles is not counted.",
+            "limitLabel": "Monthly limit (hours)",
+            "limitDescription": "Enter the cloud hours of your plan to be warned at 80 %. 0 = no limit."
         }
     }
 }

@@ -7,6 +7,7 @@ import { useSettings } from '../../context/userContext'
 import StreamComponent from '../../components/ui/streamcomponent'
 import StreamPreload from '../../components/ui/streampreload'
 import Ipc from '../../lib/ipc'
+import { startCloudPlaytime } from '../../lib/cloudPlaytime'
 import { parseKeepaliveDisconnect } from '../../../shared/disconnectReason'
 import CompactGamepadDriver from '../../lib/gamepaddriver'
 import { normalizeMenuShortcutPreset } from '../../../shared/gamepadShortcut'
@@ -230,6 +231,8 @@ function Stream() {
         let keepaliveInterval: ReturnType<typeof setInterval> | undefined
         let pathLogInterval: ReturnType<typeof setInterval> | undefined
         let stopFollowingPicture: (() => void) | undefined
+        // Cloud play time counts from the first picture (queue and pre-roll ads are left out) until the stream ends.
+        let stopCloudPlaytime: (() => void) | undefined
 
         const streamType = (typeof router.query.serverid === 'string' && router.query.serverid.substr(0, 6) === 'xcloud') ? 'cloud' : 'home'
         const holder = document.getElementById('streamComponentHolder')
@@ -297,12 +300,21 @@ function Stream() {
                     return
                 }
                 markLaunch('first-frame')
+                if(streamType === 'cloud' && stopCloudPlaytime === undefined){
+                    stopCloudPlaytime = startCloudPlaytime((startedAt, endedAt) => {
+                        Ipc.send('xCloud', 'addCloudPlaytime', { startedAt, endedAt }).catch(() => {})
+                    })
+                }
                 reportLaunch((legacyLaunchEnabled() ? 'legacy ' : '') + (usedEarlyIce ? 'ok early-ice' : 'ok full-ice'))
             },
         )
         const peerStateHandler = () => {
             if(isUnmounting || !peer){
                 return
+            }
+            if(peer.connectionState === 'failed' || peer.connectionState === 'closed'){
+                stopCloudPlaytime?.()
+                stopCloudPlaytime = undefined
             }
             if(peer.connectionState === 'connected'){
                 peerConnected = true
@@ -510,6 +522,7 @@ function Stream() {
                 stopFollowingPicture = undefined
             }
             clearSystemUiOverlays()
+            stopCloudPlaytime?.()
 
             xPlayer.close()
         }

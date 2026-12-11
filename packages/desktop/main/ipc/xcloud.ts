@@ -2,6 +2,9 @@ import IpcBase from './base'
 import Application from '../application'
 import TitleManager from '../helpers/titlemanager'
 import { OwnershipFilter } from '../../shared/catalogFilters'
+import { addPlaySpan, CLOUD_USAGE_TICK_MS, monthKey, normalizeLedger, usedSecondsThisMonth } from '../../shared/cloudUsage'
+
+const CLOUD_USAGE_STORE_KEY = 'cloud_usage'
 
 interface getTitleArgs {
     titleId: string;
@@ -230,6 +233,23 @@ export default class IpcxCloud extends IpcBase {
         this._mkbProducts = products
         this._mkbProductsLastUpdate = Date.now()
         return products
+    }
+
+    // Cloud play time counted on this device (see shared/cloudUsage.ts).
+    async getCloudUsage(){
+        const now = Date.now()
+        const ledger = normalizeLedger(this._application._store.get(CLOUD_USAGE_STORE_KEY))
+        return { usedSeconds: usedSecondsThisMonth(ledger, now), month: monthKey(now) }
+    }
+
+    // A running cloud stream reports the play time since its last report. Reports from the future are clipped.
+    async addCloudPlaytime(args: { startedAt?: unknown; endedAt?: unknown } = {}){
+        const endedAt = Math.min(Number(args?.endedAt), Date.now() + 5000)
+        // The renderer reports at most two ticks at a time; anything longer is clipped.
+        const startedAt = Math.max(Number(args?.startedAt), endedAt - CLOUD_USAGE_TICK_MS * 2)
+        const ledger = addPlaySpan(this._application._store.get(CLOUD_USAGE_STORE_KEY), startedAt, endedAt)
+        this._application._store.set(CLOUD_USAGE_STORE_KEY, ledger)
+        return { usedSeconds: usedSecondsThisMonth(ledger, Date.now()) }
     }
 
     // Whether a cloud game supports a mouse and keyboard natively. Any failure answers false: it only drives a hint.
