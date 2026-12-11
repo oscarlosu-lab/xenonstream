@@ -380,7 +380,8 @@ function StreamComponent({
         if (holder !== null) {
             holder.replaceChildren()
         }
-
+        // Mark it as asked for, so the page goes back instead of showing the "session ended" notice.
+        onDisconnect?.()
         xPlayer?.close?.()
     }
 

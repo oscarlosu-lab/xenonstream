@@ -15,6 +15,7 @@ import OnScreenKeyboardHost from '../components/ui/osk/host'
 import useGamepadNavigation from '../lib/use-gamepad-navigation'
 import { GamepadComboHoldDetector, clampMenuShortcutHoldMs, normalizeMenuShortcutPreset } from '../../shared/gamepadShortcut'
 import type { DeviceLogin } from '../../device-login'
+import { STREAM_END_DIALOG_EVENT } from '../../shared/streamEnd'
 import '../lib/i18n'
 
 import { UserProvider, useSettings } from '../context/userContext'
@@ -30,6 +31,13 @@ function GamepadControllerShell({ children }: { children: React.ReactNode }) {
     const { settings } = useSettings()
     const [appMenuOpen, setAppMenuOpen] = React.useState(false)
     const isStreaming = router.pathname.startsWith('/stream/')
+    // The stream page has its own input; the pad drives the app again only while its "session ended" notice is up.
+    const [streamEndDialog, setStreamEndDialog] = React.useState(false)
+    React.useEffect(() => {
+        const onDialog = (event: Event) => setStreamEndDialog((event as CustomEvent<boolean>).detail === true)
+        window.addEventListener(STREAM_END_DIALOG_EVENT, onDialog)
+        return () => window.removeEventListener(STREAM_END_DIALOG_EVENT, onDialog)
+    }, [])
     const shortcutPreset = normalizeMenuShortcutPreset(settings.input_menu_shortcut)
     const holdMs = clampMenuShortcutHoldMs(settings.input_menu_shortcut_hold_ms)
 
@@ -43,7 +51,7 @@ function GamepadControllerShell({ children }: { children: React.ReactNode }) {
         }
     }, [appMenuOpen, router])
 
-    useGamepadNavigation(router.isReady && !isStreaming, {
+    useGamepadNavigation(router.isReady && (!isStreaming || streamEndDialog), {
         routeKey: router.asPath,
         menuShortcutPreset: shortcutPreset,
         onBack: handleBack,

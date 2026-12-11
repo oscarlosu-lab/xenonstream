@@ -662,6 +662,18 @@
             "options": "Opções",
             "jump": "Pular"
         },
+        "streamEnd": {
+            "title": "Sessão encerrada",
+            "outOfTime": "Seu tempo de jogo na nuvem deste período acabou.",
+            "newSession": "A sessão foi assumida por outro dispositivo conectado à sua conta.",
+            "idle": "A sessão terminou por falta de atividade por um tempo.",
+            "serverEnded": "Os servidores do Xbox encerraram a sessão.",
+            "connectionLost": "A conexão com o stream foi perdida.",
+            "startFailed": "Não foi possível iniciar o stream.",
+            "recovering": "Conexão perdida. Tentando recuperar…",
+            "retry": "Tentar novamente",
+            "back": "Voltar"
+        },
         "tileOptions": {
             "label": "Opções do jogo",
             "play": "Jogar",

@@ -1,0 +1,89 @@
+import fs from 'node:fs'
+import path from 'node:path'
+import {
+    actionOnClosed,
+    canRetry,
+    causeFromServerReason,
+    formatEndDetails,
+    streamEndMessageKey,
+    STREAM_RECOVERY_TIMEOUT_MS,
+    type StreamEndCause,
+} from '../../shared/streamEnd'
+
+const CAUSES: StreamEndCause[] = ['outOfTime', 'newSession', 'idle', 'serverEnded', 'connectionLost', 'startFailed', 'consoleOffline']
+
+describe('stream end: what the user is told', () => {
+    test('server kick reasons map to their own message', () => {
+        expect(causeFromServerReason('KickForOutOfStreamingTime')).toBe('outOfTime')
+        expect(causeFromServerReason('KickByNewSession')).toBe('newSession')
+        expect(causeFromServerReason('KickForBeingIdle')).toBe('idle')
+        expect(causeFromServerReason('Unknown')).toBe('serverEnded')
+    })
+
+    test('retry is offered unless the cloud time has run out', () => {
+        expect(canRetry('outOfTime')).toBe(false)
+        for (const cause of CAUSES.filter((c) => c !== 'outOfTime')) {
+            expect(canRetry(cause)).toBe(true)
+        }
+    })
+
+    test('a closed connection shows the notice unless the user asked to leave', () => {
+        expect(actionOnClosed(false, false)).toBe('dialog')
+        expect(actionOnClosed(false, true)).toBe('leave')
+        expect(actionOnClosed(true, false)).toBe('none')
+        expect(actionOnClosed(true, true)).toBe('none')
+    })
+
+    test('recovery waits long enough for a short drop, but not forever', () => {
+        expect(STREAM_RECOVERY_TIMEOUT_MS).toBeGreaterThanOrEqual(5000)
+        expect(STREAM_RECOVERY_TIMEOUT_MS).toBeLessThanOrEqual(30000)
+    })
+})
+
+describe('stream end: error details', () => {
+    test('session error details read as [code] message', () => {
+        expect(formatEndDetails({ code: 'WNSError', message: 'WaitingForServerToRegister' })).toBe('[WNSError] WaitingForServerToRegister')
+    })
+
+    test('strings, errors and plain objects are kept on one short line', () => {
+        expect(formatEndDetails('  line one\n line two ')).toBe('line one line two')
+        expect(formatEndDetails(new Error('boom'))).toBe('boom')
+        expect(formatEndDetails({ status: 500 })).toBe('{"status":500}')
+        const long = formatEndDetails('x'.repeat(500), 40)
+        expect(long).toHaveLength(40)
+        expect(long?.endsWith('…')).toBe(true)
+    })
+
+    test('nothing useful gives no details line', () => {
+        expect(formatEndDetails(undefined)).toBeUndefined()
+        expect(formatEndDetails(null)).toBeUndefined()
+        expect(formatEndDetails('   ')).toBeUndefined()
+        expect(formatEndDetails({})).toBeUndefined()
+    })
+
+    test('circular objects do not throw', () => {
+        const loop: Record<string, unknown> = {}
+        loop.self = loop
+        expect(() => formatEndDetails(loop)).not.toThrow()
+    })
+})
+
+describe('stream end: translations', () => {
+    const dir = path.join(__dirname, '../../renderer/languages')
+    const files = fs.readdirSync(dir).filter((f) => f.endsWith('.json'))
+
+    test('all 16 languages have every message, title and button', () => {
+        expect(files).toHaveLength(16)
+        for (const file of files) {
+            const tr = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8')).translation
+            for (const cause of CAUSES) {
+                const [group, key] = streamEndMessageKey(cause).split('.')
+                expect([file, cause, typeof tr[group]?.[key]]).toEqual([file, cause, 'string'])
+            }
+            for (const key of ['title', 'recovering', 'retry', 'back']) {
+                expect([file, key, typeof tr.streamEnd?.[key]]).toEqual([file, key, 'string'])
+            }
+            expect(typeof tr.errors?.details).toBe('string')
+        }
+    })
+})

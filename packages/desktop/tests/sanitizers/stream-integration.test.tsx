@@ -99,6 +99,15 @@ jest.mock('xbox-xcloud-player', () => {
             _eventBus: eventBus,
             _webrtcClient: {
                 getStats: jest.fn(() => Promise.resolve(new Map())),
+                connectionState: 'new',
+                iceGatheringState: 'complete',
+                _stateHandlers: new Set<() => void>(),
+                addEventListener: jest.fn(function (this: any, type: string, fn: () => void) {
+                    if (type === 'connectionstatechange') this._stateHandlers.add(fn)
+                }),
+                removeEventListener: jest.fn(function (this: any, type: string, fn: () => void) {
+                    if (type === 'connectionstatechange') this._stateHandlers.delete(fn)
+                }),
             },
             _audioComponent: {
                 _audioRender: { muted: false },
@@ -143,6 +152,7 @@ import Stream from '../../renderer/pages/stream/[serverid]'
 import StreamComponent from '../../renderer/components/ui/streamcomponent'
 import StreamDebug from '../../renderer/components/ui/stream-debug'
 import StreamPreload from '../../renderer/components/ui/streampreload'
+import StreamEndDialog, { StreamRecoveringBanner } from '../../renderer/components/ui/streamenddialog'
 
 describe('Stream integration sanitizers', () => {
     let env: BrowserEnvHandle
@@ -502,6 +512,124 @@ describe('Stream integration sanitizers', () => {
             ([ch, act]) => ch === 'streaming' && act === 'stopStream'
         )
         expect(stopCalls).toHaveLength(1)
+        // Asked for by the user: straight back, no "session ended" notice.
+        expect((global as any).window.history.back).toHaveBeenCalledTimes(1)
+        expect(findElementByType(mounted.getOutput(), StreamEndDialog)).toBeUndefined()
+
+        mounted.unmount()
+        expect(jest.getTimerCount()).toBe(0)
+        logSpy.mockRestore()
+    })
+
+    it('Stream shows why it ended, and stays put, when the connection closes without being asked to', async () => {
+        const logSpy = jest.spyOn(console, 'log').mockImplementation(() => {})
+        env.registerElement('streamComponentHolder')
+        env.registerElement('component_streamcomponent_connectionstatus')
+        env.registerElement('component_streamcomponent_loader')
+        const back = (global as any).window.history.back as jest.Mock
+        back.mockClear()
+
+        mockIpcSend.mockImplementation((_channel: string, action: string) => {
+            if (action === 'startStream') {
+                return Promise.resolve('sess-drop-1')
+            }
+            if (action === 'getPlayerState') {
+                return Promise.resolve({ playerState: 'started', state: 'Provisioned' })
+            }
+            if (action === 'sendSdp') {
+                return Promise.resolve({ sdp: 'v=0\r\n' })
+            }
+            if (action === 'sendIce') {
+                return Promise.resolve([])
+            }
+            return Promise.resolve(true)
+        })
+
+        const mounted = harness.mount(Stream, {})
+        await flushMicrotasks()
+        jest.advanceTimersByTime(1000)
+        await flushMicrotasks()
+
+        const player = findElementByType(mounted.getOutput(), StreamComponent).props.xPlayer
+        player.getEventBus().emit('connectionstate', { state: 'closed' })
+        await flushMicrotasks()
+
+        const dialog = findElementByType(mounted.getOutput(), StreamEndDialog)
+        expect(dialog).toBeDefined()
+        expect(dialog.props.cause).toBe('connectionLost')
+        expect(back).not.toHaveBeenCalled()
+        // The server session is still ended, exactly once.
+        const stopCalls = mockIpcSend.mock.calls.filter(([ch, act]) => ch === 'streaming' && act === 'stopStream')
+        expect(stopCalls).toHaveLength(1)
+
+        // B / Back on the notice leaves the page.
+        dialog.props.onLeave()
+        expect(back).toHaveBeenCalledTimes(1)
+
+        mounted.unmount()
+        expect(jest.getTimerCount()).toBe(0)
+        logSpy.mockRestore()
+    })
+
+    it('Stream shows a recovering banner on a network drop and ends with a notice if it does not come back', async () => {
+        const logSpy = jest.spyOn(console, 'log').mockImplementation(() => {})
+        env.registerElement('streamComponentHolder')
+        env.registerElement('component_streamcomponent_connectionstatus')
+        env.registerElement('component_streamcomponent_loader')
+        const back = (global as any).window.history.back as jest.Mock
+        back.mockClear()
+
+        mockIpcSend.mockImplementation((_channel: string, action: string) => {
+            if (action === 'startStream') {
+                return Promise.resolve('sess-recover-1')
+            }
+            if (action === 'getPlayerState') {
+                return Promise.resolve({ playerState: 'started', state: 'Provisioned' })
+            }
+            if (action === 'sendSdp') {
+                return Promise.resolve({ sdp: 'v=0\r\n' })
+            }
+            if (action === 'sendIce') {
+                return Promise.resolve([])
+            }
+            return Promise.resolve(true)
+        })
+
+        const mounted = harness.mount(Stream, {})
+        await flushMicrotasks()
+        jest.advanceTimersByTime(1000)
+        await flushMicrotasks()
+
+        const player = findElementByType(mounted.getOutput(), StreamComponent).props.xPlayer
+        const peer = player._webrtcClient
+        const setPeerState = async (state: string) => {
+            peer.connectionState = state
+            for (const fn of Array.from(peer._stateHandlers as Set<() => void>)) fn()
+            await flushMicrotasks()
+        }
+
+        await setPeerState('connected')
+        // A short drop that comes back: banner shows, then goes, no notice.
+        await setPeerState('disconnected')
+        expect(findElementByType(mounted.getOutput(), StreamRecoveringBanner)).toBeDefined()
+        jest.advanceTimersByTime(5000)
+        await setPeerState('connected')
+        expect(findElementByType(mounted.getOutput(), StreamRecoveringBanner)).toBeUndefined()
+        jest.advanceTimersByTime(20000)
+        await flushMicrotasks()
+        expect(findElementByType(mounted.getOutput(), StreamEndDialog)).toBeUndefined()
+
+        // A drop that lasts: after the recovery window the notice explains it and the player is closed.
+        player.close.mockClear()
+        await setPeerState('disconnected')
+        jest.advanceTimersByTime(15000)
+        await flushMicrotasks()
+        const dialog = findElementByType(mounted.getOutput(), StreamEndDialog)
+        expect(dialog?.props.cause).toBe('connectionLost')
+        expect(findElementByType(mounted.getOutput(), StreamRecoveringBanner)).toBeUndefined()
+        expect(player.close).toHaveBeenCalled()
+        expect(back).not.toHaveBeenCalled()
+        expect(mockIpcSend.mock.calls.filter(([ch, act]) => ch === 'streaming' && act === 'stopStream')).toHaveLength(1)
 
         mounted.unmount()
         expect(jest.getTimerCount()).toBe(0)

@@ -662,6 +662,18 @@
             "options": "Options",
             "jump": "Jump"
         },
+        "streamEnd": {
+            "title": "Session ended",
+            "outOfTime": "Your cloud play time for this period has run out.",
+            "newSession": "The session was taken over by another device signed in to your account.",
+            "idle": "The session ended because there was no input for a while.",
+            "serverEnded": "The Xbox servers ended the session.",
+            "connectionLost": "The connection to the stream was lost.",
+            "startFailed": "The stream could not be started.",
+            "recovering": "Connection lost. Trying to recover…",
+            "retry": "Try again",
+            "back": "Back"
+        },
         "tileOptions": {
             "label": "Game options",
             "play": "Play",

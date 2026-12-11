@@ -6,9 +6,11 @@ import xCloudPlayer from 'xbox-xcloud-player'
 import { useSettings } from '../../context/userContext'
 import StreamComponent from '../../components/ui/streamcomponent'
 import StreamPreload from '../../components/ui/streampreload'
+import StreamEndDialog, { notifyStreamEndDialog, StreamRecoveringBanner } from '../../components/ui/streamenddialog'
 import Ipc from '../../lib/ipc'
 import { startCloudPlaytime } from '../../lib/cloudPlaytime'
 import { parseKeepaliveDisconnect } from '../../../shared/disconnectReason'
+import { actionOnClosed, causeFromServerReason, formatEndDetails, STREAM_RECOVERY_TIMEOUT_MS, type StreamEndCause } from '../../../shared/streamEnd'
 import CompactGamepadDriver from '../../lib/gamepaddriver'
 import { normalizeMenuShortcutPreset } from '../../../shared/gamepadShortcut'
 import { sanitizeGyroConfig } from '../../../shared/gyroProcessor'
@@ -45,6 +47,21 @@ function Stream() {
     const upscalerContextFlagsRef = React.useRef<{ nativeAlpha: boolean; externalFrameDriven: boolean } | null>(null)
     const [splitCompare, setSplitCompare] = React.useState(false)
     const [splitPosition, setSplitPosition] = React.useState(0.5)
+    // Set when the stream ends without the user asking: the page shows why instead of leaving silently.
+    const [streamEnd, setStreamEnd] = React.useState<{ cause: StreamEndCause; details?: string } | undefined>(undefined)
+    const streamEndRef = React.useRef(false)
+    const stopStreamRef = React.useRef<Promise<unknown>>(Promise.resolve())
+    const [recovering, setRecovering] = React.useState(false)
+    const recoveryTimerRef = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+
+    React.useEffect(() => {
+        // Lets the app turn pad navigation on for the dialog while the stream route is open.
+        notifyStreamEndDialog(streamEnd !== undefined)
+    }, [streamEnd])
+
+    React.useEffect(() => () => {
+        notifyStreamEndDialog(false)
+    }, [])
 
     React.useEffect(() => {
         if (!router.query.serverid || xPlayer !== undefined) {
@@ -88,7 +105,8 @@ function Stream() {
                 if(!isMounted) {
                     return
                 }
-                alert(t('errors.failedToStartStream') + '\n' + JSON.stringify(error))
+                console.log('Failed to start stream:', error)
+                endWith('startFailed', error)
             })
             return () => {
                 isMounted = false
@@ -161,14 +179,12 @@ function Stream() {
                     stopWatching()
                     reportLaunch('failed')
 
-                    if(session.errorDetails.code === 'WNSError' && session.errorDetails.message.includes('WaitingForServerToRegister')){
-                        // Detected the "WaitingForServerToRegister" error. This means the console is not connected to the xbox servers
-                        alert(t('errors.unableToStartStreamSession') + '\n\n' + t('errors.streamErrorResult') + ' ' + session.state + '\n' + t('errors.details') + ' [' + session.errorDetails.code + '] ' + session.errorDetails.message)
-                    } else {
-                        alert(t('errors.streamErrorResult') + ' ' + session.state + '\n' + t('errors.details') + ' [' + session.errorDetails.code + '] ' + session.errorDetails.message)
-                    }
                     console.log('Full stream error:', session.errorDetails)
-                    onDisconnect()
+                    // "WaitingForServerToRegister" means the console is not connected to the Xbox servers.
+                    endWith(
+                        (session.errorDetails?.code === 'WNSError' && String(session.errorDetails?.message ?? '').includes('WaitingForServerToRegister')) ? 'consoleOffline' : 'startFailed',
+                        session.errorDetails,
+                    )
                     break
 
                 case 'queued': {
@@ -186,16 +202,24 @@ function Stream() {
             }
         }
 
+        // A single failed poll is not fatal; three in a row end the launch with a clear message.
+        let pollFailures = 0
         const pollState = () => {
             Ipc.send('streaming', 'getPlayerState', {
                 sessionId: sessionId,
             }).then((session:any) => {
+                pollFailures = 0
                 handleSession(session)
             }).catch((error) => {
                 if(!isMounted || settled) {
                     return
                 }
-                alert(t('errors.failedToGetPlayerState') + '\n' + JSON.stringify(error))
+                pollFailures++
+                console.log('Failed to get player state:', error)
+                if(pollFailures >= 3){
+                    stopWatching()
+                    endWith('startFailed', error)
+                }
             })
         }
 
@@ -283,8 +307,8 @@ function Stream() {
                 if(isUnmounting){
                     return
                 }
+                // The chat channel is optional: the stream itself can still start.
                 console.log('ChatSDP Exchange error:', error)
-                alert(t('errors.chatSDPExchangeError') + ' ' + JSON.stringify(error))
             })
         })
 
@@ -292,6 +316,10 @@ function Stream() {
         const allowEarlyIce = earlyIceAllowed() && !legacyLaunchEnabled()
         let usedEarlyIce = false
         let peerConnected = false
+        const stopRecovery = () => {
+            clearRecoveryTimer()
+            setRecovering(false)
+        }
         const stopFrameWatch = watchFirstVideoFrame(
             peer,
             () => xPlayer._videoComponent?._videoRender ?? document.querySelector('#streamComponent video'),
@@ -315,6 +343,31 @@ function Stream() {
             if(peer.connectionState === 'failed' || peer.connectionState === 'closed'){
                 stopCloudPlaytime?.()
                 stopCloudPlaytime = undefined
+            }
+            if(peer.connectionState === 'disconnected' && !streamEndRef.current && !disconnectRequestedRef.current){
+                // The network dropped: WebRTC may still recover. Show it once playing, and give up after a while
+                // (also during launch, so a drop before the first connect never leaves the loading screen up).
+                const wasConnected = peerConnected
+                if(wasConnected){
+                    setRecovering(true)
+                }
+                if(recoveryTimerRef.current === undefined){
+                    recoveryTimerRef.current = setTimeout(() => {
+                        recoveryTimerRef.current = undefined
+                        if(isUnmounting){
+                            return
+                        }
+                        console.log('Connection did not recover in time. Ending the stream.')
+                        endWith(wasConnected ? 'connectionLost' : 'startFailed')
+                        xPlayer.close()
+                    }, STREAM_RECOVERY_TIMEOUT_MS)
+                }
+            } else if(peer.connectionState !== 'disconnected'){
+                stopRecovery()
+            }
+            if(peer.connectionState === 'failed' && !streamEndRef.current && !disconnectRequestedRef.current){
+                endWith(peerConnected ? 'connectionLost' : 'startFailed')
+                xPlayer.close()
             }
             if(peer.connectionState === 'connected'){
                 peerConnected = true
@@ -380,7 +433,8 @@ function Stream() {
                             return
                         }
                         console.log('ICE Exchange error:', error)
-                        alert(t('errors.ICEExchangeError') + ' ' + JSON.stringify(error))
+                        endWith('startFailed', error)
+                        xPlayer.close()
                     })
                 })
 
@@ -389,7 +443,8 @@ function Stream() {
                     return
                 }
                 console.log('SDP Exchange error:', error)
-                alert(t('errors.SDPExchangeError') + ' ' + JSON.stringify(error))
+                endWith('startFailed', error)
+                xPlayer.close()
             })
         }).catch((error) => {
             if(isUnmounting){
@@ -453,6 +508,9 @@ function Stream() {
                         Ipc.send('streaming', 'sendKeepalive', {
                             sessionId: sessionId,
                         }).then((result) => {
+                            if(isUnmounting){
+                                return
+                            }
                             console.log('StartStream keepalive:', result)
                             const disconnectInfo = parseKeepaliveDisconnect(result)
                             if (disconnectInfo.disconnected) {
@@ -461,7 +519,7 @@ function Stream() {
                                     clearInterval(keepaliveInterval)
                                     keepaliveInterval = undefined
                                 }
-                                connStatus.innerText = disconnectInfo.reason
+                                endWith(causeFromServerReason(disconnectInfo.reason), disconnectInfo.rawReason)
                                 xPlayer.close()
                             }
                         }).catch((error) => {
@@ -490,9 +548,15 @@ function Stream() {
                         stopFollowingPicture = undefined
                     }
                     if(!isUnmounting){
-                        console.log('Client has been disconnected. Returning to prev page.')
-                        onDisconnect()
-                        window.history.back()
+                        const action = actionOnClosed(streamEndRef.current, disconnectRequestedRef.current)
+                        if(action === 'leave'){
+                            console.log('Client has been disconnected. Returning to prev page.')
+                            onDisconnect()
+                            window.history.back()
+                        } else if(action === 'dialog'){
+                            console.log('Stream closed without being asked to. Showing why.')
+                            endWith('connectionLost')
+                        }
                     }
                 }
             }
@@ -506,6 +570,7 @@ function Stream() {
             iceSignal.cancelled = true
             stopFrameWatch()
             peer?.removeEventListener?.('connectionstatechange', peerStateHandler)
+            clearRecoveryTimer()
             reportLaunch('aborted')
             xPlayer.getEventBus().removeListener?.('connectionstate', connectionStateHandler)
 
@@ -771,10 +836,38 @@ function Stream() {
         }
     }
 
+    /** Ends the stream because of `cause` and shows why. Only the first call counts. */
+    function endWith(cause: StreamEndCause, error?: unknown){
+        if(streamEndRef.current){
+            return
+        }
+        streamEndRef.current = true
+        clearRecoveryTimer()
+        setRecovering(false)
+        onDisconnect()
+        setStreamEnd({ cause, details: formatEndDetails(error) })
+    }
+
+    function clearRecoveryTimer(){
+        if(recoveryTimerRef.current !== undefined){
+            clearTimeout(recoveryTimerRef.current)
+            recoveryTimerRef.current = undefined
+        }
+    }
+
+    /** Starts the same stream again: the page reloads once the old session has been stopped (3 s at most). */
+    function retryStream(){
+        const reload = () => window.location.reload()
+        Promise.race([
+            stopStreamRef.current.catch(() => undefined),
+            new Promise((resolve) => setTimeout(resolve, 3000)),
+        ]).then(reload, reload)
+    }
+
     function onDisconnect(){
         if(sessionId !== '' && !disconnectRequestedRef.current){
             disconnectRequestedRef.current = true
-            Ipc.send('streaming', 'stopStream', {
+            stopStreamRef.current = Ipc.send('streaming', 'stopStream', {
                 sessionId: sessionId,
             }).then((result) => {
                 console.log('Stream stopped:', result)
@@ -812,6 +905,14 @@ function Stream() {
             }} waitingTime={ queueTime } queuePosition={ queuePosition }></StreamPreload> : <StreamPreload onDisconnect={ () => {
                 onDisconnect()
             }} queuePosition={ queuePosition }></StreamPreload> }
+
+            { (recovering && streamEnd === undefined) ? <StreamRecoveringBanner /> : null }
+            { (streamEnd !== undefined) ? <StreamEndDialog
+                cause={ streamEnd.cause }
+                details={ streamEnd.details }
+                onRetry={ retryStream }
+                onLeave={ () => window.history.back() }
+            /> : null }
         </React.Fragment>
     )
 }

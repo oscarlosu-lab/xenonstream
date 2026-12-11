@@ -662,6 +662,18 @@
             "options": "Options",
             "jump": "Sauter"
         },
+        "streamEnd": {
+            "title": "Session terminée",
+            "outOfTime": "Votre temps de jeu dans le cloud pour cette période est épuisé.",
+            "newSession": "La session a été reprise par un autre appareil connecté à votre compte.",
+            "idle": "La session s'est terminée faute d'activité pendant un moment.",
+            "serverEnded": "Les serveurs Xbox ont mis fin à la session.",
+            "connectionLost": "La connexion au stream a été perdue.",
+            "startFailed": "Le stream n'a pas pu démarrer.",
+            "recovering": "Connexion perdue. Tentative de rétablissement…",
+            "retry": "Réessayer",
+            "back": "Retour"
+        },
         "tileOptions": {
             "label": "Options du jeu",
             "play": "Jouer",

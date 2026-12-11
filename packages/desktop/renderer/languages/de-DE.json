@@ -662,6 +662,18 @@
             "options": "Optionen",
             "jump": "Springen"
         },
+        "streamEnd": {
+            "title": "Sitzung beendet",
+            "outOfTime": "Deine Cloud-Spielzeit für diesen Zeitraum ist aufgebraucht.",
+            "newSession": "Die Sitzung wurde von einem anderen Gerät mit deinem Konto übernommen.",
+            "idle": "Die Sitzung wurde wegen längerer Inaktivität beendet.",
+            "serverEnded": "Die Xbox-Server haben die Sitzung beendet.",
+            "connectionLost": "Die Verbindung zum Stream wurde unterbrochen.",
+            "startFailed": "Der Stream konnte nicht gestartet werden.",
+            "recovering": "Verbindung unterbrochen. Wiederherstellung läuft…",
+            "retry": "Erneut versuchen",
+            "back": "Zurück"
+        },
         "tileOptions": {
             "label": "Spieloptionen",
             "play": "Spielen",

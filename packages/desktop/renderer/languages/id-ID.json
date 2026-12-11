@@ -662,6 +662,18 @@
             "options": "Opsi",
             "jump": "Lompat"
         },
+        "streamEnd": {
+            "title": "Sesi berakhir",
+            "outOfTime": "Waktu bermain cloud Anda untuk periode ini sudah habis.",
+            "newSession": "Sesi diambil alih oleh perangkat lain yang masuk ke akun Anda.",
+            "idle": "Sesi berakhir karena tidak ada aktivitas selama beberapa waktu.",
+            "serverEnded": "Server Xbox mengakhiri sesi.",
+            "connectionLost": "Koneksi ke stream terputus.",
+            "startFailed": "Stream tidak dapat dimulai.",
+            "recovering": "Koneksi terputus. Mencoba memulihkan…",
+            "retry": "Coba lagi",
+            "back": "Kembali"
+        },
         "tileOptions": {
             "label": "Opsi game",
             "play": "Main",

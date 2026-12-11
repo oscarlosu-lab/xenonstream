@@ -662,6 +662,18 @@
             "options": "Seçenekler",
             "jump": "Atla"
         },
+        "streamEnd": {
+            "title": "Oturum sona erdi",
+            "outOfTime": "Bu dönem için bulut oyun süreniz doldu.",
+            "newSession": "Oturum, hesabınızla oturum açmış başka bir cihaz tarafından devralındı.",
+            "idle": "Bir süre hiçbir giriş olmadığı için oturum sona erdi.",
+            "serverEnded": "Xbox sunucuları oturumu sonlandırdı.",
+            "connectionLost": "Yayın bağlantısı kesildi.",
+            "startFailed": "Yayın başlatılamadı.",
+            "recovering": "Bağlantı kesildi. Yeniden kurulmaya çalışılıyor…",
+            "retry": "Tekrar dene",
+            "back": "Geri"
+        },
         "tileOptions": {
             "label": "Oyun seçenekleri",
             "play": "Oyna",

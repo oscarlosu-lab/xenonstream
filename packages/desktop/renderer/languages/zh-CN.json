@@ -662,6 +662,18 @@
             "options": "选项",
             "jump": "跳转"
         },
+        "streamEnd": {
+            "title": "会话已结束",
+            "outOfTime": "你本周期的云游戏时间已用完。",
+            "newSession": "另一台登录了你账户的设备接管了此会话。",
+            "idle": "由于一段时间内没有操作，会话已结束。",
+            "serverEnded": "Xbox 服务器结束了此会话。",
+            "connectionLost": "与串流的连接已断开。",
+            "startFailed": "无法启动串流。",
+            "recovering": "连接已断开，正在尝试恢复…",
+            "retry": "重试",
+            "back": "返回"
+        },
         "tileOptions": {
             "label": "游戏选项",
             "play": "开始游戏",
