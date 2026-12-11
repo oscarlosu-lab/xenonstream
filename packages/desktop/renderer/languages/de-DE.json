@@ -294,7 +294,9 @@
             "interface": {
                 "title": "Oberfläche",
                 "classicLayout": "Klassisches Layout",
-                "classicLayoutHint": "Vorherige Startseite (nur Konsolen) und separate xCloud-Seite verwenden."
+                "classicLayoutHint": "Vorherige Startseite (nur Konsolen) und separate xCloud-Seite verwenden.",
+                "tvMode": "TV-Modus",
+                "tvModeHint": "Öffnet die App im Vollbild auf der Startseite, wie eine Konsole."
             },
             "kbm": {
                 "title": "Tastatur als Gamepad: Tasten und Maus",
@@ -425,7 +427,9 @@
                 "noGamesFound": "Keine Spiele gefunden",
                 "previousPageBtn": "Seite zurück",
                 "nextPageBtn": "Seite vor",
-                "viewGamePageIcon": "Spielseite anzeigen"
+                "viewGamePageIcon": "Spielseite anzeigen",
+                "buttonsTipTitle": "Die Tasten der Bibliothek haben sich geändert:",
+                "buttonsTipOk": "Verstanden"
             },
             "myConsoles": {
                 "pageTitle": "Meine Konsolen",

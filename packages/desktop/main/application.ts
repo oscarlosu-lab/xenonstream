@@ -297,7 +297,8 @@ export default class Application {
             title: formatInstanceWindowTitle(this._startupFlags.profile, this._startupFlags.consoleId),
             backgroundColor: '#060a0d',
         }
-        if(this._startupFlags.fullscreen === true){
+        const storedSettings = this._store.get('settings', {}) as { ui_tv_mode?: boolean }
+        if(this._startupFlags.fullscreen === true || storedSettings.ui_tv_mode === true){
             windowOptions.fullscreen = true
         }
 

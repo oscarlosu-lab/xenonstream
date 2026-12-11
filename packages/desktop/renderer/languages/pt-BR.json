@@ -294,7 +294,9 @@
             "interface": {
                 "title": "Interface",
                 "classicLayout": "Layout clássico",
-                "classicLayoutHint": "Usar o Início anterior (só consoles) e a página do xCloud separada."
+                "classicLayoutHint": "Usar o Início anterior (só consoles) e a página do xCloud separada.",
+                "tvMode": "Modo TV",
+                "tvModeHint": "Abre o app em tela cheia no Início, como um console."
             },
             "kbm": {
                 "title": "Teclado como controle: teclas e mouse",
@@ -425,7 +427,9 @@
                 "noGamesFound": "Nenhum jogo encontrado",
                 "previousPageBtn": "Página anterior",
                 "nextPageBtn": "Próxima página",
-                "viewGamePageIcon": "Ver página do jogo"
+                "viewGamePageIcon": "Ver página do jogo",
+                "buttonsTipTitle": "Os botões da biblioteca mudaram:",
+                "buttonsTipOk": "Entendi"
             },
             "myConsoles": {
                 "pageTitle": "Meus consoles",

@@ -294,7 +294,9 @@
             "interface": {
                 "title": "Interface",
                 "classicLayout": "Disposition classique",
-                "classicLayoutHint": "Utiliser l’ancien accueil (consoles uniquement) et la page xCloud séparée."
+                "classicLayoutHint": "Utiliser l’ancien accueil (consoles uniquement) et la page xCloud séparée.",
+                "tvMode": "Mode TV",
+                "tvModeHint": "Ouvre l'application en plein écran sur l'accueil, comme une console."
             },
             "kbm": {
                 "title": "Clavier vers manette : touches et souris",
@@ -425,7 +427,9 @@
                 "noGamesFound": "Aucun jeu trouvé",
                 "previousPageBtn": "Page précédente",
                 "nextPageBtn": "Page suivante",
-                "viewGamePageIcon": "Afficher la page du jeu"
+                "viewGamePageIcon": "Afficher la page du jeu",
+                "buttonsTipTitle": "Les boutons de la bibliothèque ont changé :",
+                "buttonsTipOk": "Compris"
             },
             "myConsoles": {
                 "pageTitle": "Mes consoles",

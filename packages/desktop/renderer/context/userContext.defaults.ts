@@ -7,6 +7,10 @@ export const defaultSettings = {
     xcloud_pinned: [''].slice(1),
     // Escape hatch: keep the pre-1.4 consoles-only Home and the separate xCloud page.
     ui_classic_layout: false,
+    // TV mode: the main window opens fullscreen on Home, like a console.
+    ui_tv_mode: false,
+    // Set once the one-time note about the 1.4 library buttons has been dismissed.
+    ui_tip_library_buttons_seen: false,
     video_profiles: [],
     video_codec: 'h264',
     stream_resolution: 0,

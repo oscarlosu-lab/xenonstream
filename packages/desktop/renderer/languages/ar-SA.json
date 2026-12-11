@@ -294,7 +294,9 @@
             "interface": {
                 "title": "الواجهة",
                 "classicLayout": "التخطيط الكلاسيكي",
-                "classicLayoutHint": "استخدم الشاشة الرئيسية السابقة (الأجهزة فقط) وصفحة xCloud المنفصلة."
+                "classicLayoutHint": "استخدم الشاشة الرئيسية السابقة (الأجهزة فقط) وصفحة xCloud المنفصلة.",
+                "tvMode": "وضع التلفاز",
+                "tvModeHint": "افتح التطبيق بملء الشاشة على الصفحة الرئيسية، مثل جهاز الألعاب."
             },
             "kbm": {
                 "title": "لوحة المفاتيح كذراع تحكم: المفاتيح والفأرة",
@@ -425,7 +427,9 @@
                 "noGamesFound": "لم يتم العثور على ألعاب",
                 "previousPageBtn": "الصفحة السابقة",
                 "nextPageBtn": "الصفحة التالية",
-                "viewGamePageIcon": "عرض صفحة اللعبة"
+                "viewGamePageIcon": "عرض صفحة اللعبة",
+                "buttonsTipTitle": "تغيّرت أزرار المكتبة:",
+                "buttonsTipOk": "حسنًا"
             },
             "myConsoles": {
                 "pageTitle": "أجهزتي",

@@ -294,7 +294,9 @@
             "interface": {
                 "title": "Arayüz",
                 "classicLayout": "Klasik düzen",
-                "classicLayoutHint": "Önceki Ana sayfayı (yalnızca konsollar) ve ayrı xCloud sayfasını kullan."
+                "classicLayoutHint": "Önceki Ana sayfayı (yalnızca konsollar) ve ayrı xCloud sayfasını kullan.",
+                "tvMode": "TV modu",
+                "tvModeHint": "Uygulamayı bir konsol gibi Ana Sayfa'da tam ekran açar."
             },
             "kbm": {
                 "title": "Klavyeden oyun kumandasına: tuşlar ve fare",
@@ -425,7 +427,9 @@
                 "noGamesFound": "Oyun bulunamadı",
                 "previousPageBtn": "Önceki sayfa",
                 "nextPageBtn": "Sonraki sayfa",
-                "viewGamePageIcon": "Oyun sayfasını görüntüle"
+                "viewGamePageIcon": "Oyun sayfasını görüntüle",
+                "buttonsTipTitle": "Kitaplık düğmeleri değişti:",
+                "buttonsTipOk": "Anladım"
             },
             "myConsoles": {
                 "pageTitle": "Konsollarım",

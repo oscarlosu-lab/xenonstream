@@ -294,7 +294,9 @@
             "interface": {
                 "title": "界面",
                 "classicLayout": "经典布局",
-                "classicLayoutHint": "使用之前的主页（仅主机）和单独的 xCloud 页面。"
+                "classicLayoutHint": "使用之前的主页（仅主机）和单独的 xCloud 页面。",
+                "tvMode": "电视模式",
+                "tvModeHint": "像主机一样，以全屏方式在主页打开应用。"
             },
             "kbm": {
                 "title": "键盘映射为手柄：按键和鼠标",
@@ -425,7 +427,9 @@
                 "noGamesFound": "没有找到游戏",
                 "previousPageBtn": "上一页",
                 "nextPageBtn": "下一页",
-                "viewGamePageIcon": "查看游戏页面"
+                "viewGamePageIcon": "查看游戏页面",
+                "buttonsTipTitle": "游戏库按键已更改：",
+                "buttonsTipOk": "知道了"
             },
             "myConsoles": {
                 "pageTitle": "我的主机",

@@ -294,7 +294,9 @@
             "interface": {
                 "title": "Interface",
                 "classicLayout": "Classic layout",
-                "classicLayoutHint": "Use the previous Home (consoles only) and the separate xCloud page."
+                "classicLayoutHint": "Use the previous Home (consoles only) and the separate xCloud page.",
+                "tvMode": "TV mode",
+                "tvModeHint": "Open the app fullscreen on Home, like a console."
             },
             "kbm": {
                 "title": "Keyboard to Gamepad: keys and mouse",
@@ -425,7 +427,9 @@
                 "noGamesFound": "No games found",
                 "previousPageBtn": "Previous Page",
                 "nextPageBtn": "Next Page",
-                "viewGamePageIcon": "View game page"
+                "viewGamePageIcon": "View game page",
+                "buttonsTipTitle": "Library buttons have changed:",
+                "buttonsTipOk": "Got it"
             },
             "myConsoles": {
                 "pageTitle": "My Consoles",

@@ -294,7 +294,9 @@
             "interface": {
                 "title": "インターフェイス",
                 "classicLayout": "クラシック レイアウト",
-                "classicLayoutHint": "以前のホーム (本体のみ) と別ページの xCloud を使います。"
+                "classicLayoutHint": "以前のホーム (本体のみ) と別ページの xCloud を使います。",
+                "tvMode": "TV モード",
+                "tvModeHint": "コンソールのように、ホームを全画面で開きます。"
             },
             "kbm": {
                 "title": "キーボードをゲームパッドに：キーとマウス",
@@ -425,7 +427,9 @@
                 "noGamesFound": "ゲームが見つかりません",
                 "previousPageBtn": "前のページ",
                 "nextPageBtn": "次のページ",
-                "viewGamePageIcon": "ゲームのページを表示"
+                "viewGamePageIcon": "ゲームのページを表示",
+                "buttonsTipTitle": "ライブラリのボタン操作が変わりました:",
+                "buttonsTipOk": "OK"
             },
             "myConsoles": {
                 "pageTitle": "マイ コンソール",

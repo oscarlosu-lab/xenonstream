@@ -294,7 +294,9 @@
             "interface": {
                 "title": "인터페이스",
                 "classicLayout": "클래식 레이아웃",
-                "classicLayoutHint": "이전 홈(본체만)과 별도 xCloud 페이지를 사용합니다."
+                "classicLayoutHint": "이전 홈(본체만)과 별도 xCloud 페이지를 사용합니다.",
+                "tvMode": "TV 모드",
+                "tvModeHint": "콘솔처럼 홈 화면을 전체 화면으로 엽니다."
             },
             "kbm": {
                 "title": "키보드를 게임패드로: 키와 마우스",
@@ -425,7 +427,9 @@
                 "noGamesFound": "게임을 찾을 수 없음",
                 "previousPageBtn": "이전 페이지",
                 "nextPageBtn": "다음 페이지",
-                "viewGamePageIcon": "게임 페이지 보기"
+                "viewGamePageIcon": "게임 페이지 보기",
+                "buttonsTipTitle": "라이브러리 버튼이 변경되었습니다:",
+                "buttonsTipOk": "확인"
             },
             "myConsoles": {
                 "pageTitle": "내 콘솔",

@@ -294,7 +294,9 @@
             "interface": {
                 "title": "Interfejs",
                 "classicLayout": "Klasyczny układ",
-                "classicLayoutHint": "Używaj poprzedniego ekranu głównego (tylko konsole) i osobnej strony xCloud."
+                "classicLayoutHint": "Używaj poprzedniego ekranu głównego (tylko konsole) i osobnej strony xCloud.",
+                "tvMode": "Tryb TV",
+                "tvModeHint": "Otwiera aplikację na pełnym ekranie na stronie głównej, jak konsolę."
             },
             "kbm": {
                 "title": "Klawiatura jako pad: klawisze i mysz",
@@ -425,7 +427,9 @@
                 "noGamesFound": "Nie znaleziono gier",
                 "previousPageBtn": "Poprzednia Strona",
                 "nextPageBtn": "Następna Strona",
-                "viewGamePageIcon": "Wyświetl stronę gry"
+                "viewGamePageIcon": "Wyświetl stronę gry",
+                "buttonsTipTitle": "Przyciski biblioteki zostały zmienione:",
+                "buttonsTipOk": "Rozumiem"
             },
             "myConsoles": {
                 "pageTitle": "Moje Konsole",

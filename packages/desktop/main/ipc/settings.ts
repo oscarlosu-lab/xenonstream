@@ -9,7 +9,14 @@ export default class IpcSettings extends IpcBase {
             // Check for changes which we need to take action on
             // const settings = this._application._store.get('settings', defaultSettings) as Object
             // const prevSettings = {...defaultSettings, ...settings}
+            const prevSettings = {...defaultSettings, ...(this._application._store.get('settings', {}) as object)}
             const newSettings = {...defaultSettings, ...args}
+
+            // TV mode applies at once, but only when the setting itself changes (F11 and stream fullscreen stay untouched)
+            if (prevSettings.ui_tv_mode !== newSettings.ui_tv_mode) {
+                const win = this._application._mainWindow
+                if (win && !win.isDestroyed()) win.setFullScreen(newSettings.ui_tv_mode === true)
+            }
 
             // Perform save
             this._application._store.set('settings', newSettings)

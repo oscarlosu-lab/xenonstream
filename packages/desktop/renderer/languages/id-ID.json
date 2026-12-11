@@ -294,7 +294,9 @@
             "interface": {
                 "title": "Antarmuka",
                 "classicLayout": "Tata letak klasik",
-                "classicLayoutHint": "Gunakan Beranda sebelumnya (hanya konsol) dan halaman xCloud terpisah."
+                "classicLayoutHint": "Gunakan Beranda sebelumnya (hanya konsol) dan halaman xCloud terpisah.",
+                "tvMode": "Mode TV",
+                "tvModeHint": "Buka aplikasi dalam layar penuh di Beranda, seperti konsol."
             },
             "kbm": {
                 "title": "Keyboard ke gamepad: tombol dan mouse",
@@ -425,7 +427,9 @@
                 "noGamesFound": "Tidak ada game ditemukan",
                 "previousPageBtn": "Halaman Sebelumnya",
                 "nextPageBtn": "Halaman Berikutnya",
-                "viewGamePageIcon": "Lihat halaman game"
+                "viewGamePageIcon": "Lihat halaman game",
+                "buttonsTipTitle": "Tombol pustaka telah berubah:",
+                "buttonsTipOk": "Mengerti"
             },
             "myConsoles": {
                 "pageTitle": "Konsol Saya",

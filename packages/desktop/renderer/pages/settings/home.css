@@ -26,8 +26,11 @@ div#component_settings_sidebar_content ul.kv-list li {
 
 div#component_settings_sidebar_content label {
     font-weight: 600;
-    min-width: 250px;
-    padding-right: 16px;
+    min-width: min(250px, 100%);
+    max-width: 100%;
+    box-sizing: border-box;
+    padding-inline-end: 16px;
+    overflow-wrap: anywhere;
     display: inline-block;
     color: #e2e8f0;
 }
@@ -41,7 +44,9 @@ div#component_settings_sidebar_content select {
     outline: none;
     color: #f8fafc;
     margin-right: 10px;
-    min-width: 200px;
+    min-width: min(200px, 100%);
+    max-width: 100%;
+    box-sizing: border-box;
 }
 
 div#component_settings_sidebar_content select:focus {

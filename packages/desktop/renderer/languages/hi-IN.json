@@ -294,7 +294,9 @@
             "interface": {
                 "title": "इंटरफ़ेस",
                 "classicLayout": "क्लासिक लेआउट",
-                "classicLayoutHint": "पिछला होम (केवल कंसोल) और अलग xCloud पेज इस्तेमाल करें।"
+                "classicLayoutHint": "पिछला होम (केवल कंसोल) और अलग xCloud पेज इस्तेमाल करें।",
+                "tvMode": "TV मोड",
+                "tvModeHint": "ऐप को कंसोल की तरह होम पर फ़ुल स्क्रीन में खोलें।"
             },
             "kbm": {
                 "title": "कीबोर्ड से गेमपैड: कुंजियाँ और माउस",
@@ -425,7 +427,9 @@
                 "noGamesFound": "कोई गेम नहीं मिला",
                 "previousPageBtn": "पिछला पृष्ठ",
                 "nextPageBtn": "अगला पृष्ठ",
-                "viewGamePageIcon": "गेम पृष्ठ देखें"
+                "viewGamePageIcon": "गेम पृष्ठ देखें",
+                "buttonsTipTitle": "लाइब्रेरी के बटन बदल गए हैं:",
+                "buttonsTipOk": "ठीक है"
             },
             "myConsoles": {
                 "pageTitle": "मेरे कंसोल",

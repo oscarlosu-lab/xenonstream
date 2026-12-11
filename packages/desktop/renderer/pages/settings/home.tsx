@@ -155,6 +155,21 @@ function SettingsHome() {
                         </label>
                     </p>
                     <p style={{ fontSize: 14, opacity: 0.75 }}>{t('settings.interface.classicLayoutHint')}</p>
+                    <p>
+                        <label>
+                            <input
+                                type='checkbox'
+                                checked={settings.ui_tv_mode === true}
+                                onChange={(e) => {
+                                    setSettings({
+                                        ...settings,
+                                        ui_tv_mode: e.target.checked,
+                                    })
+                                }}
+                            />&nbsp; {t('settings.interface.tvMode')}
+                        </label>
+                    </p>
+                    <p style={{ fontSize: 14, opacity: 0.75 }}>{t('settings.interface.tvModeHint')}</p>
                 </Card>
 
                 <Card>

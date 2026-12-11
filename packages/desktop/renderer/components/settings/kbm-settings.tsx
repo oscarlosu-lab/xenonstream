@@ -64,8 +64,11 @@ function downloadText(name: string, text: string) {
     setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
+// Built with RegExp(): the renderer tsconfig targets ES5, which rejects the u flag in a literal (Chromium supports it).
+const UNSAFE_FILENAME_CHARS = new RegExp('[^\\p{L}\\p{N}_-]+', 'gu')
+
 function fileName(name: string): string {
-    return (name.replace(/[^\p{L}\p{N}_-]+/gu, '-').replace(/^-+|-+$/g, '') || 'preset') + '.json'
+    return (name.replace(UNSAFE_FILENAME_CHARS, '-').replace(/^-+|-+$/g, '') || 'preset') + '.json'
 }
 
 export default function KbmSettings() {

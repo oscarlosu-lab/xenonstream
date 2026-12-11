@@ -294,7 +294,9 @@
             "interface": {
                 "title": "Interfaccia",
                 "classicLayout": "Layout classico",
-                "classicLayoutHint": "Usa la Home precedente (solo console) e la pagina xCloud separata."
+                "classicLayoutHint": "Usa la Home precedente (solo console) e la pagina xCloud separata.",
+                "tvMode": "Modalità TV",
+                "tvModeHint": "Apre l'app a schermo intero sulla Home, come una console."
             },
             "kbm": {
                 "title": "Tastiera come controller: tasti e mouse",
@@ -425,7 +427,9 @@
                 "noGamesFound": "Nessun gioco trovato",
                 "previousPageBtn": "Pagina precedente",
                 "nextPageBtn": "Pagina successiva",
-                "viewGamePageIcon": "Visualizza la pagina del gioco"
+                "viewGamePageIcon": "Visualizza la pagina del gioco",
+                "buttonsTipTitle": "I pulsanti della raccolta sono cambiati:",
+                "buttonsTipOk": "Ho capito"
             },
             "myConsoles": {
                 "pageTitle": "Le mie console",

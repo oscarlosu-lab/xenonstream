@@ -8,6 +8,7 @@ import GameTitleDynamic from '../../components/ui/game/titledynamic'
 import BreadcrumbBar from '../../components/ui/breadcrumbbar'
 import Button from '../../components/ui/button'
 import CatalogFilterBar from '../../components/xcloud/catalogFilterBar'
+import LibraryButtonsTip from '../../components/xcloud/libraryButtonsTip'
 import { useQuery } from 'react-query'
 import { useTranslation } from 'react-i18next'
 import { catalogGridKey, CategoryCount, OwnershipFilter } from '../../../shared/catalogFilters'
@@ -171,6 +172,8 @@ function xCloudLibrary() {
                     }}
                 />
             </h2>
+
+            <LibraryButtonsTip />
 
             <CatalogFilterBar
                 categories={ categories }

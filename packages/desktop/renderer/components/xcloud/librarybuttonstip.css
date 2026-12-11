@@ -1,0 +1,24 @@
+/* One-time note about the library buttons, shown above the filters */
+.component_library_buttons_tip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 18px;
+    margin: 0 20px 12px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid rgba(34, 211, 238, 0.35);
+    background: rgba(9, 17, 24, 0.85);
+    color: #e2e8f0;
+    font-size: 14px;
+}
+
+.component_library_buttons_tip_item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.component_library_buttons_tip .btn {
+    margin-inline-start: auto;
+}
