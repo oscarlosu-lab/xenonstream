@@ -3931,11 +3931,6 @@ electron-publish@26.18.0:
     lazy-val "^1.0.5"
     mime "^2.5.2"
 
-electron-serve@^3.0.0:
-  version "3.0.1"
-  resolved "https://registry.yarnpkg.com/electron-serve/-/electron-serve-3.0.1.tgz#e63a94a02852e3549559ebd598e4e8393281c32c"
-  integrity sha512-o40R/CfuxT4ccpD3kK2enFghd2jgXSgI02l4p51f8f2clXC4GPKpi0JQUn1FSRGrIHWH8fjdPlRsznEyItDPLg==
-
 electron-store@^12.0.0:
   version "12.0.0"
   resolved "https://registry.yarnpkg.com/electron-store/-/electron-store-12.0.0.tgz#5200fb5e7bdc424fde5229eaf9e1a1e9ff2c980f"
