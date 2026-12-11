@@ -1,5 +1,4 @@
 import { app as ElectronApp, BrowserWindow, dialog, ipcMain, shell } from 'electron'
-import serve from 'electron-serve'
 import Store from 'electron-store'
 import { randomUUID } from 'crypto'
 import Debug from 'debug'
@@ -10,6 +9,7 @@ import { parseSafeExternalUrl } from './helpers/externalUrl'
 import { registerGyroHidPermissions } from './helpers/hidPermissions'
 import { formatInstanceWindowTitle, parseStartupFlags, resolveInstanceUserDataPath, StartupFlags } from './helpers/instanceProfile'
 import { setMainLanguage } from './helpers/i18n'
+import { serveAppDirectory } from './helpers/appProtocol'
 import Authentication from './authentication'
 import Ipc from './ipc'
 import WebUI from './webui'
@@ -163,13 +163,13 @@ export default class Application {
 
     loadApplicationDefaults(){
         if(this._isProduction === true && this._isCi === false) {
-            serve({ directory: 'app' })
+            serveAppDirectory('app')
 
         } else if(this._isCi === true) {
             this._store.delete('user')
             this._store.delete('auth')
 
-            serve({ directory: 'app' })
+            serveAppDirectory('app')
         }
 
         ElectronApp.whenReady().then(() => {
