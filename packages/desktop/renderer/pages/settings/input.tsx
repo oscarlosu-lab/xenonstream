@@ -4,9 +4,9 @@ import Head from 'next/head'
 import SettingsSidebar from '../../components/settings/sidebar'
 import Card from '../../components/ui/card'
 import Button from '../../components/ui/button'
+import KbmSettings from '../../components/settings/kbm-settings'
 
 import { useSettings } from '../../context/userContext'
-import { STICK_KEYS } from '../../lib/stickkeys'
 import { MOUSE_SENSITIVITY_MAX, MOUSE_SENSITIVITY_MIN, normalizeMouseSensitivity } from '../../lib/mousesensitivity'
 import { defaultSettings } from '../../context/userContext.defaults'
 import { REMAPPABLE_BUTTONS, RemappableButton, sanitizeButtonRemap } from '../../../shared/gamepadRemap'
@@ -17,84 +17,6 @@ import { clampVibrationStrength, testGamepadVibration } from '../../lib/gamepadd
 import { GyroDeviceStatus, requestGyroHidController } from '../../lib/gyroService'
 
 import { useTranslation } from 'react-i18next'
-
-function invert(obj) {
-    const new_obj = {}
-    for (const prop in obj) {
-        new_obj[obj[prop]] = prop
-    }
-    return new_obj
-}
-
-function KeySettings({keyConfigs, setKeyConfig}) {
-    const { t } = useTranslation()
-    const mappableButtons = ['DPadUp', 'DPadDown', 'DPadLeft', 'DPadRight', 'A', 'B', 'X', 'Y', 'View', 'Menu', 'Nexus', 'LeftShoulder', 'RightShoulder', 'LeftTrigger', 'RightTrigger', 'LeftThumb', 'RightThumb', ...STICK_KEYS]
-    // console.log('KEYS:', keyConfigs, mappableButtons)
-    keyConfigs = invert(keyConfigs)
-    return <div>
-        {
-            mappableButtons.map(
-                (btn:string) => {
-                    let fullBtnText = ''
-
-                    switch(btn){
-                        case 'DPadUp':
-                            fullBtnText = t('settings.input.dPadUp')
-                            break
-                        case 'DPadDown':
-                            fullBtnText = t('settings.input.dPadDown')
-                            break
-                        case 'DPadLeft':
-                            fullBtnText = t('settings.input.dPadLeft')
-                            break
-                        case 'DPadRight':
-                            fullBtnText = t('settings.input.dPadRight')
-                            break
-                        case 'LeftShoulder':
-                            fullBtnText = t('settings.input.leftShoulder')
-                            break
-                        case 'RightShoulder':
-                            fullBtnText = t('settings.input.rightShoulder')
-                            break
-                        case 'LeftTrigger':
-                            fullBtnText = t('settings.input.leftTrigger')
-                            break
-                        case 'RightTrigger':
-                            fullBtnText = t('settings.input.rightTrigger')
-                            break
-                        case 'LeftThumb':
-                            fullBtnText = t('settings.input.leftThumb')
-                            break
-                        case 'RightThumb':
-                            fullBtnText = t('settings.input.rightThumb')
-                            break
-                        case 'View':
-                            fullBtnText = t('settings.input.view')
-                            break
-                        case 'Menu':
-                            fullBtnText = t('settings.input.menu')
-                            break
-                        case 'Nexus':
-                            fullBtnText = t('settings.input.nexus')
-                            break
-                        default:
-                            // The directions of the sticks have one string each: leftStickUp, rightStickLeft, ...
-                            fullBtnText = STICK_KEYS.includes(btn) ? t(`settings.input.${btn.charAt(0).toLowerCase()}${btn.slice(1)}`) : btn
-                            break
-                    }
-
-                    return <p key={btn}>
-                        <label>{fullBtnText}</label>
-                        <label style={{minWidth: 0, display: 'flex', alignItems: 'center', gap: '8px'}}>
-                            <input type='text' className='text' onKeyUp={(e) => setKeyConfig(btn, e)} readOnly value={keyConfigs[btn] ?? t('settings.input.none')}/>
-                            { keyConfigs[btn] !== undefined ? <Button label={<i className="fa-solid fa-xmark"></i>} title={t('settings.input.none')} className='btn-small' onClick={() => setKeyConfig(btn, { key: 'Escape', target: { blur: () => undefined } })}></Button> : '' }
-                        </label>
-                    </p>
-                }
-            )
-        }
-    </div>
-}
 
 // Chromium may expose no actuator (undefined, not null) and newer versions list `effects` instead of `type`.
 function rumbleLabel(actuator: unknown, notSupported: string): string {
@@ -109,8 +31,6 @@ function SettingsInput() {
     const { settings, setSettings} = useSettings()
     const [ controllerPing, setControllerPing] = React.useState(0)
     const [ gyroStatus, setGyroStatus ] = React.useState<GyroDeviceStatus | null>(null)
-
-    const [controllerKeys, setControllerKeys] = React.useState(settings.input_mousekeyboard_config)
 
     const { t } = useTranslation()
 
@@ -210,35 +130,9 @@ function SettingsInput() {
         })
     }
 
-    function setKeyConfig(button:string, event) {
-        let ckeys = controllerKeys
-        if(ckeys === undefined) {
-            ckeys = {} as any
-        }
-
-
-        for (const ckeysKey of Object.keys(ckeys)) {
-            if(ckeys[ckeysKey] === button) delete ckeys[ckeysKey]
-        }
-
-        if (event.key !== 'Escape')
-            ckeys[event.key] = button
-
-        setControllerKeys(ckeys)
-
-        event.target.blur()
-
-        setSettings({
-            ...settings,
-            input_mousekeyboard_config: ckeys,
-        })
-    }
-
     function resetDefaults(){
         if(!confirm(t('settings.common.resetDefaultsConfirm'))) return
 
-        const cfg = { ...defaultSettings.input_mousekeyboard_config }
-        setControllerKeys(cfg)
         setSettings({
             ...settings,
             controller_vibration: defaultSettings.controller_vibration,
@@ -259,7 +153,12 @@ function SettingsInput() {
             input_gyro_smoothing: defaultSettings.input_gyro_smoothing,
             input_gyro_invert_x: defaultSettings.input_gyro_invert_x,
             input_gyro_invert_y: defaultSettings.input_gyro_invert_y,
-            input_mousekeyboard_config: cfg,
+            input_kbm_mouse: defaultSettings.input_kbm_mouse,
+            input_kbm_mouse_sensitivity: defaultSettings.input_kbm_mouse_sensitivity,
+            input_kbm_invert_y: defaultSettings.input_kbm_invert_y,
+            input_kbm_default_preset: defaultSettings.input_kbm_default_preset,
+            input_kbm_autoselect: defaultSettings.input_kbm_autoselect,
+            input_kbm_native_hint: defaultSettings.input_kbm_native_hint,
         })
     }
 
@@ -610,8 +509,7 @@ function SettingsInput() {
                 </Card>
 
                 <Card hidden={ !keyboardToGamepad }>
-                    <h1>{t('settings.input.keyboardMappingsTitle')}</h1>
-                    <KeySettings keyConfigs={controllerKeys} setKeyConfig={setKeyConfig} />
+                    <KbmSettings />
                 </Card>
 
                 <p style={{ textAlign: 'right' }}>

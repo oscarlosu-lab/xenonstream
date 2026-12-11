@@ -54,6 +54,18 @@ Download the latest release from [GitHub Releases](https://github.com/oscarlosu-
 | `Esc` (M&K pointer lock) | Press Xbox Home (Nexus) button |
 | `Shift + Esc` (M&K pointer lock) | Send `Esc` key to the game |
 | `N`, `V`, `M`, `A/B/X/Y`, `[` `]`, `-` `=` | Default Keyboard-to-Gamepad bindings (configurable in *Settings → Input*) |
+| `Ctrl + Shift + K` (Keyboard to Gamepad) | Hold: show the key bindings. Tap: pin them, free the mouse and pick a preset |
+| `Ctrl + .` (Keyboard to Gamepad) | Switch to the next keyboard preset |
+
+### Mouse on a stick (Keyboard to Gamepad)
+
+With *Settings → Input → Mouse moves the right stick* on, a click on the stream captures the mouse and its movement drives the right stick (or the left stick in steering presets). Genre presets pick the bindings; built-in presets are read-only, so make a copy to edit one.
+
+- **`Esc` releases the mouse.** In this mode `Esc` belongs to the pointer capture, not the game, and does not press the Xbox button. Click the stream again to capture the mouse.
+- **Full screen:** leaving full screen with `Esc` releases the mouse first, and a second `Esc` leaves full screen.
+- **Stream menu and pinned overlay:** opening either releases the mouse and every held key, so nothing stays pressed in the game.
+- **Cloud games with their own mouse and keyboard support:** XenonStream offers to use the game's own support instead (once per game). The choice takes effect the next time the game starts, because the input mode is fixed when the stream starts. The global *Mouse & Keyboard* option always uses the game's own support.
+
 
 ---
 

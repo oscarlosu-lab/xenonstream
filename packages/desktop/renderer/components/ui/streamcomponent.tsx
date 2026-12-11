@@ -6,6 +6,7 @@ import Loader from './loader'
 import Card from './card'
 import StreamDebug from './stream-debug'
 import StreamFpsOverlay from './stream-fps-overlay'
+import KbmLayer from './kbm-layer'
 import Ipc from '../../lib/ipc'
 import AudioDeviceSelect from './audiodeviceselect'
 import TouchOverlay from './touchoverlay'
@@ -48,7 +49,8 @@ function StreamComponent({
 }: StreamComponentProps) {
     const { t } = useTranslation()
     const { settings, setSettings } = useSettings()
-    const mouseKeyboard = settings.input_mousekeyboard === true
+    // The mode the player was started with: the global setting or the choice for this game
+    const mouseKeyboard = (xPlayer as any)?._config?.input_mousekeyboard === true || settings.input_mousekeyboard === true
     const hintUntil = React.useRef(0)
     const audioDevices = useAudioDevices()
 
@@ -559,6 +561,8 @@ function StreamComponent({
                         onPositionChange={(pos) => setSettings({ ...settings, stream_fps_overlay_pos: pos })}
                     />
                 ) : null }
+
+                <KbmLayer xPlayer={ xPlayer } streamMenuOpen={ streamMenuOpen } />
 
                 <div id="component_streamcomponent_loader">
                     <Card className='padbottom'>

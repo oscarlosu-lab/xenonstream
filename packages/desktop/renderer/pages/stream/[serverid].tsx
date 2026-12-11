@@ -13,6 +13,7 @@ import { normalizeMenuShortcutPreset } from '../../../shared/gamepadShortcut'
 import { sanitizeGyroConfig } from '../../../shared/gyroProcessor'
 import { setMouseSensitivity } from '../../lib/mousesensitivitypatch'
 import { applyKeyboardSticks } from '../../lib/keyboardsticks'
+import { streamFromServerId, streamUsesNativeMouseKeyboard } from '../../../shared/kbmPresets'
 import { applyEscapeAsHome, pressHomeButton } from '../../lib/escapekey'
 import { applyRemoteOfferErrorHandling, applySystemUiSupport, clearSystemUiOverlays, SYSTEM_UI_CAPABILITIES } from '../../lib/systemui'
 import { applyLowLatencyReceivers, filterIceCandidates, followConsolePicture, logIceList, logSelectedIcePath, logStreamPath, waitForIceToSend } from '../../lib/streamPath'
@@ -129,6 +130,8 @@ function Stream() {
                     markLaunch('player-create')
 
                     // Start xPlayer interface
+                    // Native mouse and keyboard: the global setting, or the user's choice for this cloud game
+                    const nativeMouseKeyboard = streamUsesNativeMouseKeyboard(settings.input_mousekeyboard === true, settings.input_kbm_native_titles, streamFromServerId(router.query.serverid))
                     setMouseSensitivity(settings.input_mouse_sensitivity)
                     applyKeyboardSticks()
                     applySystemUiSupport()
@@ -137,8 +140,8 @@ function Stream() {
                     setxPlayer(new xCloudPlayer('streamComponent', {
                         ui_systemui: SYSTEM_UI_CAPABILITIES,
                         input_touch: settings.input_touch || false,
-                        input_mousekeyboard: settings.input_mousekeyboard || false,
-                        input_legacykeyboard: !(settings.input_newgamepad || settings.input_mousekeyboard),
+                        input_mousekeyboard: nativeMouseKeyboard,
+                        input_legacykeyboard: !(settings.input_newgamepad || nativeMouseKeyboard),
                         input_driver: new CompactGamepadDriver({
                             localCoopEnabled: Boolean(settings.input_local_coop),
                             buttonRemap: settings.input_gamepad_remap,

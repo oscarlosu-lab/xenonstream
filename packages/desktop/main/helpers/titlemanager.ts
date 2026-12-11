@@ -254,6 +254,11 @@ export default class TitleManager {
         return this._http.get('catalog.gamepass.com', '/sigls/v2?id=f13cf6b4-57e6-4459-89df-6aec18cf0538&market=US&language=en-US')
     }
 
+    // Store list of the cloud games that support a mouse and keyboard natively
+    getMouseKeyboardTitles(){
+        return this._http.get('catalog.gamepass.com', '/sigls/v2?id=3aa7a358-f15b-476b-af7e-134a250c08a0&market=US&language=en-US')
+    }
+
     populateTitleInfo(titleInfo:Record<string, titleInfoArgs> | titleInfoArgs[]){
         for(const entry of Object.values(titleInfo)){
             const product = extractProductDetails(entry)
