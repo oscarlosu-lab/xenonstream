@@ -15,7 +15,8 @@ import { setMouseSensitivity } from '../../lib/mousesensitivitypatch'
 import { applyKeyboardSticks } from '../../lib/keyboardsticks'
 import { applyEscapeAsHome, pressHomeButton } from '../../lib/escapekey'
 import { applyRemoteOfferErrorHandling, applySystemUiSupport, clearSystemUiOverlays, SYSTEM_UI_CAPABILITIES } from '../../lib/systemui'
-import { applyLowLatencyReceivers, filterIceCandidates, followConsolePicture, logIceList, logSelectedIcePath, logStreamPath, waitForLocalIce } from '../../lib/streamPath'
+import { applyLowLatencyReceivers, filterIceCandidates, followConsolePicture, logIceList, logSelectedIcePath, logStreamPath, waitForIceToSend } from '../../lib/streamPath'
+import { beginLaunch, earlyIceAllowed, legacyLaunchEnabled, markLaunch, recordEarlyIceFailure, reportLaunch, setMainLaunchMarks, watchFirstVideoFrame } from '../../lib/launchTiming'
 import { configureStreamResolution } from '../../lib/streamresolution'
 import { CLARITY_SVG_FILTER_ID, getClaritySharpenKernel, getClarityVideoFilter } from '../../../lib/clarityBoost'
 import { clampSharpness, normalizeUpscalerMode, VideoSizeMode, WebGLVideoUpscaler } from '../../../lib/videoUpscaler'
@@ -32,6 +33,7 @@ function Stream() {
     const [xPlayer, setxPlayer] = React.useState<xCloudPlayer | undefined>(undefined)
     const [sessionId, setSessionId] = React.useState('')
     const [queueTime, setQueueTime] = React.useState(0)
+    const [queuePosition, setQueuePosition] = React.useState(0)
 
     const startingSessionRef = React.useRef(false)
     const disconnectRequestedRef = React.useRef(false)
@@ -62,17 +64,20 @@ function Stream() {
                 return
             }
             startingSessionRef.current = true
+            beginLaunch()
 
             // Stream is not ready yet, lets start it...
             Ipc.send('streaming', 'startStream', {
                 type: streamType,
                 target: serverId,
                 resolution: settings.stream_resolution,
+                legacyLaunch: legacyLaunchEnabled(),
             }).then((result:string) => {
                 if(!isMounted) {
                     return
                 }
                 console.log('StartStream session:', result)
+                markLaunch('session-id-received')
                 disconnectRequestedRef.current = false
                 setSessionId(result)
 
@@ -88,94 +93,127 @@ function Stream() {
             }
         }
 
-        const interval = setInterval(() => {
+        let settled = false
+        let fallbackPoll: ReturnType<typeof setInterval> | undefined
+        let stateListener: any
+
+        const stopWatching = () => {
+            settled = true
+            if(fallbackPoll !== undefined){
+                clearInterval(fallbackPoll)
+                if(streamStateIntervalRef.current === fallbackPoll) {
+                    streamStateIntervalRef.current = undefined
+                }
+                fallbackPoll = undefined
+            }
+            if(stateListener !== undefined){
+                Ipc.removeListener('streaming', stateListener)
+                stateListener = undefined
+            }
+        }
+
+        const handleSession = (session:any) => {
+            if(!isMounted || settled || session === undefined || session === null) {
+                return
+            }
+            setMainLaunchMarks(session.launchMarks)
+
+            switch(session.playerState){
+                case 'pending':
+                    // Waiting for console to start
+                    break
+
+                case 'started':
+                    // Console is ready
+                    stopWatching()
+                    markLaunch('player-create')
+
+                    // Start xPlayer interface
+                    setMouseSensitivity(settings.input_mouse_sensitivity)
+                    applyKeyboardSticks()
+                    applySystemUiSupport()
+                    applyEscapeAsHome()
+                    applyRemoteOfferErrorHandling()
+                    setxPlayer(new xCloudPlayer('streamComponent', {
+                        ui_systemui: SYSTEM_UI_CAPABILITIES,
+                        input_touch: settings.input_touch || false,
+                        input_mousekeyboard: settings.input_mousekeyboard || false,
+                        input_legacykeyboard: !(settings.input_newgamepad || settings.input_mousekeyboard),
+                        input_driver: new CompactGamepadDriver({
+                            localCoopEnabled: Boolean(settings.input_local_coop),
+                            buttonRemap: settings.input_gamepad_remap,
+                            vibrationStrength: settings.controller_vibration_strength,
+                            menuComboPreset: normalizeMenuShortcutPreset(settings.input_menu_shortcut),
+                            gyroConfig: sanitizeGyroConfig(settings),
+                        }),
+                        input_mousekeyboard_config: settings.input_mousekeyboard_config !== undefined ? {
+                            _keymapping: settings.input_mousekeyboard_config,
+                        } : undefined as any,
+                    }))
+                    break
+
+                case 'failed':
+                    // Error
+                    stopWatching()
+                    reportLaunch('failed')
+
+                    if(session.errorDetails.code === 'WNSError' && session.errorDetails.message.includes('WaitingForServerToRegister')){
+                        // Detected the "WaitingForServerToRegister" error. This means the console is not connected to the xbox servers
+                        alert(t('errors.unableToStartStreamSession') + '\n\n' + t('errors.streamErrorResult') + ' ' + session.state + '\n' + t('errors.details') + ' [' + session.errorDetails.code + '] ' + session.errorDetails.message)
+                    } else {
+                        alert(t('errors.streamErrorResult') + ' ' + session.state + '\n' + t('errors.details') + ' [' + session.errorDetails.code + '] ' + session.errorDetails.message)
+                    }
+                    console.log('Full stream error:', session.errorDetails)
+                    onDisconnect()
+                    break
+
+                case 'queued': {
+                    // Waiting in queue
+                    const waitSeconds = session.queue?.waitSeconds ?? session.waitingTimes?.estimatedTotalWaitTimeInSeconds
+                    if(queueTime === 0 && typeof waitSeconds === 'number' && waitSeconds > 0){
+                        setQueueTime(waitSeconds)
+                        console.log('Setting queue to:', waitSeconds)
+                    }
+                    if(typeof session.queue?.position === 'number' && session.queue.position > 0){
+                        setQueuePosition(session.queue.position)
+                    }
+                    break
+                }
+            }
+        }
+
+        const pollState = () => {
             Ipc.send('streaming', 'getPlayerState', {
                 sessionId: sessionId,
             }).then((session:any) => {
-                if(!isMounted) {
-                    return
-                }
-                console.log('Player state:', session)
-
-                switch(session.playerState){
-                    case 'pending':
-                        // Waiting for console to start
-                        break
-
-                    case 'started':
-                        // Console is ready
-                        clearInterval(interval)
-                        if(streamStateIntervalRef.current === interval) {
-                            streamStateIntervalRef.current = undefined
-                        }
-
-                        // Start xPlayer interface
-                        setMouseSensitivity(settings.input_mouse_sensitivity)
-                        applyKeyboardSticks()
-                        applySystemUiSupport()
-                        applyEscapeAsHome()
-                        applyRemoteOfferErrorHandling()
-                        setxPlayer(new xCloudPlayer('streamComponent', {
-                            ui_systemui: SYSTEM_UI_CAPABILITIES,
-                            input_touch: settings.input_touch || false,
-                            input_mousekeyboard: settings.input_mousekeyboard || false,
-                            input_legacykeyboard: !(settings.input_newgamepad || settings.input_mousekeyboard),
-                            input_driver: new CompactGamepadDriver({
-                                localCoopEnabled: Boolean(settings.input_local_coop),
-                                buttonRemap: settings.input_gamepad_remap,
-                                vibrationStrength: settings.controller_vibration_strength,
-                                menuComboPreset: normalizeMenuShortcutPreset(settings.input_menu_shortcut),
-                                gyroConfig: sanitizeGyroConfig(settings),
-                            }),
-                            input_mousekeyboard_config: settings.input_mousekeyboard_config !== undefined ? {
-                                _keymapping: settings.input_mousekeyboard_config,
-                            } : undefined as any,
-                        }))
-                        break
-
-                    case 'failed':
-                        // Error
-                        clearInterval(interval)
-                        if(streamStateIntervalRef.current === interval) {
-                            streamStateIntervalRef.current = undefined
-                        }
-
-                        if(session.errorDetails.code === 'WNSError' && session.errorDetails.message.includes('WaitingForServerToRegister')){
-                            // Detected the "WaitingForServerToRegister" error. This means the console is not connected to the xbox servers
-                            alert(t('errors.unableToStartStreamSession') + '\n\n' + t('errors.streamErrorResult') + ' ' + session.state + '\n' + t('errors.details') + ' [' + session.errorDetails.code + '] ' + session.errorDetails.message)
-                        } else {
-                            alert(t('errors.streamErrorResult') + ' ' + session.state + '\n' + t('errors.details') + ' [' + session.errorDetails.code + '] ' + session.errorDetails.message)
-                        }
-                        console.log('Full stream error:', session.errorDetails)
-                        onDisconnect()
-                        break
-
-                    case 'queued':
-                        // Waiting in queue
-                        // @TODO: Show queue position
-                        if(queueTime === 0){
-                            setQueueTime(session.waitingTimes.estimatedTotalWaitTimeInSeconds)
-                            console.log('Setting queue to:', session.waitingTimes.estimatedTotalWaitTimeInSeconds)
-                        }
-                        break
-                }
-
+                handleSession(session)
             }).catch((error) => {
-                if(!isMounted) {
+                if(!isMounted || settled) {
                     return
                 }
                 alert(t('errors.failedToGetPlayerState') + '\n' + JSON.stringify(error))
             })
-        }, 1000)
+        }
 
-        streamStateIntervalRef.current = interval
+        if(legacyLaunchEnabled()){
+            // Old behaviour (A/B measurements): poll every 1000 ms, no push.
+            fallbackPoll = setInterval(pollState, 1000)
+            streamStateIntervalRef.current = fallbackPoll
+        } else {
+            // Main pushes every state change; the slow poll only covers a missed event.
+            stateListener = Ipc.onAction('streaming', 'onPlayerState', (event, session:any) => {
+                if(session?.id === sessionId){
+                    handleSession(session)
+                }
+            })
+            fallbackPoll = setInterval(pollState, 3000)
+            streamStateIntervalRef.current = fallbackPoll
+            pollState()
+        }
 
         return () => {
             isMounted = false
-            clearInterval(interval)
-            if(streamStateIntervalRef.current === interval) {
-                streamStateIntervalRef.current = undefined
-            }
+            stopWatching()
         }
     }, [router.query.serverid, sessionId, xPlayer])
 
@@ -244,10 +282,47 @@ function Stream() {
             })
         })
 
+        const peer: RTCPeerConnection | undefined = xPlayer._webrtcClient
+        const allowEarlyIce = earlyIceAllowed() && !legacyLaunchEnabled()
+        let usedEarlyIce = false
+        let peerConnected = false
+        const stopFrameWatch = watchFirstVideoFrame(
+            peer,
+            () => xPlayer._videoComponent?._videoRender ?? document.querySelector('#streamComponent video'),
+            () => {
+                if(isUnmounting){
+                    return
+                }
+                markLaunch('first-frame')
+                reportLaunch((legacyLaunchEnabled() ? 'legacy ' : '') + (usedEarlyIce ? 'ok early-ice' : 'ok full-ice'))
+            },
+        )
+        const peerStateHandler = () => {
+            if(isUnmounting || !peer){
+                return
+            }
+            if(peer.connectionState === 'connected'){
+                peerConnected = true
+                markLaunch('ice-connected')
+            } else if(peer.connectionState === 'failed' && !peerConnected){
+                markLaunch('ice-failed')
+                if(usedEarlyIce){
+                    // Next launches gather fully before sending candidates.
+                    recordEarlyIceFailure()
+                    logStreamPath('connection failed after early ICE send; using full ICE gathering on the next launches')
+                }
+                reportLaunch(usedEarlyIce ? 'failed early-ice' : 'failed full-ice')
+            }
+        }
+        peer?.addEventListener?.('connectionstatechange', peerStateHandler)
+
+        markLaunch('offer-start')
         xPlayer.createOffer().then((offer:any) => {
             if(isUnmounting){
                 return
             }
+            const gatheringStartedAt = Date.now()
+            markLaunch('sdp-sent')
             Ipc.send('streaming', 'sendSdp', {
                 sessionId: sessionId,
                 sdp: offer.sdp,
@@ -255,14 +330,17 @@ function Stream() {
                 if(isUnmounting){
                     return
                 }
+                markLaunch('sdp-answered')
                 xPlayer.setRemoteOffer(sdpResult.sdp)
 
-                // Gather candidates (wait for full ICE gathering and prefer UDP on LAN with TCP fallback)
-                waitForLocalIce(xPlayer._webrtcClient, () => xPlayer.getIceCandidates(), 4000, iceSignal).then((iceCandidates) => {
+                // Send candidates once a usable set exists (full gathering after an early-ICE failure); prefer UDP with TCP fallback
+                waitForIceToSend(peer, () => xPlayer.getIceCandidates(), gatheringStartedAt, allowEarlyIce, iceSignal).then((iceSend) => {
                     if(isUnmounting){
                         return
                     }
-                    const { candidates, skippedTcp, usedTcpFallback } = filterIceCandidates(iceCandidates)
+                    usedEarlyIce = iceSend.early
+                    markLaunch('ice-ready')
+                    const { candidates, skippedTcp, usedTcpFallback } = filterIceCandidates(iceSend.candidates)
                     if(skippedTcp > 0){
                         logStreamPath(`skipped ${skippedTcp} tcp candidates so the stream stays on udp`)
                     } else if(usedTcpFallback){
@@ -276,6 +354,7 @@ function Stream() {
                         if(isUnmounting){
                             return
                         }
+                        markLaunch('ice-answered')
                         logIceList('remote', iceResult || [])
                         xPlayer.setIceCandidates(iceResult)
 
@@ -313,6 +392,7 @@ function Stream() {
             const connStatus = document.getElementById('component_streamcomponent_connectionstatus')
             if(connStatus !== null){
                 if(event.state === 'connected'){
+                    markLaunch('connected')
                     connStatus.innerText = t('streamWindow.clientHasBeenDisconnected')
                     const loader = document.getElementById('component_streamcomponent_loader')
                     if(loader !== null){
@@ -409,6 +489,9 @@ function Stream() {
         return () => {
             isUnmounting = true
             iceSignal.cancelled = true
+            stopFrameWatch()
+            peer?.removeEventListener?.('connectionstatechange', peerStateHandler)
+            reportLaunch('aborted')
             xPlayer.getEventBus().removeListener?.('connectionstate', connectionStateHandler)
 
             if(keepaliveInterval !== undefined){
@@ -710,9 +793,9 @@ function Stream() {
                 onSplitPositionChange={ setSplitPosition }
             ></StreamComponent> : (queueTime > 0) ?<StreamPreload onDisconnect={ () => {
                 onDisconnect()
-            }} waitingTime={ queueTime }></StreamPreload> : <StreamPreload onDisconnect={ () => {
+            }} waitingTime={ queueTime } queuePosition={ queuePosition }></StreamPreload> : <StreamPreload onDisconnect={ () => {
                 onDisconnect()
-            }}></StreamPreload> }
+            }} queuePosition={ queuePosition }></StreamPreload> }
         </React.Fragment>
     )
 }

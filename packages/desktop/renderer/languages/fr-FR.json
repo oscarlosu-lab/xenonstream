@@ -384,6 +384,8 @@
             "mouseHint": "Appuyez sur Cmd+Échap pour libérer la souris et afficher la barre",
             "mouseHintHoldEsc": "Maintenez Échap pour libérer la souris et afficher la barre",
             "estimatedWaitingTimeMessage": "Temps d'attente estimé dans la file :",
+            "queuePositionMessage": "Position dans la file d'attente : {{position}}",
+            "launchTimingTitle": "Temps de lancement",
             "timeHours": "h",
             "timeMinutes": "min",
             "timeSeconds": "s",

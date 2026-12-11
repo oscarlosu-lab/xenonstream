@@ -384,6 +384,8 @@
             "mouseHint": "Fareyi serbest bırakıp çubuğu göstermek için Cmd+Esc tuşlarına basın",
             "mouseHintHoldEsc": "Fareyi serbest bırakıp çubuğu göstermek için Esc tuşunu basılı tutun",
             "estimatedWaitingTimeMessage": "Kuyrukta tahmini bekleme süresi:",
+            "queuePositionMessage": "Sıradaki konum: {{position}}",
+            "launchTimingTitle": "Başlatma süreleri",
             "timeHours": "sa",
             "timeMinutes": "dk",
             "timeSeconds": "sn",

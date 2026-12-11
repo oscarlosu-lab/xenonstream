@@ -3,6 +3,7 @@ import Application from '../application'
 import { Address6 } from 'ip-address'
 import { describeIceCandidate } from '../../shared/iceLog'
 import { withTokenRefresh } from './tokenrefresh'
+import { exchangeRetryDelayMs } from '../../shared/streamLaunch'
 
 export interface playResult {
     sessionPath:string;
@@ -31,6 +32,8 @@ export default class xCloudApi {
     _exchangeCounter = 0
     _exchangeUrl = ''
     _currentGame = ''
+    // Old fixed 750 ms retry for 204 answers, for A/B launch measurements
+    _legacyExchangeRetry = false
 
     constructor(application:Application, host:string, token: string, type:'home'|'cloud' = 'home'){
         this._application = application
@@ -52,7 +55,7 @@ export default class xCloudApi {
         return withTokenRefresh(this._application, () => this._post(url, postData, headers))
     }
 
-    _get(url: string, method = 'GET') {
+    _get(url: string, method = 'GET', attempt = 0) {
         return new Promise((resolve, reject) => {
             let responseData = ''
             let settled = false
@@ -86,10 +89,10 @@ export default class xCloudApi {
                         }
 
                         if(response.statusCode === 204){
-                            // We have to retry..
+                            // Not ready yet (SDP/ICE answer): retry, quickly at first
                             setTimeout(() => {
-                                this._get(url, method).then(resolve, reject)
-                            }, 750)
+                                this._get(url, method, attempt + 1).then(resolve, reject)
+                            }, this._legacyExchangeRetry ? 750 : exchangeRetryDelayMs(attempt))
                         } else {
                             resolve(returnData)
                         }

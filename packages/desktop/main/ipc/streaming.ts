@@ -7,6 +7,7 @@ interface startStreamArgs {
     type: string;
     target: string;
     resolution?: number;
+    legacyLaunch?: boolean;
 }
 
 interface sendSdpArgs {
@@ -36,6 +37,13 @@ export default class IpcStreaming extends IpcBase {
         super(application)
 
         this._streamManager = new StreamManager(application)
+        // Push state changes to the renderer as they happen (it keeps a slow poll as a fallback)
+        this._streamManager.setStateListener((session) => {
+            if(!this._application._mainWindow){
+                return
+            }
+            this.send('streaming', { action: 'onPlayerState', id: 0, data: session })
+        })
     }
 
     startStream(args:startStreamArgs){
@@ -52,7 +60,7 @@ export default class IpcStreaming extends IpcBase {
             this._application._ipc._channels.xCloud._recentTitlesLastUpdate = 0
         }
 
-        return this._streamManager.startStream(args.type, args.target, args.resolution)
+        return this._streamManager.startStream(args.type, args.target, args.resolution, args.legacyLaunch === true)
     }
 
     stopStream(args:stopStreamArgs){

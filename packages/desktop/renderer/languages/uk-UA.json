@@ -384,6 +384,8 @@
             "mouseHint": "Натисніть Cmd+Esc, щоб звільнити мишу та показати панель",
             "mouseHintHoldEsc": "Утримуйте Esc, щоб звільнити мишу та показати панель",
             "estimatedWaitingTimeMessage": "Очікуваний час очікування в черзі:",
+            "queuePositionMessage": "Місце в черзі: {{position}}",
+            "launchTimingTitle": "Час запуску",
             "timeHours": "год(ин)",
             "timeMinutes": "хвилин(и)",
             "timeSeconds": "секунд(и)",

@@ -384,6 +384,8 @@
             "mouseHint": "Pulsa Cmd+Esc para liberar el ratón y mostrar la barra",
             "mouseHintHoldEsc": "Mantén pulsada Esc para liberar el ratón y mostrar la barra",
             "estimatedWaitingTimeMessage": "Tiempo estimado de espera en la fila:",
+            "queuePositionMessage": "Posición en la fila: {{position}}",
+            "launchTimingTitle": "Tiempos de inicio",
             "timeHours": "hora(s)",
             "timeMinutes": "minuto(s)",
             "timeSeconds": "segundo(s)",

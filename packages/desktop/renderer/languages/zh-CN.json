@@ -384,6 +384,8 @@
             "mouseHint": "Press Cmd+Esc to free the mouse and show the bar",
             "mouseHintHoldEsc": "Hold Esc to free the mouse and show the bar",
             "estimatedWaitingTimeMessage": "预计排队等待时间：",
+            "queuePositionMessage": "队列位置：{{position}}",
+            "launchTimingTitle": "启动耗时",
             "timeHours": "小时",
             "timeMinutes": "分钟",
             "timeSeconds": "秒",

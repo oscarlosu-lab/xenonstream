@@ -384,6 +384,8 @@
             "mouseHint": "Naciśnij Cmd+Esc, aby uwolnić mysz i pokazać pasek",
             "mouseHintHoldEsc": "Przytrzymaj Esc, aby uwolnić mysz i pokazać pasek",
             "estimatedWaitingTimeMessage": "Szacowany czas oczekiwania w kolejce:",
+            "queuePositionMessage": "Pozycja w kolejce: {{position}}",
+            "launchTimingTitle": "Czasy uruchamiania",
             "timeHours": "godzin(a)",
             "timeMinutes": "minut(a)",
             "timeSeconds": "sekund(a)",

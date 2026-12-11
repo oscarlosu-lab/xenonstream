@@ -252,9 +252,13 @@ describe('Stream integration sanitizers', () => {
         })
 
         let queueCallback: ((event: any, waitingTimes: any) => void) | undefined
+        let playerStateCallback: ((event: any, session: any) => void) | undefined
         mockIpcOnAction.mockImplementation((_channel: string, action: string, cb: any) => {
             if (action === 'onQueue') {
                 queueCallback = cb
+            }
+            if (action === 'onPlayerState') {
+                playerStateCallback = cb
             }
             return { action, index: 0 }
         })
@@ -262,10 +266,15 @@ describe('Stream integration sanitizers', () => {
         const streamMounted = harness.mount(Stream, {})
         await flushMicrotasks()
 
-        jest.advanceTimersByTime(1000)
+        // The first state read is immediate ('pending'); 'started' arrives as a push from main, no 1000 ms poll needed.
+        expect(playerStateCall).toBe(1)
+        expect(playerStateCallback).toBeDefined()
+        playerStateCallback!({}, { id: 'other-session', playerState: 'started' })
         await flushMicrotasks()
-        jest.advanceTimersByTime(1000)
+        expect(createdPlayers).toHaveLength(0)
+        playerStateCallback!({}, { id: 'session-abc', playerState: 'started' })
         await flushMicrotasks()
+        expect(mockIpcRemoveListener).toHaveBeenCalledWith('streaming', { action: 'onPlayerState', index: 0 })
 
         const streamComponentEl = findElementByType(streamMounted.getOutput(), StreamComponent)
         expect(streamComponentEl).toBeDefined()
