@@ -462,7 +462,9 @@
                 "startStreamBtn": "Начать трансляцию",
                 "purchaseRequiredBtn": "Требуется покупка",
                 "released": "Выход:",
-                "screenshotsTitle": "Скриншоты"
+                "screenshotsTitle": "Скриншоты",
+                "viewInStoreBtn": "Открыть в Store",
+                "viewInStoreHint": "Открывает страницу игры в Xbox Store в браузере"
             },
             "page404": {
                 "pageTitle": "Ошибка",

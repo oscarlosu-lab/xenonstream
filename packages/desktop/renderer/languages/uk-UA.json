@@ -462,7 +462,9 @@
                 "startStreamBtn": "Почати трансляцію",
                 "purchaseRequiredBtn": "Потрібна покупка",
                 "released": "Вихід:",
-                "screenshotsTitle": "Знімки екрана"
+                "screenshotsTitle": "Знімки екрана",
+                "viewInStoreBtn": "Відкрити в Store",
+                "viewInStoreHint": "Відкриває сторінку гри в Xbox Store у браузері"
             },
             "page404": {
                 "pageTitle": "Помилка",

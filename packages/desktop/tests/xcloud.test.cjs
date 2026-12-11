@@ -211,6 +211,7 @@ test('tiles and info pages render without metadata and poll only during enrichme
         '../../../components/ui/button': ({ label, disabled }) => React.createElement('button', { disabled }, label),
         '../../../context/userContext': { useSettings: () => ({ settings: { xcloud_pinned: [] }, setSettings() {} }) },
         '../../../../shared/pins': loadModule('shared/pins.ts'),
+        '../../../../shared/storeLink': loadModule('shared/storeLink.ts'),
     }
     const Tile = load('renderer/components/ui/game/titledynamic.tsx', mocks)
     const Info = load('renderer/pages/xcloud/info/[titleid].tsx', mocks)

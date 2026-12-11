@@ -462,7 +462,9 @@
                 "startStreamBtn": "Yayını başlat",
                 "purchaseRequiredBtn": "Satın alma gerekli",
                 "released": "Çıkış:",
-                "screenshotsTitle": "Ekran görüntüleri"
+                "screenshotsTitle": "Ekran görüntüleri",
+                "viewInStoreBtn": "Mağazada gör",
+                "viewInStoreHint": "Oyunun Xbox Mağazası sayfasını tarayıcınızda açar"
             },
             "page404": {
                 "pageTitle": "Hata",

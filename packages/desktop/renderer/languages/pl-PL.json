@@ -462,7 +462,9 @@
                 "startStreamBtn": "Uruchom Strumień",
                 "purchaseRequiredBtn": "Purchase required",
                 "released": "Premiera:",
-                "screenshotsTitle": "Zrzuty ekranu"
+                "screenshotsTitle": "Zrzuty ekranu",
+                "viewInStoreBtn": "Zobacz w Sklepie",
+                "viewInStoreHint": "Otwiera stronę gry w Sklepie Xbox w przeglądarce"
             },
             "page404": {
                 "pageTitle": "Błąd",

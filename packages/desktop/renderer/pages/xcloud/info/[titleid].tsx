@@ -11,6 +11,7 @@ import { useQuery } from 'react-query'
 import { useTranslation } from 'react-i18next'
 import { useSettings } from '../../../context/userContext'
 import { isPinned, togglePin } from '../../../../shared/pins'
+import { storeUrl } from '../../../../shared/storeLink'
 import TitleBadges from '../../../components/ui/game/titlebadges'
 
 
@@ -47,6 +48,7 @@ function xCloudInfo() {
             return parsed.toISOString().slice(0, 10)
         }
     })()
+    const storePage = storeUrl(catalog?.StoreId, catalog?.ProductTitle, i18n?.language)
     const screenshots = (catalog?.Screenshots || []).filter((shot) => shot?.URL).slice(0, 12)
 
     return (
@@ -90,6 +92,16 @@ function xCloudInfo() {
                                     label={ <span><i className="fa-solid fa-thumbtack"></i>&nbsp; { pinned ? t('tileOptions.unpin') : t('tileOptions.pin') }</span> }
                                     className='btn'
                                     onClick={ () => setSettings({ ...settings, xcloud_pinned: togglePin(settings.xcloud_pinned, pinId).pins }) }
+                                />
+                            </div>
+                        ) : null }
+                        { storePage !== '' ? (
+                            <div style={{ marginTop: 10 }}>
+                                <Button
+                                    label={ <span><i className="fa-solid fa-store"></i>&nbsp; { t('page.titleInfo.viewInStoreBtn') }</span> }
+                                    title={ t('page.titleInfo.viewInStoreHint') }
+                                    className='btn'
+                                    onClick={ () => window.XenonStream.openExternal(storePage) }
                                 />
                             </div>
                         ) : null }

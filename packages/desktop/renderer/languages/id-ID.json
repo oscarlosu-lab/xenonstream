@@ -462,7 +462,9 @@
                 "startStreamBtn": "Start Stream",
                 "purchaseRequiredBtn": "Purchase required",
                 "released": "Rilis",
-                "screenshotsTitle": "Tangkapan layar"
+                "screenshotsTitle": "Tangkapan layar",
+                "viewInStoreBtn": "Lihat di Store",
+                "viewInStoreHint": "Membuka halaman game di Xbox Store pada browser Anda"
             },
             "page404": {
                 "pageTitle": "Error",

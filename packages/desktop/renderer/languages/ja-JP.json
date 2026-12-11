@@ -462,7 +462,9 @@
                 "startStreamBtn": "ストリーミングを開始",
                 "purchaseRequiredBtn": "購入が必要です",
                 "released": "発売日",
-                "screenshotsTitle": "スクリーンショット"
+                "screenshotsTitle": "スクリーンショット",
+                "viewInStoreBtn": "ストアで見る",
+                "viewInStoreHint": "ブラウザーで Xbox ストアのゲームページを開きます"
             },
             "page404": {
                 "pageTitle": "エラー",

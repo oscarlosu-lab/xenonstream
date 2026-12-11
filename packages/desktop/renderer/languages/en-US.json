@@ -462,7 +462,9 @@
                 "startStreamBtn": "Start Stream",
                 "purchaseRequiredBtn": "Purchase required",
                 "released": "Released",
-                "screenshotsTitle": "Screenshots"
+                "screenshotsTitle": "Screenshots",
+                "viewInStoreBtn": "View in Store",
+                "viewInStoreHint": "Opens the game's Xbox Store page in your browser"
             },
             "page404": {
                 "pageTitle": "Error",

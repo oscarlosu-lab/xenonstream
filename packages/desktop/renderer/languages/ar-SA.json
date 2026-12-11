@@ -462,7 +462,9 @@
                 "startStreamBtn": "Start Stream",
                 "purchaseRequiredBtn": "Purchase required",
                 "released": "تاريخ الإصدار",
-                "screenshotsTitle": "لقطات الشاشة"
+                "screenshotsTitle": "لقطات الشاشة",
+                "viewInStoreBtn": "عرض في المتجر",
+                "viewInStoreHint": "يفتح صفحة اللعبة في متجر Xbox في المتصفح"
             },
             "page404": {
                 "pageTitle": "Error",

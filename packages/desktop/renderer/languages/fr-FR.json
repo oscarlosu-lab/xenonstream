@@ -462,7 +462,9 @@
                 "startStreamBtn": "Démarrer le streaming",
                 "purchaseRequiredBtn": "Achat requis",
                 "released": "Sortie :",
-                "screenshotsTitle": "Captures d'écran"
+                "screenshotsTitle": "Captures d'écran",
+                "viewInStoreBtn": "Voir dans le Store",
+                "viewInStoreHint": "Ouvre la page du jeu sur le Store Xbox dans votre navigateur"
             },
             "page404": {
                 "pageTitle": "Erreur",

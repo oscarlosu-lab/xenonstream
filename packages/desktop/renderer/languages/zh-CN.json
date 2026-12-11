@@ -462,7 +462,9 @@
                 "startStreamBtn": "开始串流",
                 "purchaseRequiredBtn": "需要购买",
                 "released": "发行日期",
-                "screenshotsTitle": "截图"
+                "screenshotsTitle": "截图",
+                "viewInStoreBtn": "在商店中查看",
+                "viewInStoreHint": "在浏览器中打开该游戏的 Xbox 商店页面"
             },
             "page404": {
                 "pageTitle": "错误",

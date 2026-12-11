@@ -462,7 +462,9 @@
                 "startStreamBtn": "Start Stream",
                 "purchaseRequiredBtn": "Purchase required",
                 "released": "रिलीज़",
-                "screenshotsTitle": "स्क्रीनशॉट"
+                "screenshotsTitle": "स्क्रीनशॉट",
+                "viewInStoreBtn": "स्टोर में देखें",
+                "viewInStoreHint": "ब्राउज़र में गेम का Xbox स्टोर पेज खोलता है"
             },
             "page404": {
                 "pageTitle": "Error",
