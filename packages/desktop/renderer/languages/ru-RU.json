@@ -345,7 +345,9 @@
                 "descriptionTitle": "Описание",
                 "capabilitiesTitle": "Возможности",
                 "startStreamBtn": "Начать трансляцию",
-                "purchaseRequiredBtn": "Требуется покупка"
+                "purchaseRequiredBtn": "Требуется покупка",
+                "released": "Выход:",
+                "screenshotsTitle": "Скриншоты"
             },
             "page404": {
                 "pageTitle": "Ошибка",

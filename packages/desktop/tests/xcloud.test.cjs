@@ -205,6 +205,7 @@ test('tiles and info pages render without metadata and poll only during enrichme
         '../../../lib/ipc': {},
         '../loader': () => 'loading',
         './titlebadges': () => null,
+        '../../../components/ui/game/titlebadges': () => null,
         '../../../components/ui/loader': () => 'loading',
         '../../../components/ui/breadcrumbbar': ({ children }) => React.createElement('nav', null, children),
         '../../../components/ui/button': ({ label, disabled }) => React.createElement('button', { disabled }, label),

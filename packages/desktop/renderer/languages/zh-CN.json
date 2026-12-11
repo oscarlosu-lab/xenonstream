@@ -345,7 +345,9 @@
                 "descriptionTitle": "简介",
                 "capabilitiesTitle": "支持特性",
                 "startStreamBtn": "开始串流",
-                "purchaseRequiredBtn": "需要购买"
+                "purchaseRequiredBtn": "需要购买",
+                "released": "发行日期",
+                "screenshotsTitle": "截图"
             },
             "page404": {
                 "pageTitle": "错误",

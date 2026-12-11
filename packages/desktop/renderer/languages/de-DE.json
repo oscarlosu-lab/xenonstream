@@ -345,7 +345,9 @@
                 "descriptionTitle": "Beschreibung",
                 "capabilitiesTitle": "Fähigkeiten",
                 "startStreamBtn": "Starte Stream",
-                "purchaseRequiredBtn": "Kauf erforderlich"
+                "purchaseRequiredBtn": "Kauf erforderlich",
+                "released": "Erschienen",
+                "screenshotsTitle": "Screenshots"
             },
             "page404": {
                 "pageTitle": "Fehler",

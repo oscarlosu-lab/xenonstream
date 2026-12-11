@@ -79,3 +79,36 @@ span.page_info_pill {
     opacity: 0.7;
     margin: 5px;
 }
+div.page_info_screenshots {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    padding: 8px 10px 16px;
+    scroll-snap-type: x proximity;
+}
+
+div.page_info_screenshots img {
+    flex: 0 0 auto;
+    width: 320px;
+    height: 180px;
+    object-fit: cover;
+    border-radius: 6px;
+    background: #1a1b1e;
+    scroll-snap-align: start;
+    outline: none;
+    transition: transform 120ms ease, box-shadow 120ms ease;
+}
+
+div.page_info_screenshots img:focus {
+    transform: scale(1.04);
+    box-shadow: 0 0 0 3px #ffffff, 0 0 14px rgba(16, 124, 16, 0.8);
+}
+
+div#page_info_hero .component_titlebadges {
+    margin-top: -10px;
+    margin-bottom: 10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    div.page_info_screenshots img { transition: none; }
+}

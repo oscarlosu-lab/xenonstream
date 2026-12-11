@@ -345,7 +345,9 @@
                 "descriptionTitle": "Opis",
                 "capabilitiesTitle": "Funkcje",
                 "startStreamBtn": "Uruchom Strumień",
-                "purchaseRequiredBtn": "Purchase required"
+                "purchaseRequiredBtn": "Purchase required",
+                "released": "Premiera:",
+                "screenshotsTitle": "Zrzuty ekranu"
             },
             "page404": {
                 "pageTitle": "Błąd",

@@ -345,7 +345,9 @@
                 "descriptionTitle": "Açıklama",
                 "capabilitiesTitle": "Özellikler",
                 "startStreamBtn": "Yayını başlat",
-                "purchaseRequiredBtn": "Satın alma gerekli"
+                "purchaseRequiredBtn": "Satın alma gerekli",
+                "released": "Çıkış:",
+                "screenshotsTitle": "Ekran görüntüleri"
             },
             "page404": {
                 "pageTitle": "Hata",

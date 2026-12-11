@@ -11,6 +11,7 @@ import { useQuery } from 'react-query'
 import { useTranslation } from 'react-i18next'
 import { useSettings } from '../../../context/userContext'
 import { isPinned, togglePin } from '../../../../shared/pins'
+import TitleBadges from '../../../components/ui/game/titlebadges'
 
 
 
@@ -23,7 +24,7 @@ function xCloudInfo() {
     })
     const catalog = productDetails.data?.catalogDetails
     const productName = catalog?.ProductTitle || String(router.query.titleid || '...')
-    const { t } = useTranslation()
+    const { t, i18n } = useTranslation()
     const hasEntitlement = productDetails.data?.hasEntitlement === true
     const { settings, setSettings } = useSettings()
     const pinId = typeof router.query.titleid === 'string' ? router.query.titleid : ''
@@ -34,6 +35,19 @@ function xCloudInfo() {
         }
         return url.startsWith('//') ? 'https:'+url : url
     }
+    // The catalog uses 9998-12-30 for games without a known date.
+    const releaseDate = (() => {
+        const parsed = catalog?.OriginalReleaseDate ? new Date(catalog.OriginalReleaseDate) : null
+        if(!parsed || isNaN(parsed.getTime()) || parsed.getFullYear() > 2100){
+            return ''
+        }
+        try {
+            return parsed.toLocaleDateString(i18n?.language || undefined, { year: 'numeric', month: 'long', day: 'numeric' })
+        } catch {
+            return parsed.toISOString().slice(0, 10)
+        }
+    })()
+    const screenshots = (catalog?.Screenshots || []).filter((shot) => shot?.URL).slice(0, 12)
 
     return (
         <React.Fragment>
@@ -59,7 +73,8 @@ function xCloudInfo() {
 
                     <div id="page_info_hero">
                         <h1>{productName}</h1>
-                        <h2>{t('page.titleInfo.by')} { catalog?.PublisherName }</h2>
+                        <h2>{t('page.titleInfo.by')} { catalog?.PublisherName }{ releaseDate ? <span> · {t('page.titleInfo.released')} {releaseDate}</span> : null }</h2>
+                        <TitleBadges source={ productDetails.data } />
                     </div>
 
                     <div id="page_info_titleid_sidebar">
@@ -97,6 +112,23 @@ function xCloudInfo() {
                                 return <span className='page_info_pill' id={ item.Name } key={item.Name }>{item.LocalizedName}</span>
                             })}
                         </div>
+
+                        { screenshots.length > 0 ? <React.Fragment>
+                            <h3>{t('page.titleInfo.screenshotsTitle')}</h3>
+                            <div className="page_info_screenshots">
+                                { screenshots.map((shot, index) => (
+                                    <img
+                                        key={ shot.URL }
+                                        src={ imageUrl(shot.URL) + '?w=480' }
+                                        alt={ shot.Caption || `${productName} ${index + 1}` }
+                                        loading="lazy"
+                                        decoding="async"
+                                        tabIndex={ 0 }
+                                        onFocus={ (e) => e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' }) }
+                                    />
+                                )) }
+                            </div>
+                        </React.Fragment> : null }
                     </div>
                 </div>
             </React.Fragment>}

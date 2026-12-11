@@ -345,7 +345,9 @@
                 "descriptionTitle": "Опис",
                 "capabilitiesTitle": "Можливості",
                 "startStreamBtn": "Почати трансляцію",
-                "purchaseRequiredBtn": "Потрібна покупка"
+                "purchaseRequiredBtn": "Потрібна покупка",
+                "released": "Вихід:",
+                "screenshotsTitle": "Знімки екрана"
             },
             "page404": {
                 "pageTitle": "Помилка",

@@ -345,7 +345,9 @@
                 "descriptionTitle": "説明",
                 "capabilitiesTitle": "機能",
                 "startStreamBtn": "ストリーミングを開始",
-                "purchaseRequiredBtn": "購入が必要です"
+                "purchaseRequiredBtn": "購入が必要です",
+                "released": "発売日",
+                "screenshotsTitle": "スクリーンショット"
             },
             "page404": {
                 "pageTitle": "エラー",

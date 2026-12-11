@@ -345,7 +345,9 @@
                 "descriptionTitle": "Descrizione",
                 "capabilitiesTitle": "Funzionalità",
                 "startStreamBtn": "Avvia streaming",
-                "purchaseRequiredBtn": "Acquisto richiesto"
+                "purchaseRequiredBtn": "Acquisto richiesto",
+                "released": "Uscita:",
+                "screenshotsTitle": "Screenshot"
             },
             "page404": {
                 "pageTitle": "Errore",
