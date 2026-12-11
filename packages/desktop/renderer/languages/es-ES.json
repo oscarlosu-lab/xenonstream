@@ -215,7 +215,9 @@
                 "preferredGameLanguageValueSwedish": "Sueco",
                 "preferredGameLanguageValueTurkish": "Turco",
                 "preferredGameLanguageValueChineseCN": "Chino (Simplificado)",
-                "preferredGameLanguageValueChineseTW": "Chino (Tradicional)"
+                "preferredGameLanguageValueChineseTW": "Chino (Tradicional)",
+                "remotePortLabel": "Puerto público de Remote Play",
+                "remotePortDescription": "Puerto UDP externo redirigido a tu Xbox para Remote Play (predeterminado: 9002)."
             },
             "videoAudio": {
                 "pageTitle": "Configuración: Video y audio",

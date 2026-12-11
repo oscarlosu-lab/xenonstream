@@ -45,6 +45,26 @@ div#page_info_titleid_sidebar {
     width: 25%;
 }
 
+/* Narrow windows and long translations: the poster and buttons stay inside the column */
+div#page_info_titleid_sidebar img {
+    max-width: 100%;
+    height: auto;
+}
+
+div#page_info_titleid_sidebar .btn {
+    max-width: 100%;
+    box-sizing: border-box;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 960px) {
+    div#page_info_titleid_sidebar .btn {
+        padding-left: 0.5rem;
+        padding-right: 0.5rem;
+        letter-spacing: 0.01em;
+    }
+}
+
 div#page_info_titleid_content {
     float: right;
     width: 65%;
