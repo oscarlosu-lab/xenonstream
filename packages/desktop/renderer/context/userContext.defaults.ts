@@ -89,6 +89,10 @@ export const defaultSettings = {
     remote_port: 9002,
     remote_port_consoles: {},
 
+    // On-screen keyboard for text fields: 'auto' = Steam keyboard in a Steam session, the built-in one elsewhere;
+    // 'steam' = Steam keyboard only; 'off' = none.
+    ui_onscreen_keyboard: 'auto',
+
     // Selected language for i18n. Empty means: follow the system language
     language: '',
 }

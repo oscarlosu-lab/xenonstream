@@ -148,7 +148,13 @@
                 "gyroConnectBtn": "자이로 컨트롤러 감지 / 페어링",
                 "gyroStatusConnected": "연결됨",
                 "gyroStatusDisconnected": "연결된 WebHID 자이로 컨트롤러 없음",
-                "gyroStatusUnsupported": "이 플랫폼에서는 WebHID를 사용할 수 없습니다"
+                "gyroStatusUnsupported": "이 플랫폼에서는 WebHID를 사용할 수 없습니다",
+                "oskTitle": "화상 키보드",
+                "oskDescription": "컨트롤러로 텍스트 필드에서 A를 누르면 표시되는 키보드입니다. 자동은 Steam 세션(Steam Deck, Big Picture)에서는 Steam 키보드를, 그 외에는 내장 키보드를 사용합니다.",
+                "oskModeLabel": "키보드",
+                "oskModeAuto": "자동(권장)",
+                "oskModeSteam": "Steam 키보드만",
+                "oskModeOff": "끄기"
             },
             "streaming": {
                 "pageTitle": "설정: 스트리밍",
@@ -529,6 +535,22 @@
         "profile": {
             "title": "프로필",
             "manageAccount": "계정 관리"
+        },
+        "osk": {
+            "title": "키보드",
+            "done": "완료",
+            "cancel": "취소",
+            "space": "스페이스",
+            "backspace": "지우기",
+            "shift": "Shift",
+            "cursorLeft": "커서 왼쪽",
+            "cursorRight": "커서 오른쪽",
+            "letters": "문자",
+            "symbols": "기호",
+            "accents": "악센트",
+            "hintType": "입력",
+            "hintCursor": "커서 이동",
+            "hintPages": "페이지"
         }
     }
 }

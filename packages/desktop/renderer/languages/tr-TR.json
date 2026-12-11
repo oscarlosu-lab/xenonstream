@@ -148,7 +148,13 @@
                 "gyroConnectBtn": "Jiroskop Kontrolcüsü Algıla / Eşle",
                 "gyroStatusConnected": "Bağlandı",
                 "gyroStatusDisconnected": "Henüz WebHID jiroskop kontrolcüsü eşlenmedi",
-                "gyroStatusUnsupported": "Bu platformda WebHID kullanılamıyor"
+                "gyroStatusUnsupported": "Bu platformda WebHID kullanılamıyor",
+                "oskTitle": "Ekran klavyesi",
+                "oskDescription": "Kumandayla bir metin alanında A tuşuna bastığınızda gösterilen klavye. Otomatik, Steam oturumunda (Steam Deck, Big Picture) Steam klavyesini, diğer durumlarda yerleşik klavyeyi kullanır.",
+                "oskModeLabel": "Klavye",
+                "oskModeAuto": "Otomatik (önerilir)",
+                "oskModeSteam": "Yalnızca Steam klavyesi",
+                "oskModeOff": "Kapalı"
             },
             "streaming": {
                 "pageTitle": "Ayarlar: Yayın",
@@ -529,6 +535,22 @@
         "profile": {
             "title": "Profil",
             "manageAccount": "Hesabı yönet"
+        },
+        "osk": {
+            "title": "Klavye",
+            "done": "Bitti",
+            "cancel": "İptal",
+            "space": "Boşluk",
+            "backspace": "Sil",
+            "shift": "Büyük harf",
+            "cursorLeft": "İmleç sola",
+            "cursorRight": "İmleç sağa",
+            "letters": "Harfler",
+            "symbols": "Semboller",
+            "accents": "Aksanlar",
+            "hintType": "Yaz",
+            "hintCursor": "İmleci taşı",
+            "hintPages": "Sayfalar"
         }
     }
 }

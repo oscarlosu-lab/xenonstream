@@ -148,7 +148,13 @@
                 "gyroConnectBtn": "Знайти / Підключити контролер з гіроскопом",
                 "gyroStatusConnected": "Підключено",
                 "gyroStatusDisconnected": "Контролер WebHID ще не підключено",
-                "gyroStatusUnsupported": "WebHID недоступний на цій платформі"
+                "gyroStatusUnsupported": "WebHID недоступний на цій платформі",
+                "oskTitle": "Екранна клавіатура",
+                "oskDescription": "Клавіатура, що з’являється після натискання A на текстовому полі з геймпада. В автоматичному режимі в сеансі Steam (Steam Deck, Big Picture) використовується клавіатура Steam, в інших випадках — вбудована.",
+                "oskModeLabel": "Клавіатура",
+                "oskModeAuto": "Автоматично (рекомендовано)",
+                "oskModeSteam": "Лише клавіатура Steam",
+                "oskModeOff": "Вимкнено"
             },
             "streaming": {
                 "pageTitle": "Налаштування: Трансляція",
@@ -529,6 +535,22 @@
         "profile": {
             "title": "Профіль",
             "manageAccount": "Керувати обліковим записом"
+        },
+        "osk": {
+            "title": "Клавіатура",
+            "done": "Готово",
+            "cancel": "Скасувати",
+            "space": "Пробіл",
+            "backspace": "Видалити",
+            "shift": "Shift",
+            "cursorLeft": "Курсор ліворуч",
+            "cursorRight": "Курсор праворуч",
+            "letters": "Літери",
+            "symbols": "Символи",
+            "accents": "Діакритика",
+            "hintType": "Ввести",
+            "hintCursor": "Перемістити курсор",
+            "hintPages": "Сторінки"
         }
     }
 }

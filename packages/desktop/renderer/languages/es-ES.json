@@ -148,7 +148,13 @@
                 "gyroConnectBtn": "Detectar / Emparejar Mando Gyro",
                 "gyroStatusConnected": "Conectado",
                 "gyroStatusDisconnected": "Ningún mando gyro WebHID emparejado aún",
-                "gyroStatusUnsupported": "WebHID no disponible en esta plataforma"
+                "gyroStatusUnsupported": "WebHID no disponible en esta plataforma",
+                "oskTitle": "Teclado en pantalla",
+                "oskDescription": "Teclado que se muestra al pulsar A sobre un campo de texto con el mando. Automático usa el teclado de Steam en una sesión de Steam (Steam Deck, Big Picture) y el teclado integrado en los demás casos.",
+                "oskModeLabel": "Teclado",
+                "oskModeAuto": "Automático (recomendado)",
+                "oskModeSteam": "Solo teclado de Steam",
+                "oskModeOff": "Desactivado"
             },
             "streaming": {
                 "pageTitle": "Configuración: Streaming",
@@ -529,6 +535,22 @@
         "profile": {
             "title": "Perfil",
             "manageAccount": "Gestionar cuenta"
+        },
+        "osk": {
+            "title": "Teclado",
+            "done": "Hecho",
+            "cancel": "Cancelar",
+            "space": "Espacio",
+            "backspace": "Borrar",
+            "shift": "Mayúsculas",
+            "cursorLeft": "Cursor a la izquierda",
+            "cursorRight": "Cursor a la derecha",
+            "letters": "Letras",
+            "symbols": "Símbolos",
+            "accents": "Acentos",
+            "hintType": "Escribir",
+            "hintCursor": "Mover cursor",
+            "hintPages": "Páginas"
         }
     }
 }

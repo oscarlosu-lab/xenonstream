@@ -1,0 +1,154 @@
+/* In-app on-screen keyboard. Sized for 1280x800 (Steam Deck): keys >= 44px, text >= 14px, no blur. */
+div.xs-osk-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 10050;
+    background: rgba(2, 6, 9, 0.6);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 0 12px 16px;
+}
+
+div.xs-osk {
+    width: min(920px, 100%);
+    max-height: calc(100vh - 24px);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px;
+    background: linear-gradient(160deg, rgba(10, 20, 28, 0.98) 0%, rgba(6, 12, 17, 0.98) 100%);
+    border: 1px solid rgba(74, 222, 128, 0.42);
+    border-radius: 14px;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.7);
+    color: #f8fafc;
+    font-size: 16px;
+}
+
+div.xs-osk-field {
+    min-height: 48px;
+    padding: 10px 14px;
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    border-radius: 10px;
+    font-size: 20px;
+    line-height: 28px;
+    white-space: pre;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+span.xs-osk-placeholder {
+    color: rgba(226, 232, 240, 0.5);
+}
+
+span.xs-osk-caret {
+    display: inline-block;
+    width: 2px;
+    height: 24px;
+    margin: 0 1px;
+    vertical-align: middle;
+    background: #4ade80;
+    animation: xs-osk-blink 1s steps(1) infinite;
+}
+
+@keyframes xs-osk-blink {
+    50% { opacity: 0; }
+}
+
+div.xs-osk-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+div.xs-osk-row {
+    display: flex;
+    gap: 6px;
+}
+
+button.xs-osk-key {
+    min-width: 44px;
+    height: 52px;
+    padding: 0 6px;
+    border-radius: 8px;
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    background: rgba(30, 41, 59, 0.92);
+    color: #f8fafc;
+    font-size: 20px;
+    font-family: inherit;
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+button.xs-osk-key.is-action {
+    background: rgba(15, 23, 42, 0.95);
+    font-size: 16px;
+}
+
+button.xs-osk-key.xs-osk-done {
+    background: rgba(16, 185, 129, 0.35);
+}
+
+button.xs-osk-key.is-active {
+    color: #4ade80;
+    border-color: rgba(74, 222, 128, 0.7);
+}
+
+button.xs-osk-key:hover {
+    border-color: rgba(74, 222, 128, 0.55);
+}
+
+button.xs-osk-key:active {
+    transform: translateY(1px);
+}
+
+button.xs-osk-key.is-focused {
+    background: #10b981;
+    border-color: #a7f3d0;
+    color: #04130c;
+    box-shadow: 0 0 0 2px #a7f3d0;
+}
+
+div.xs-osk-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+div.xs-osk-hints {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    font-size: 14px;
+    color: rgba(226, 232, 240, 0.8);
+}
+
+div.xs-osk-hints b {
+    display: inline-block;
+    min-width: 22px;
+    padding: 0 5px;
+    margin-inline-end: 4px;
+    border-radius: 6px;
+    background: rgba(148, 163, 184, 0.22);
+    color: #f8fafc;
+    text-align: center;
+}
+
+button.xs-osk-close {
+    flex: none;
+    min-height: 44px;
+    padding: 0 18px;
+    border-radius: 8px;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    background: transparent;
+    color: #f8fafc;
+    font-size: 15px;
+    cursor: pointer;
+}

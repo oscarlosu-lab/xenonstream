@@ -148,7 +148,13 @@
                 "gyroConnectBtn": "जाइरो कंट्रोलर पहचानें / जोड़ें",
                 "gyroStatusConnected": "कनेक्टेड",
                 "gyroStatusDisconnected": "अभी कोई WebHID जाइरो कंट्रोलर जुड़ा नहीं है",
-                "gyroStatusUnsupported": "इस प्लेटफ़ॉर्म पर WebHID उपलब्ध नहीं है"
+                "gyroStatusUnsupported": "इस प्लेटफ़ॉर्म पर WebHID उपलब्ध नहीं है",
+                "oskTitle": "ऑन-स्क्रीन कीबोर्ड",
+                "oskDescription": "कंट्रोलर से किसी टेक्स्ट फ़ील्ड पर A दबाने पर दिखने वाला कीबोर्ड। स्वचालित मोड Steam सत्र (Steam Deck, Big Picture) में Steam कीबोर्ड और बाकी जगह बिल्ट-इन कीबोर्ड का उपयोग करता है।",
+                "oskModeLabel": "कीबोर्ड",
+                "oskModeAuto": "स्वचालित (अनुशंसित)",
+                "oskModeSteam": "केवल Steam कीबोर्ड",
+                "oskModeOff": "बंद"
             },
             "streaming": {
                 "pageTitle": "Settings: Streaming",
@@ -529,6 +535,22 @@
         "profile": {
             "title": "प्रोफ़ाइल",
             "manageAccount": "खाता प्रबंधित करें"
+        },
+        "osk": {
+            "title": "कीबोर्ड",
+            "done": "हो गया",
+            "cancel": "रद्द करें",
+            "space": "स्पेस",
+            "backspace": "मिटाएँ",
+            "shift": "Shift",
+            "cursorLeft": "कर्सर बाएँ",
+            "cursorRight": "कर्सर दाएँ",
+            "letters": "अक्षर",
+            "symbols": "चिह्न",
+            "accents": "एक्सेंट",
+            "hintType": "टाइप करें",
+            "hintCursor": "कर्सर हिलाएँ",
+            "hintPages": "पेज"
         }
     }
 }

@@ -12,6 +12,7 @@ import { useQuery } from 'react-query'
 import { useTranslation } from 'react-i18next'
 import { catalogGridKey, CategoryCount, OwnershipFilter } from '../../../shared/catalogFilters'
 import { useCatalogSessionState } from '../../lib/catalog-session'
+import { requestOnScreenKeyboard } from '../../components/ui/osk/host'
 import { GAMEPAD_FOCUS_REQUEST_EVENT } from '../../lib/use-gamepad-navigation'
 
 const SEARCH_DEBOUNCE_MS = 150
@@ -91,15 +92,13 @@ function xCloudLibrary() {
         return () => window.cancelAnimationFrame(raf)
     }, [titles, titlesQuery.isFetching])
 
-    // Y focuses the search box: open the OS on-screen keyboard where XenonStream can.
+    // Y focuses the search box: open the on-screen keyboard chosen in Settings > Input.
     React.useEffect(() => {
         const input = searchRef.current
         if (!input) {
             return
         }
-        const onGamepadFocus = () => {
-            void Promise.resolve(Ipc.send('app', 'showOnScreenKeyboard')).catch(() => undefined)
-        }
+        const onGamepadFocus = () => requestOnScreenKeyboard(input)
         input.addEventListener('xenonstream:gamepad-search-focus', onGamepadFocus)
         return () => input.removeEventListener('xenonstream:gamepad-search-focus', onGamepadFocus)
     }, [])

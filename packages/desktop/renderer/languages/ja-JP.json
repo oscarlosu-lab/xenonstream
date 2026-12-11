@@ -148,7 +148,13 @@
                 "gyroConnectBtn": "ジャイロコントローラーを検出 / ペアリング",
                 "gyroStatusConnected": "接続済み",
                 "gyroStatusDisconnected": "WebHID ジャイロコントローラーが未接続です",
-                "gyroStatusUnsupported": "このプラットフォームでは WebHID が利用できません"
+                "gyroStatusUnsupported": "このプラットフォームでは WebHID が利用できません",
+                "oskTitle": "オンスクリーンキーボード",
+                "oskDescription": "コントローラーでテキスト欄の A を押したときに表示するキーボードです。自動では Steam セッション（Steam Deck、Big Picture）では Steam キーボード、それ以外では内蔵キーボードを使います。",
+                "oskModeLabel": "キーボード",
+                "oskModeAuto": "自動（推奨）",
+                "oskModeSteam": "Steam キーボードのみ",
+                "oskModeOff": "オフ"
             },
             "streaming": {
                 "pageTitle": "設定: ストリーミング",
@@ -529,6 +535,22 @@
         "profile": {
             "title": "プロフィール",
             "manageAccount": "アカウントの管理"
+        },
+        "osk": {
+            "title": "キーボード",
+            "done": "完了",
+            "cancel": "キャンセル",
+            "space": "スペース",
+            "backspace": "削除",
+            "shift": "Shift",
+            "cursorLeft": "カーソルを左へ",
+            "cursorRight": "カーソルを右へ",
+            "letters": "文字",
+            "symbols": "記号",
+            "accents": "アクセント",
+            "hintType": "入力",
+            "hintCursor": "カーソル移動",
+            "hintPages": "ページ"
         }
     }
 }
