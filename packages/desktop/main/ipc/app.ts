@@ -104,6 +104,7 @@ export default class IpcApp extends IpcBase {
             gamerpic: gamerpic ? gamerpic : '',
             gamerscore: gamerscore ? gamerscore : '',
             level: this._application._authentication._appLevel,
+            recovering: this._application._authentication._isRecovering,
         }
     }
 

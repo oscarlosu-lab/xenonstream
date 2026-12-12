@@ -127,6 +127,7 @@ export default function MyApp({ Component, pageProps }) {
         gamerpic: '',
         gamerscore: '',
         level: '',
+        recovering: false,
     })
     // const [headerLinks, setHeaderLinks] = React.useState([])
     // const [streamingMode, setStreamingMode] = React.useState(false)
@@ -147,6 +148,7 @@ export default function MyApp({ Component, pageProps }) {
                 gamerpic: user.gamerpic,
                 gamerscore: user.gamerscore,
                 level: user.level,
+                recovering: user.recovering === true,
             })
         }).catch(() => {
             // Ignore startup cache read errors
@@ -217,6 +219,24 @@ export default function MyApp({ Component, pageProps }) {
                 clearInterval(authInterval)
         }
     }, [])
+
+    // Cloud gaming did not answer while signing in: show it as soon as the app gets it
+    React.useEffect(() => {
+        if(! loggedIn || prevUserState.recovering !== true){
+            return
+        }
+        const timer = setInterval(() => {
+            Ipc.send('app', 'loadCachedUser').then((user) => {
+                if(user.recovering !== true){
+                    queryClient.setQueryData('cachedUser', user)
+                    setPrevUserState((prev) => ({ ...prev, ...user }))
+                }
+            }).catch(() => {
+                // Try again on the next tick
+            })
+        }, 3000)
+        return () => clearInterval(timer)
+    }, [loggedIn, prevUserState.recovering, queryClient])
 
     // function isStreaming(){
     //     return streamingMode

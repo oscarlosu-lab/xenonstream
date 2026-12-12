@@ -3,12 +3,19 @@ import { createWindow } from './helpers'
 import Application from './application'
 import { Msal } from 'xal-node'
 import AuthTokenStore from './helpers/tokenstore'
-import { RequestTimeoutError, retryWithTimeout, withTimeout } from './helpers/asyncTimeout'
+import { RequestTimeoutError, withTimeout } from './helpers/asyncTimeout'
+import { requestStreamingTokens } from './helpers/streamingTokens'
 import type { DeviceLogin } from '../device-login'
 import i18n from 'i18next';
 
 const AUTH_REQUEST_TIMEOUT_MS = 20 * 1000
 const STREAMING_TOKEN_ATTEMPTS = 3
+
+// Cloud gaming gets less time, because Remote Play waits for it to finish signing in. If it does not answer,
+// the app opens without it and asks again in the background after each of these delays.
+const CLOUD_TOKEN_TIMEOUT_MS = 10 * 1000
+const CLOUD_TOKEN_ATTEMPTS = 2
+const RECOVERY_DELAYS_MS = [15 * 1000, 60 * 1000, 3 * 60 * 1000]
 
 // After a refresh, tokens refused within this time are not renewed again: the refused call was sent before
 // the refresh, or new tokens do not help (this avoids hitting the authentication servers on every call).
@@ -27,6 +34,8 @@ export default class Authentication {
     _isAuthenticating:boolean = false
     _isAuthenticated:boolean = false
     _appLevel:number = 0
+    // Remote Play or cloud gaming did not answer while signing in and is being asked again
+    _isRecovering:boolean = false
 
     _refreshPromise:Promise<void>|undefined
     _lastRefresh = 0
@@ -53,7 +62,7 @@ export default class Authentication {
                 return false
             }
 
-            this._application.log('authenticationV2', '[checkAuthentication()] Tokens are valid:', this._tokenStore.getUserToken())
+            this._application.log('authenticationV2', '[checkAuthentication()] Tokens are valid')
             this.startSilentFlow()
 
             return true
@@ -90,19 +99,15 @@ export default class Authentication {
 
     getTokens(){
         this.getStreamingToken().then((streamingTokens) => {
-            this._application.log('authenticationV2', '[getTokens()] Retrieved streaming tokens:', streamingTokens)
-
-            if(streamingTokens.xCloudToken !== undefined){
-                this._application.log('authenticationV2', '[getTokens()] Retrieved both xHome and xCloud tokens')
-                this._appLevel = 2
-            } else {
-                this._application.log('authenticationV2', '[getTokens()] Retrieved xHome token only')
-                this._appLevel = 1
-            }
+            this._appLevel = streamingTokens.xCloudToken !== undefined ? 2 : 1
 
             withTimeout(() => this._msal.getWebToken(), AUTH_REQUEST_TIMEOUT_MS, 'getWebToken').then((webToken) => {
                 this._application.log('authenticationV2', __filename+'[getTokens()] Web token received')
+                this._isRecovering = streamingTokens.retryLater
                 this._application.authenticationCompleted(streamingTokens, webToken)
+                if(streamingTokens.retryLater){
+                    this.recoverMissingService()
+                }
 
             }).catch((error) => {
                 this._isAuthenticating = false
@@ -146,6 +151,13 @@ export default class Authentication {
             return withTimeout(() => this._msal.getWebToken(), AUTH_REQUEST_TIMEOUT_MS, 'getWebToken').then((webToken) => {
                 this._application.setApiTokens(streamingTokens, webToken, true)
                 this._lastRefresh = Date.now()
+                if(streamingTokens.xCloudToken !== undefined && this._appLevel < 2){
+                    this._appLevel = 2
+                    this._application._ipc._channels.xCloud.onUserLoaded()
+                }
+                if(! streamingTokens.retryLater){
+                    this._isRecovering = false
+                }
                 this._application.log('authenticationV2', '[refreshApiTokens()] API tokens refreshed')
             })
         }).finally(() => {
@@ -153,6 +165,28 @@ export default class Authentication {
         })
 
         return this._refreshPromise
+    }
+
+    // Asks again for the service that did not answer while signing in, so it shows up without restarting the app.
+    private recoverMissingService(attempt = 0){
+        if(attempt >= RECOVERY_DELAYS_MS.length){
+            this._application.log('authenticationV2', '[recoverMissingService()] Giving up until the next token refresh')
+            this._isRecovering = false
+            return
+        }
+
+        setTimeout(() => {
+            if(! this._isRecovering){
+                return
+            }
+            this.refreshApiTokens().catch((error) => {
+                this._application.log('authenticationV2', '[recoverMissingService()] Attempt failed:', error)
+            }).finally(() => {
+                if(this._isRecovering){
+                    this.recoverMissingService(attempt + 1)
+                }
+            })
+        }, RECOVERY_DELAYS_MS[attempt])
     }
 
     async startAuthflow(){
@@ -338,23 +372,23 @@ export default class Authentication {
         if(userToken === undefined)
             throw new Error( this.t('errors.sisuTokenIsMissing') )
 
-        this._application.log('authenticationV2', '[getStreamingToken()] Found local token:', userToken)
+        this._application.log('authenticationV2', '[getStreamingToken()] Found local token')
 
-        const streamingTokens = await retryWithTimeout(
-            () => this._msal.getStreamingTokens(),
-            {
-                timeoutMs: AUTH_REQUEST_TIMEOUT_MS,
-                attempts: STREAMING_TOKEN_ATTEMPTS,
-                label: 'getStreamingTokens',
-                onRetry: (attempt, error) => {
-                    this._application.log('authenticationV2', `[getStreamingToken()] Attempt ${attempt} failed, retrying:`, error)
-                },
+        const streamingTokens = await requestStreamingTokens(this._msal, {
+            timeoutMs: AUTH_REQUEST_TIMEOUT_MS,
+            attempts: STREAMING_TOKEN_ATTEMPTS,
+            cloudTimeoutMs: CLOUD_TOKEN_TIMEOUT_MS,
+            cloudAttempts: CLOUD_TOKEN_ATTEMPTS,
+            onRetry: (label, attempt, error) => {
+                this._application.log('authenticationV2', `[getStreamingToken()] ${label} attempt ${attempt} failed, retrying:`, error)
             },
-        )
-        this._application.log('authenticationV2', '[getStreamingToken()] Retrieved streaming tokens:', streamingTokens)
+            onFailed: (service, error) => {
+                this._application.log('authenticationV2', `[getStreamingToken()] No ${service} token:`, error)
+            },
+        })
+        this._application.log('authenticationV2', `[getStreamingToken()] Tokens: home=${streamingTokens.xHomeToken !== undefined} cloud=${streamingTokens.xCloudToken !== undefined}`)
 
-        return { xHomeToken: streamingTokens.xHomeToken, xCloudToken: streamingTokens.xCloudToken }
-        // return { xHomeToken: streamingTokens.xHomeToken, xCloudToken: undefined }
+        return streamingTokens
     }
 
 

@@ -27,6 +27,8 @@
 - **Native HDR**: The picture is no longer almost black; the HDR canvas now gets gamma-encoded values, as it expects.
 - **Held Buttons**: A button still held when the screen changes no longer acts on the new one. Confirming "End stream" with `A` could start the first game on Home.
 - **Page Reload**: Reloading a page (`F5`) no longer leaves the window blank.
+- **Sign-In Resilience (`main/helpers/streamingTokens.ts`)**: Remote Play and cloud gaming sign in separately. If one does not answer, the app opens with the other, and missing cloud gaming appears on its own when the service is back, without a restart.
+- **Safer Debug Logs (`shared/redactLog.ts`)**: Sign-in keys are no longer written to the debug log, so it can be shared to ask for help.
 - **Fixes**: Long labels in Settings wrap instead of overflowing in narrow windows (Arabic included); remaining English strings translated; new strings in all 16 languages. Electron `45.6.1` (**381 automated tests**: 53 Jest suites / 374 tests + 7 xCloud tests).
 
 ## v1.3.0 (2026-12-10) — Library Categories, Playable Filter & Name Search

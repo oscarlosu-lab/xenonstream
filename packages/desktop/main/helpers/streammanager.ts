@@ -1,3 +1,4 @@
+import i18n from 'i18next'
 import Application from '../application'
 import xCloudApi, { playResult } from './xcloudapi'
 import { acquireStreamPerformance, releaseStreamPerformance } from './streamPerformance'
@@ -112,6 +113,9 @@ export default class StreamManager {
 
     startStream(type:string|'home'|'cloud', target, resolution?:number, legacyLaunch = false){
         const requestedAt = Date.now()
+        if(this.getApi(type) === undefined){
+            return Promise.reject(new Error(i18n.t('errors.failedToRetrieveStreamingTokens') + ' ' + type))
+        }
         this.getApi(type)._legacyExchangeRetry = legacyLaunch
         return new Promise((resolve, reject) => {
             this.getApi(type).startStream(target, resolution).then((playResult:playResult) => {

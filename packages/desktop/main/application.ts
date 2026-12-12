@@ -2,6 +2,7 @@ import { app as ElectronApp, BrowserWindow, dialog, ipcMain, shell } from 'elect
 import Store from 'electron-store'
 import { randomUUID } from 'crypto'
 import Debug from 'debug'
+import { redactLog } from '../shared/redactLog'
 import { audioSyncFieldTrials } from './helpers/audioSync'
 import { createWindow, xboxWorker, updater } from './helpers'
 import { ensureMinimumVisibleSize } from './helpers/create-window'
@@ -116,7 +117,10 @@ export default class Application {
     }
 
     log(namespace = 'application', ...args){
-        this._log.extend(namespace)(...args)
+        const logger = this._log.extend(namespace)
+        if(logger.enabled){
+            logger(...(args.map(redactLog) as [unknown, ...unknown[]]))
+        }
     }
 
     getStartupFlags(){
@@ -224,6 +228,7 @@ export default class Application {
     }
 
     _webApi:xboxWebApi
+    // Undefined while the account has no token for that service
     _xHomeApi:xCloudApi
     _xCloudApi:xCloudApi
     _xboxWorker:xboxWorker
@@ -234,10 +239,18 @@ export default class Application {
     // Creates the API clients with the given tokens. On a token refresh (keepStreamClients) the existing xCloudApi instances
     // only get the new token and keep their host, because they hold the state of the running stream session.
     setApiTokens(streamingTokens, webToken, keepStreamClients = false){
-        this._xHomeApi = this.streamApiWithToken(this._xHomeApi, streamingTokens.xHomeToken, 'home', keepStreamClients)
+        if(! keepStreamClients){
+            this._xHomeApi = undefined
+            this._xCloudApi = undefined
+            this._cloudRegions = []
+        }
 
-        this._cloudRegions = cloudRegions(streamingTokens.xCloudToken?.data?.offeringSettings?.regions)
+        // A service without a new token keeps the client it already had
+        if(streamingTokens.xHomeToken !== undefined){
+            this._xHomeApi = this.streamApiWithToken(this._xHomeApi, streamingTokens.xHomeToken, 'home', keepStreamClients)
+        }
         if(streamingTokens.xCloudToken !== undefined){
+            this._cloudRegions = cloudRegions(streamingTokens.xCloudToken.data?.offeringSettings?.regions)
             this._xCloudApi = this.streamApiWithToken(this._xCloudApi, streamingTokens.xCloudToken, 'cloud', keepStreamClients)
         }
 
