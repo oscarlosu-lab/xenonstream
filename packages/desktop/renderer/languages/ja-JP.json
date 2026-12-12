@@ -598,6 +598,21 @@
             "confirmEndStreamBtn": "ストリーム終了を確認",
             "shortcutHint": "ショートカット"
         },
+        "streamProfiles": {
+            "label": "ストリーミングプロファイル",
+            "balanced": "バランス",
+            "datasaver": "データ節約",
+            "latency": "低遅延",
+            "quality": "最高画質",
+            "custom": "カスタム",
+            "balancedHint": "制限なし。解像度はサービスが選びます。",
+            "datasaverHint": "720p、上限 5 Mbps。",
+            "latencyHint": "1080p、上限 10 Mbps、フレームペーシングはオフ。",
+            "qualityHint": "1440p、制限なし。クラウドでは Game Pass Ultimate と対応ゲームが必要です。",
+            "customHint": "下の設定を自由に組み合わせた状態です。",
+            "titleLabel": "このゲームのプロファイル",
+            "titleGeneral": "設定と同じ"
+        },
         "catalog": {
             "allCategories": "すべて",
             "categoriesLabel": "カテゴリ",

@@ -16,6 +16,8 @@ export const defaultSettings = {
     video_profiles: [],
     video_codec: 'h264',
     stream_resolution: 0,
+    // Streaming profile picked for a single cloud game, by title id, see shared/streamProfiles.ts.
+    stream_title_profiles: {},
     discord_rpc_enabled: false,
     discord_rpc_client_id: '',
     preferred_game_language: 'en-US',

@@ -8,6 +8,8 @@ import Ipc from '../../lib/ipc'
 import CloudUsage from '../../components/ui/cloudUsage'
 import { CLOUD_USAGE_MAX_LIMIT_HOURS, normalizeLimitHours } from '../../../shared/cloudUsage'
 
+import { detectStreamProfile, isStreamProfileId, ownStreamValues, STREAM_PROFILE_IDS, streamProfileValues } from '../../../shared/streamProfiles'
+
 import { useTranslation } from 'react-i18next'
 
 import { useSettings } from '../../context/userContext'
@@ -32,7 +34,7 @@ function SettingsStreaming() {
     function resetDefaults(){
         if(!confirm(t('settings.common.resetDefaultsConfirm'))) return
 
-        const keys = ['xcloud_bitrate', 'xhome_bitrate', 'xcloud_show_non_entitled', 'xcloud_monthly_limit_hours', 'video_profiles', 'video_codec', 'force_region_ip', 'preferred_game_language', 'remote_port', 'remote_port_consoles']
+        const keys = ['xcloud_bitrate', 'xhome_bitrate', 'xcloud_show_non_entitled', 'xcloud_monthly_limit_hours', 'video_profiles', 'video_codec', 'stream_resolution', 'force_region_ip', 'preferred_game_language', 'remote_port', 'remote_port_consoles']
         const reset = {}
         keys.forEach((k) => { reset[k] = defaultSettings[k] })
         setSettings({ ...settings, ...reset })
@@ -40,6 +42,20 @@ function SettingsStreaming() {
         // Re-apply the side effects handled by the main process
         Ipc.send('app', 'setForceRegionIp', { ip: defaultSettings.force_region_ip })
         Ipc.send('app', 'setPreferredGameLanguage', { language: defaultSettings.preferred_game_language })
+    }
+
+    const profile = detectStreamProfile(settings)
+    // Trying the profiles one after another (A on the controller does that) must not lose the user's own values.
+    const ownValues = React.useRef<Record<string, any> | undefined>(undefined)
+    if(profile === 'custom'){
+        ownValues.current = ownStreamValues(settings)
+    }
+    function setStreamProfile(id: string){
+        if(id === 'custom' && ownValues.current){
+            setSettings({ ...settings, ...ownValues.current })
+        } else if(isStreamProfileId(id)){
+            setSettings({ ...settings, ...streamProfileValues(id) })
+        }
     }
 
     function setxCloudBitrate(e){
@@ -141,6 +157,14 @@ function SettingsStreaming() {
                     <h1>{t('settings.streaming.title')}</h1>
 
                     <p>{t('settings.streaming.description')}</p>
+                    <p>
+                        <label>{t('streamProfiles.label')}</label>
+                        <select value={ profile } onChange={ (e) => setStreamProfile(e.target.value) }>
+                            { STREAM_PROFILE_IDS.map((id) => <option key={ id } value={ id }>{t('streamProfiles.' + id)}</option>) }
+                            { ownValues.current ? <option value="custom">{t('streamProfiles.custom')}</option> : null }
+                        </select>
+                        <br /><small>{t('streamProfiles.' + profile + 'Hint')}</small>
+                    </p>
                     <p>
 
                         <label>{t('settings.streaming.xCloudStreamingBitrateLabel')}</label>

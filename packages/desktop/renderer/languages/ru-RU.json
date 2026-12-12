@@ -598,6 +598,21 @@
             "confirmEndStreamBtn": "Подтвердить завершение",
             "shortcutHint": "Комбинация"
         },
+        "streamProfiles": {
+            "label": "Профиль трансляции",
+            "balanced": "Сбалансированный",
+            "datasaver": "Экономия трафика",
+            "latency": "Низкая задержка",
+            "quality": "Лучшее качество",
+            "custom": "Свой",
+            "balancedHint": "Без ограничений: разрешение выбирает сервис.",
+            "datasaverHint": "720p с ограничением 5 Мбит/с.",
+            "latencyHint": "1080p с ограничением 10 Мбит/с, без выравнивания кадров.",
+            "qualityHint": "1440p без ограничений. В облаке нужны Game Pass Ultimate и поддерживаемая игра.",
+            "customHint": "Ваше сочетание настроек ниже.",
+            "titleLabel": "Профиль для этой игры",
+            "titleGeneral": "Как в настройках"
+        },
         "catalog": {
             "allCategories": "Все",
             "categoriesLabel": "Категории",

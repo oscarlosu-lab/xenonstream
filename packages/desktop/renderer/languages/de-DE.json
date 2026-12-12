@@ -598,6 +598,21 @@
             "confirmEndStreamBtn": "Stream-Ende bestätigen",
             "shortcutHint": "Kürzel"
         },
+        "streamProfiles": {
+            "label": "Streaming-Profil",
+            "balanced": "Ausgewogen",
+            "datasaver": "Datensparmodus",
+            "latency": "Niedrige Latenz",
+            "quality": "Beste Qualität",
+            "custom": "Benutzerdefiniert",
+            "balancedHint": "Keine Limits: Der Dienst wählt die Auflösung.",
+            "datasaverHint": "720p mit einem Limit von 5 Mbit/s.",
+            "latencyHint": "1080p mit einem Limit von 10 Mbit/s und ohne Frame-Pacing.",
+            "qualityHint": "1440p ohne Limit. In der Cloud sind Game Pass Ultimate und ein unterstütztes Spiel nötig.",
+            "customHint": "Deine eigene Kombination der Einstellungen unten.",
+            "titleLabel": "Profil für dieses Spiel",
+            "titleGeneral": "Wie in den Einstellungen"
+        },
         "catalog": {
             "allCategories": "Alle",
             "categoriesLabel": "Kategorien",

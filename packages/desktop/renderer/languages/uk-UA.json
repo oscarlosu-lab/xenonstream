@@ -598,6 +598,21 @@
             "confirmEndStreamBtn": "Підтвердити завершення",
             "shortcutHint": "Комбінація"
         },
+        "streamProfiles": {
+            "label": "Профіль трансляції",
+            "balanced": "Збалансований",
+            "datasaver": "Економія трафіку",
+            "latency": "Низька затримка",
+            "quality": "Найкраща якість",
+            "custom": "Власний",
+            "balancedHint": "Без обмежень: роздільність обирає сервіс.",
+            "datasaverHint": "720p з обмеженням 5 Мбіт/с.",
+            "latencyHint": "1080p з обмеженням 10 Мбіт/с, без вирівнювання кадрів.",
+            "qualityHint": "1440p без обмежень. У хмарі потрібні Game Pass Ultimate і підтримувана гра.",
+            "customHint": "Ваше поєднання налаштувань нижче.",
+            "titleLabel": "Профіль для цієї гри",
+            "titleGeneral": "Як у налаштуваннях"
+        },
         "catalog": {
             "allCategories": "Усі",
             "categoriesLabel": "Категорії",

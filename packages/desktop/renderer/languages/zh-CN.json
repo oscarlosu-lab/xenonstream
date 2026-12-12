@@ -598,6 +598,21 @@
             "confirmEndStreamBtn": "确认结束串流",
             "shortcutHint": "快捷键"
         },
+        "streamProfiles": {
+            "label": "串流配置",
+            "balanced": "均衡",
+            "datasaver": "节省流量",
+            "latency": "低延迟",
+            "quality": "最佳画质",
+            "custom": "自定义",
+            "balancedHint": "无限制：由服务选择分辨率。",
+            "datasaverHint": "720p，上限 5 Mbps。",
+            "latencyHint": "1080p，上限 10 Mbps，关闭帧节奏。",
+            "qualityHint": "1440p，无限制。云游戏需要 Game Pass Ultimate 和受支持的游戏。",
+            "customHint": "由你自行组合下方的设置。",
+            "titleLabel": "此游戏的配置",
+            "titleGeneral": "与设置相同"
+        },
         "catalog": {
             "allCategories": "全部",
             "categoriesLabel": "类别",

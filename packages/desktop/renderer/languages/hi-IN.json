@@ -598,6 +598,21 @@
             "confirmEndStreamBtn": "स्ट्रीम समाप्त करने की पुष्टि करें",
             "shortcutHint": "शॉर्टकट"
         },
+        "streamProfiles": {
+            "label": "स्ट्रीमिंग प्रोफ़ाइल",
+            "balanced": "संतुलित",
+            "datasaver": "डेटा बचत",
+            "latency": "कम लेटेंसी",
+            "quality": "सर्वोत्तम गुणवत्ता",
+            "custom": "कस्टम",
+            "balancedHint": "कोई सीमा नहीं: रिज़ॉल्यूशन सेवा चुनती है।",
+            "datasaverHint": "5 Mbps सीमा के साथ 720p।",
+            "latencyHint": "10 Mbps सीमा के साथ 1080p, फ़्रेम पेसिंग बंद।",
+            "qualityHint": "बिना सीमा के 1440p। क्लाउड में Game Pass Ultimate और समर्थित गेम ज़रूरी है।",
+            "customHint": "नीचे दी गई सेटिंग्स का आपका अपना संयोजन।",
+            "titleLabel": "इस गेम के लिए प्रोफ़ाइल",
+            "titleGeneral": "सेटिंग्स के समान"
+        },
         "catalog": {
             "allCategories": "सभी",
             "categoriesLabel": "श्रेणियाँ",

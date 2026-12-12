@@ -598,6 +598,21 @@
             "confirmEndStreamBtn": "Yayını Bitirmeyi Onayla",
             "shortcutHint": "Kısayol"
         },
+        "streamProfiles": {
+            "label": "Yayın profili",
+            "balanced": "Dengeli",
+            "datasaver": "Veri tasarrufu",
+            "latency": "Düşük gecikme",
+            "quality": "En iyi kalite",
+            "custom": "Özel",
+            "balancedHint": "Sınır yok: çözünürlüğü hizmet seçer.",
+            "datasaverHint": "5 Mbps sınırıyla 720p.",
+            "latencyHint": "10 Mbps sınırıyla 1080p, Kare Aralığı kapalı.",
+            "qualityHint": "Sınırsız 1440p. Bulutta Game Pass Ultimate ve desteklenen bir oyun gerekir.",
+            "customHint": "Aşağıdaki ayarlardan kendi bileşimin.",
+            "titleLabel": "Bu oyunun profili",
+            "titleGeneral": "Ayarlardakiyle aynı"
+        },
         "catalog": {
             "allCategories": "Tümü",
             "categoriesLabel": "Kategoriler",

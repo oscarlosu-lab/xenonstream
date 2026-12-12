@@ -57,6 +57,17 @@ div#page_info_titleid_sidebar .btn {
     overflow-wrap: anywhere;
 }
 
+/* Same look as the selects in Settings */
+div#page_info_titleid_sidebar select {
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border: 1px solid rgba(74, 222, 128, 0.25);
+    border-radius: 8px;
+    background: rgba(9, 17, 24, 0.88);
+    color: #f8fafc;
+}
+
 @media (max-width: 960px) {
     div#page_info_titleid_sidebar .btn {
         padding-left: 0.5rem;

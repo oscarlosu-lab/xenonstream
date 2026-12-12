@@ -598,6 +598,21 @@
             "confirmEndStreamBtn": "스트림 종료 확인",
             "shortcutHint": "단축키"
         },
+        "streamProfiles": {
+            "label": "스트리밍 프로필",
+            "balanced": "균형",
+            "datasaver": "데이터 절약",
+            "latency": "낮은 지연 시간",
+            "quality": "최고 화질",
+            "custom": "사용자 지정",
+            "balancedHint": "제한 없음: 서비스가 해상도를 선택합니다.",
+            "datasaverHint": "720p, 최대 5Mbps.",
+            "latencyHint": "1080p, 최대 10Mbps, 프레임 페이싱 끔.",
+            "qualityHint": "1440p, 제한 없음. 클라우드에서는 Game Pass Ultimate와 지원되는 게임이 필요합니다.",
+            "customHint": "아래 설정을 직접 조합한 상태입니다.",
+            "titleLabel": "이 게임의 프로필",
+            "titleGeneral": "설정과 동일"
+        },
         "catalog": {
             "allCategories": "전체",
             "categoriesLabel": "카테고리",

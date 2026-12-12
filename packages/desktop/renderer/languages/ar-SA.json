@@ -598,6 +598,21 @@
             "confirmEndStreamBtn": "تأكيد إنهاء البث",
             "shortcutHint": "الاختصار"
         },
+        "streamProfiles": {
+            "label": "ملف البث",
+            "balanced": "متوازن",
+            "datasaver": "توفير البيانات",
+            "latency": "زمن استجابة منخفض",
+            "quality": "أفضل جودة",
+            "custom": "مخصص",
+            "balancedHint": "بلا حدود: تختار الخدمة الدقة.",
+            "datasaverHint": "‎720p بحد أقصى 5 ميغابت/ث.",
+            "latencyHint": "‎1080p بحد أقصى 10 ميغابت/ث مع إيقاف ضبط وتيرة الإطارات.",
+            "qualityHint": "‎1440p بلا حد أقصى. يتطلب في السحابة Game Pass Ultimate ولعبة مدعومة.",
+            "customHint": "تركيبتك الخاصة من الإعدادات أدناه.",
+            "titleLabel": "ملف هذه اللعبة",
+            "titleGeneral": "كما في الإعدادات"
+        },
         "catalog": {
             "allCategories": "الكل",
             "categoriesLabel": "الفئات",

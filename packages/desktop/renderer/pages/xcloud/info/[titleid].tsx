@@ -12,6 +12,7 @@ import { useTranslation } from 'react-i18next'
 import { useSettings } from '../../../context/userContext'
 import { isPinned, togglePin } from '../../../../shared/pins'
 import { storeUrl } from '../../../../shared/storeLink'
+import { STREAM_PROFILE_IDS, titleStreamProfile, withTitleStreamProfile } from '../../../../shared/streamProfiles'
 import TitleBadges from '../../../components/ui/game/titlebadges'
 
 
@@ -30,6 +31,7 @@ function xCloudInfo() {
     const { settings, setSettings } = useSettings()
     const pinId = typeof router.query.titleid === 'string' ? router.query.titleid : ''
     const pinned = pinId !== '' && isPinned(settings.xcloud_pinned, pinId)
+    const titleProfile = titleStreamProfile(settings.stream_title_profiles, pinId)
     const imageUrl = (url?:string) => {
         if(!url){
             return '/images/logo.png'
@@ -93,6 +95,20 @@ function xCloudInfo() {
                                     className='btn'
                                     onClick={ () => setSettings({ ...settings, xcloud_pinned: togglePin(settings.xcloud_pinned, pinId).pins }) }
                                 />
+                            </div>
+                        ) : null }
+                        { pinId !== '' && hasEntitlement ? (
+                            <div style={{ marginTop: 10 }}>
+                                <label htmlFor="title_stream_profile" style={{ display: 'block', marginBottom: 4 }}>{t('streamProfiles.titleLabel')}</label>
+                                <select
+                                    id="title_stream_profile"
+                                    value={ titleProfile }
+                                    onChange={ (e) => setSettings({ ...settings, stream_title_profiles: withTitleStreamProfile(settings.stream_title_profiles, pinId, e.target.value) }) }
+                                >
+                                    <option value="">{t('streamProfiles.titleGeneral')}</option>
+                                    { STREAM_PROFILE_IDS.map((id) => <option key={ id } value={ id }>{t('streamProfiles.' + id)}</option>) }
+                                </select>
+                                { titleProfile !== '' ? <small style={{ display: 'block', marginTop: 4 }}>{t('streamProfiles.' + titleProfile + 'Hint')}</small> : null }
                             </div>
                         ) : null }
                         { storePage !== '' ? (

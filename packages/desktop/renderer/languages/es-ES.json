@@ -598,6 +598,21 @@
             "confirmEndStreamBtn": "Confirmar Fin de Stream",
             "shortcutHint": "Atajo"
         },
+        "streamProfiles": {
+            "label": "Perfil de streaming",
+            "balanced": "Equilibrado",
+            "datasaver": "Ahorro de datos",
+            "latency": "Baja latencia",
+            "quality": "Máxima calidad",
+            "custom": "Personalizado",
+            "balancedHint": "Sin límites: el servicio elige la resolución.",
+            "datasaverHint": "720p con un límite de 5 Mbps.",
+            "latencyHint": "1080p con un límite de 10 Mbps y Frame Pacing desactivado.",
+            "qualityHint": "1440p sin límite. En la nube requiere Game Pass Ultimate y un juego compatible.",
+            "customHint": "Tu propia combinación de los ajustes de abajo.",
+            "titleLabel": "Perfil para este juego",
+            "titleGeneral": "Igual que en Configuración"
+        },
         "catalog": {
             "allCategories": "Todas",
             "categoriesLabel": "Categorías",

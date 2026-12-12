@@ -598,6 +598,21 @@
             "confirmEndStreamBtn": "Konfirmasi Akhiri Stream",
             "shortcutHint": "Pintasan"
         },
+        "streamProfiles": {
+            "label": "Profil streaming",
+            "balanced": "Seimbang",
+            "datasaver": "Hemat data",
+            "latency": "Latensi rendah",
+            "quality": "Kualitas terbaik",
+            "custom": "Kustom",
+            "balancedHint": "Tanpa batas: layanan memilih resolusi.",
+            "datasaverHint": "720p dengan batas 5 Mbps.",
+            "latencyHint": "1080p dengan batas 10 Mbps dan Frame Pacing dimatikan.",
+            "qualityHint": "1440p tanpa batas. Di cloud memerlukan Game Pass Ultimate dan game yang didukung.",
+            "customHint": "Kombinasi Anda sendiri dari pengaturan di bawah.",
+            "titleLabel": "Profil untuk game ini",
+            "titleGeneral": "Sama seperti di Pengaturan"
+        },
         "catalog": {
             "allCategories": "Semua",
             "categoriesLabel": "Kategori",

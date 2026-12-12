@@ -1,8 +1,10 @@
-import React, { useContext, useEffect, useState } from 'react'
+import React, { useContext, useEffect, useMemo, useState } from 'react'
+import { useRouter } from 'next/router'
 import Ipc from '../lib/ipc'
 import { defaultSettings } from './userContext.defaults'
 import i18n from '../lib/i18n'
 import { migrateLegacySettings, sanitizeUserPresets } from '../../shared/kbmPresets'
+import { removeOverlay, streamOverlay } from '../../shared/streamProfiles'
 
 // Once: the old key map (by the character of the key) becomes a preset bound to physical keys, so no binding is lost.
 function migrateKeyboardSettings(settings: any): any {
@@ -37,9 +39,21 @@ export const useSettings = () => useContext(SettingsContext)
 
 export const UserProvider = ({ children }) => {
     const [settings, setSettings] = useState(defaultSettings)
+    const router = useRouter()
+    const serverId = router?.pathname === '/stream/[serverid]' ? router.query.serverid : undefined
 
-    function setSettingsAndSaveToLocalStorage(newSettings: any) {
-        setSettings(newSettings)
+    // A game with its own streaming profile: its values sit on top of the saved settings for that stream only.
+    const [changedKeys, setChangedKeys] = useState<string[]>([])
+    const overlay = useMemo(() => streamOverlay(settings, serverId, changedKeys), [settings, serverId, changedKeys])
+    const effectiveSettings = useMemo(() => ({ ...settings, ...overlay }), [settings, overlay])
+    useEffect(() => setChangedKeys((keys) => keys.length > 0 ? [] : keys), [serverId])
+
+    function setSettingsAndSaveToLocalStorage(requested: any) {
+        const { settings: newSettings, changed } = removeOverlay(requested, settings, overlay)
+        if (changed.length > 0) {
+            setChangedKeys((keys) => [...keys, ...changed])
+        }
+        setSettings(newSettings as typeof defaultSettings)
         Ipc.send('settings', 'setSettings', newSettings)
 
         return newSettings
@@ -69,7 +83,7 @@ export const UserProvider = ({ children }) => {
         
     }, [])
 
-    return <SettingsContext.Provider value={{ settings, setSettings: setSettingsAndSaveToLocalStorage }}>
+    return <SettingsContext.Provider value={{ settings: effectiveSettings, setSettings: setSettingsAndSaveToLocalStorage }}>
         {children}
     </SettingsContext.Provider>
 }
