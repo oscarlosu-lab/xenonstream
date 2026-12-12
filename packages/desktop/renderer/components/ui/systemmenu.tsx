@@ -2,6 +2,8 @@ import React from 'react'
 import { useRouter } from 'next/router'
 import { useTranslation } from 'react-i18next'
 import Button from './button'
+import NetworkSummary from './networkSummary'
+import type { SharedStreamStatsSnapshot } from '../../lib/streamStats'
 import Ipc from '../../lib/ipc'
 import { useSettings } from '../../context/userContext'
 import { useLanguage } from '../../context/languageContext'
@@ -25,6 +27,7 @@ export interface SystemMenuOverlayProps {
     open: boolean
     mode: 'app' | 'stream'
     onClose: () => void
+    streamStats?: SharedStreamStatsSnapshot
     onXboxGuide?: () => void
     onToggleGamebar?: () => void
     volume?: number
@@ -244,6 +247,8 @@ export default function SystemMenuOverlay(props: SystemMenuOverlayProps) {
                                 />
                             </div>
                         </div>
+
+                        <NetworkSummary snapshot={props.streamStats} />
 
                         <div className="xs-sysmenu-section">
                             <h3>{t('systemMenu.quickVideoTitle', 'Audio & Video Pipeline')}</h3>

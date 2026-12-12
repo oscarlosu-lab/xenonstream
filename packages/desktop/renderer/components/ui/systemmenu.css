@@ -119,3 +119,16 @@ div.xs-sysmenu-footer {
     margin-top: 8px;
     border-top: 1px solid rgba(74, 222, 128, 0.16);
 }
+
+div.xs-sysmenu-network {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 22px;
+    font-size: 14px;
+    color: #cbd5e1;
+}
+
+div.xs-sysmenu-network bdi {
+    color: #f8fafc;
+    font-weight: 600;
+}

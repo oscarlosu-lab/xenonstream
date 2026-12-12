@@ -727,6 +727,25 @@
             "description": "Dihitung di perangkat ini sejak gambar game muncul, jadi antrean dan iklan sebelum game tidak dihitung. Ini perkiraan: Xbox punya hitungannya sendiri, dan itulah yang berlaku. Streaming dari konsol Anda sendiri tidak dihitung.",
             "limitLabel": "Batas bulanan (jam)",
             "limitDescription": "Masukkan jam cloud paket Anda agar diperingatkan pada 80 %. 0 = tanpa batas."
+        },
+        "networkTest": {
+            "title": "Bandingkan wilayah",
+            "run": "Uji wilayah",
+            "running": "Menguji…",
+            "description": "Mengukur seberapa cepat pusat data Microsoft di setiap wilayah cloud akun Anda merespons perangkat ini. Tidak memulai game atau mengubah wilayah. Wilayah yang digunakan dipilih oleh Xbox saat Anda masuk; kualitas dalam game dapat berbeda.",
+            "active": "digunakan",
+            "noAnswer": "tidak ada respons",
+            "failed": "{{failed}} dari {{sent}} percobaan gagal",
+            "noRegions": "Tidak ada wilayah cloud yang tersedia untuk akun ini.",
+            "error": "Pengujian tidak dapat diselesaikan. Coba lagi.",
+            "good": "Baik",
+            "fair": "Sedang",
+            "poor": "Buruk",
+            "streamTitle": "Koneksi",
+            "latency": "Latensi",
+            "jitter": "Jitter",
+            "loss": "Kehilangan paket",
+            "bitrate": "Bitrate"
         }
     }
 }

@@ -727,6 +727,25 @@
             "description": "Wird auf diesem Gerät ab dem ersten Spielbild gezählt, Warteschlange und Werbung vor dem Spiel zählen also nicht. Es ist eine Schätzung: Xbox führt eine eigene Zählung, und diese ist maßgeblich. Streaming von deinen eigenen Konsolen wird nicht gezählt.",
             "limitLabel": "Monatslimit (Stunden)",
             "limitDescription": "Gib die Cloud-Stunden deines Abos ein, um bei 80 % gewarnt zu werden. 0 = kein Limit."
+        },
+        "networkTest": {
+            "title": "Regionen vergleichen",
+            "run": "Regionen testen",
+            "running": "Test läuft…",
+            "description": "Misst, wie schnell das Microsoft-Rechenzentrum jeder Cloud-Region deines Kontos von diesem Gerät aus antwortet. Es wird weder ein Spiel gestartet noch die Region geändert. Die verwendete Region legt Xbox bei der Anmeldung fest; im Spiel kann die Qualität abweichen.",
+            "active": "in Verwendung",
+            "noAnswer": "keine Antwort",
+            "failed": "{{failed}} von {{sent}} Versuchen fehlgeschlagen",
+            "noRegions": "Für dieses Konto sind keine Cloud-Regionen verfügbar.",
+            "error": "Der Test konnte nicht abgeschlossen werden. Versuche es erneut.",
+            "good": "Gut",
+            "fair": "Mittel",
+            "poor": "Schlecht",
+            "streamTitle": "Verbindung",
+            "latency": "Latenz",
+            "jitter": "Jitter",
+            "loss": "Paketverlust",
+            "bitrate": "Bitrate"
         }
     }
 }

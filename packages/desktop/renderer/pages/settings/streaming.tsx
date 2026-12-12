@@ -6,6 +6,7 @@ import Card from '../../components/ui/card'
 import Button from '../../components/ui/button'
 import Ipc from '../../lib/ipc'
 import CloudUsage from '../../components/ui/cloudUsage'
+import RegionTest from '../../components/ui/regionTest'
 import { CLOUD_USAGE_MAX_LIMIT_HOURS, normalizeLimitHours } from '../../../shared/cloudUsage'
 
 import { detectStreamProfile, isStreamProfileId, ownStreamValues, STREAM_PROFILE_IDS, streamProfileValues } from '../../../shared/streamProfiles'
@@ -253,6 +254,7 @@ function SettingsStreaming() {
                         </select>
                         <br /><small>{t('settings.streaming.setRegionDescription')}</small>
                     </p>
+                    <RegionTest key={ settings.force_region_ip || 'auto' } />
                     <p>
                         <label>{t('settings.streaming.preferredGameLanguageLabel')}</label>
                         {(() => {

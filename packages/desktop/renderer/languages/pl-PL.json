@@ -727,6 +727,25 @@
             "description": "Liczony na tym urządzeniu od chwili pojawienia się obrazu gry, więc kolejka i reklamy przed grą nie są wliczane. To szacunek: Xbox prowadzi własny licznik i to on obowiązuje. Streaming z Twoich konsol nie jest liczony.",
             "limitLabel": "Miesięczny limit (godziny)",
             "limitDescription": "Wpisz liczbę godzin w chmurze z Twojego planu, aby dostać ostrzeżenie przy 80 %. 0 = bez limitu."
+        },
+        "networkTest": {
+            "title": "Porównaj regiony",
+            "run": "Testuj regiony",
+            "running": "Testowanie…",
+            "description": "Mierzy, jak szybko centrum danych Microsoft w każdym regionie chmury Twojego konta odpowiada na tym urządzeniu. Nie uruchamia gry ani nie zmienia regionu. Używany region wybiera Xbox podczas logowania; w grze jakość może być inna.",
+            "active": "w użyciu",
+            "noAnswer": "brak odpowiedzi",
+            "failed": "Nieudane próby: {{failed}} z {{sent}}",
+            "noRegions": "Dla tego konta nie ma dostępnych regionów chmury.",
+            "error": "Nie udało się ukończyć testu. Spróbuj ponownie.",
+            "good": "Dobre",
+            "fair": "Średnie",
+            "poor": "Słabe",
+            "streamTitle": "Połączenie",
+            "latency": "Opóźnienie",
+            "jitter": "Wahania",
+            "loss": "Utrata pakietów",
+            "bitrate": "Przepływność"
         }
     }
 }

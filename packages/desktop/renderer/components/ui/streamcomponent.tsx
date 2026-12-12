@@ -62,7 +62,6 @@ function StreamComponent({
         setFpsOverlayVisible(Boolean(settings.stream_fps_overlay))
     }, [settings.stream_fps_overlay])
     const [videoHidden, setVideoHidden] = React.useState(false)
-    const sharedStats = useSharedStreamStats(xPlayer, fpsOverlayVisible || debugVisible)
     const waitingIntervalRef = React.useRef<ReturnType<typeof setInterval> | undefined>(undefined)
     const isMountedRef = React.useRef(true)
     const micStreamRef = React.useRef<MediaStream>(null)
@@ -85,6 +84,7 @@ function StreamComponent({
     const [barVisible, setBarVisible] = React.useState(true)
     const barVisibleRef = React.useRef(true)
     const [streamMenuOpen, setStreamMenuOpen] = React.useState(false)
+    const sharedStats = useSharedStreamStats(xPlayer, fpsOverlayVisible || debugVisible || streamMenuOpen)
     const [pointerLocked, setPointerLocked] = React.useState(false)
     const pointerLockedRef = React.useRef(false)
     const lastMovementRef = React.useRef(Date.now())
@@ -805,6 +805,7 @@ function StreamComponent({
                         mode="stream"
                         open={streamMenuOpen}
                         onClose={closeStreamMenu}
+                        streamStats={sharedStats}
                         onXboxGuide={() => onMenu?.()}
                         onToggleGamebar={() => toggleGamebar()}
                         volume={volume}

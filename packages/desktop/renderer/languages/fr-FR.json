@@ -727,6 +727,25 @@
             "description": "Compté sur cet appareil dès que l'image du jeu apparaît : la file d'attente et les publicités avant le jeu ne sont donc pas incluses. C'est une estimation : Xbox tient son propre décompte, et c'est celui-ci qui s'applique. Le streaming depuis vos propres consoles n'est pas compté.",
             "limitLabel": "Limite mensuelle (heures)",
             "limitDescription": "Indiquez les heures cloud de votre abonnement pour être averti à 80 %. 0 = aucune limite."
+        },
+        "networkTest": {
+            "title": "Comparer les régions",
+            "run": "Tester les régions",
+            "running": "Test en cours…",
+            "description": "Mesure la rapidité de réponse, depuis cet appareil, du centre de données Microsoft de chaque région cloud de votre compte. Ne lance aucun jeu et ne change pas la région. La région utilisée est choisie par Xbox à la connexion ; en jeu, la qualité peut varier.",
+            "active": "utilisée",
+            "noAnswer": "pas de réponse",
+            "failed": "{{failed}} tentatives sur {{sent}} ont échoué",
+            "noRegions": "Aucune région cloud n’est disponible pour ce compte.",
+            "error": "Le test n’a pas pu se terminer. Réessayez.",
+            "good": "Bonne",
+            "fair": "Moyenne",
+            "poor": "Mauvaise",
+            "streamTitle": "Connexion",
+            "latency": "Latence",
+            "jitter": "Gigue",
+            "loss": "Perte de paquets",
+            "bitrate": "Débit"
         }
     }
 }

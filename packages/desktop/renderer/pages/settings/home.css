@@ -73,3 +73,25 @@ div#component_settings_sidebar_content input[type='checkbox'] {
     top: 3px;
     accent-color: #22d3ee;
 }
+
+div#component_settings_sidebar_content div.region_test {
+    padding-bottom: 20px;
+    font-size: 15px;
+    color: #cbd5e1;
+}
+
+ul.region_test_list {
+    list-style: none;
+    margin: 12px 0;
+    padding: 0;
+    max-width: 640px;
+}
+
+ul.region_test_list li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 2px 16px;
+    padding: 8px 2px;
+    border-bottom: 1px solid rgba(74, 222, 128, 0.14);
+}

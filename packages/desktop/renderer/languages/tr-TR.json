@@ -727,6 +727,25 @@
             "description": "Oyun görüntüsü göründüğü andan itibaren bu cihazda sayılır; bu nedenle sıra bekleme ve oyundan önceki reklamlar dahil edilmez. Bu bir tahmindir: Xbox kendi sayımını tutar ve geçerli olan odur. Kendi konsollarınızdan yapılan yayın sayılmaz.",
             "limitLabel": "Aylık sınır (saat)",
             "limitDescription": "%80'de uyarı almak için planınızın bulut saatlerini girin. 0 = sınır yok."
+        },
+        "networkTest": {
+            "title": "Bölgeleri karşılaştır",
+            "run": "Bölgeleri test et",
+            "running": "Test ediliyor…",
+            "description": "Hesabınızın her bulut bölgesindeki Microsoft veri merkezinin bu cihaza ne kadar hızlı yanıt verdiğini ölçer. Oyun başlatmaz ve bölgeyi değiştirmez. Kullanılan bölgeyi oturum açarken Xbox seçer; oyun sırasında kalite değişebilir.",
+            "active": "kullanımda",
+            "noAnswer": "yanıt yok",
+            "failed": "{{sent}} denemeden {{failed}} tanesi başarısız",
+            "noRegions": "Bu hesap için kullanılabilir bulut bölgesi yok.",
+            "error": "Test tamamlanamadı. Tekrar deneyin.",
+            "good": "İyi",
+            "fair": "Orta",
+            "poor": "Kötü",
+            "streamTitle": "Bağlantı",
+            "latency": "Gecikme",
+            "jitter": "Dalgalanma",
+            "loss": "Paket kaybı",
+            "bitrate": "Bit hızı"
         }
     }
 }

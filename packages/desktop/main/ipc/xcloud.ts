@@ -2,6 +2,8 @@ import IpcBase from './base'
 import Application from '../application'
 import TitleManager from '../helpers/titlemanager'
 import { CatalogSort, OwnershipFilter } from '../../shared/catalogFilters'
+import { testRegions } from '../helpers/networkTest'
+import type { RegionResult } from '../../shared/networkTest'
 import { addPlaySpan, CLOUD_USAGE_TICK_MS, monthKey, normalizeLedger, usedSecondsThisMonth } from '../../shared/cloudUsage'
 
 const CLOUD_USAGE_STORE_KEY = 'cloud_usage'
@@ -38,6 +40,7 @@ export default class IpcxCloud extends IpcBase {
     _mkbProductsLastUpdate = 0
     private _waitEntries: Set<{ timeoutId: ReturnType<typeof setTimeout>; resolveCallback: (value: any) => void }> = new Set()
     private _isDestroyed = false
+    private _regionTest: Promise<RegionResult[]> | undefined
 
     constructor(application:Application){
         super(application)
@@ -240,6 +243,14 @@ export default class IpcxCloud extends IpcBase {
         const now = Date.now()
         const ledger = normalizeLedger(this._application._store.get(CLOUD_USAGE_STORE_KEY))
         return { usedSeconds: usedSecondsThisMonth(ledger, now), month: monthKey(now) }
+    }
+
+    // Measures the regions of the account. A second request while it runs gets the same result.
+    async testRegions(){
+        this._regionTest ??= testRegions(this._application._cloudRegions).finally(() => {
+            this._regionTest = undefined
+        })
+        return { regions: await this._regionTest }
     }
 
     // A running cloud stream reports the play time since its last report. Reports from the future are clipped.

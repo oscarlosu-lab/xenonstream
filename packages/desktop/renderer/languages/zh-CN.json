@@ -727,6 +727,25 @@
             "description": "在本设备上从游戏画面出现时开始计时，因此不包括排队时间和游戏前的广告。这只是估算：Xbox 有自己的计时，以其为准。从你自己的主机串流不计入。",
             "limitLabel": "每月上限（小时）",
             "limitDescription": "输入你方案的云游戏小时数，在用到 80 % 时提醒。0 = 不限。"
+        },
+        "networkTest": {
+            "title": "比较区域",
+            "run": "测试区域",
+            "running": "正在测试…",
+            "description": "测量您账户每个云区域的 Microsoft 数据中心对此设备的响应速度。不会启动游戏，也不会更改区域。所用区域由 Xbox 在登录时选择；游戏中的质量可能有所不同。",
+            "active": "使用中",
+            "noAnswer": "无响应",
+            "failed": "{{sent}} 次尝试中有 {{failed}} 次失败",
+            "noRegions": "此账户没有可用的云区域。",
+            "error": "无法完成测试，请重试。",
+            "good": "良好",
+            "fair": "一般",
+            "poor": "较差",
+            "streamTitle": "连接",
+            "latency": "延迟",
+            "jitter": "抖动",
+            "loss": "丢包率",
+            "bitrate": "比特率"
         }
     }
 }

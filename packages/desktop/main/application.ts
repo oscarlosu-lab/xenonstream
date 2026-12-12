@@ -18,6 +18,7 @@ import DiscordManager from './helpers/discord'
 import xboxWebApi from 'xbox-webapi'
 import xCloudApi from './helpers/xcloudapi'
 
+import { CloudRegion, cloudRegions } from '../shared/networkTest'
 import pkg from '../package.json'
 
 import i18n from 'i18next';
@@ -221,6 +222,8 @@ export default class Application {
     _xHomeApi:xCloudApi
     _xCloudApi:xCloudApi
     _xboxWorker:xboxWorker
+    // Cloud regions offered to the signed-in account; empty without cloud access
+    _cloudRegions:CloudRegion[] = []
 
 
     // Creates the API clients with the given tokens. On a token refresh (keepStreamClients) the existing xCloudApi instances
@@ -228,6 +231,7 @@ export default class Application {
     setApiTokens(streamingTokens, webToken, keepStreamClients = false){
         this._xHomeApi = this.streamApiWithToken(this._xHomeApi, streamingTokens.xHomeToken, 'home', keepStreamClients)
 
+        this._cloudRegions = cloudRegions(streamingTokens.xCloudToken?.data?.offeringSettings?.regions)
         if(streamingTokens.xCloudToken !== undefined){
             this._xCloudApi = this.streamApiWithToken(this._xCloudApi, streamingTokens.xCloudToken, 'cloud', keepStreamClients)
         }

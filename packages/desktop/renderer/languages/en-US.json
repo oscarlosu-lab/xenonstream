@@ -727,6 +727,25 @@
             "description": "Counted on this device from the moment the game picture appears, so queue time and ads before the game are left out. It is an estimate: Xbox keeps its own count, and that is the one that applies. Streaming from your own consoles is not counted.",
             "limitLabel": "Monthly limit (hours)",
             "limitDescription": "Enter the cloud hours of your plan to be warned at 80 %. 0 = no limit."
+        },
+        "networkTest": {
+            "title": "Compare regions",
+            "run": "Test regions",
+            "running": "Testing…",
+            "description": "Measures how fast the Microsoft data center of each cloud region of your account answers from this device. It does not start a game or change the region. Xbox chooses the region in use when you sign in; quality during a game can vary.",
+            "active": "in use",
+            "noAnswer": "no answer",
+            "failed": "{{failed}} of {{sent}} attempts failed",
+            "noRegions": "No cloud regions are available for this account.",
+            "error": "The test could not be completed. Try again.",
+            "good": "Good",
+            "fair": "Fair",
+            "poor": "Poor",
+            "streamTitle": "Connection",
+            "latency": "Latency",
+            "jitter": "Jitter",
+            "loss": "Packet loss",
+            "bitrate": "Bitrate"
         }
     }
 }
