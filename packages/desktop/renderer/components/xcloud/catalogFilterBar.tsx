@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Glyph } from '../ui/buttonhints'
 import {
     availableOwnershipFilters,
+    CatalogSort,
     categoryLabel,
     CategoryCount,
     cycleCategory,
@@ -17,6 +18,8 @@ interface CatalogFilterBarProps {
     /** LB / RB: switch tab and move focus back to the grid. Defaults to `onCategoryChange`. */
     onCategoryStep?: (category: string) => void
     onOwnershipChange: (ownership: OwnershipFilter) => void
+    sort: CatalogSort
+    onSortChange: (sort: CatalogSort) => void
 }
 
 function CatalogFilterBar({
@@ -26,6 +29,8 @@ function CatalogFilterBar({
     onCategoryChange,
     onCategoryStep,
     onOwnershipChange,
+    sort,
+    onSortChange,
 }: CatalogFilterBarProps) {
     const step = onCategoryStep ?? onCategoryChange
     const { t } = useTranslation()
@@ -65,6 +70,15 @@ function CatalogFilterBar({
                     </button>
                 )) }
             </div>
+
+            <button
+                type="button"
+                aria-pressed={ sort === 'newest' }
+                className={ sort === 'newest' ? 'btn btn-small btn-primary catalogfilters_chip' : 'btn btn-small catalogfilters_chip' }
+                onClick={ () => onSortChange(sort === 'newest' ? 'default' : 'newest') }
+            >
+                { t('catalog.sortNewest') }
+            </button>
 
             <div className="catalogfilters_tabs">
             { /* LB / RB switch tabs from anywhere on the page; the pad skips these buttons when moving focus. */ }

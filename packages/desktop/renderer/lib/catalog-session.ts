@@ -1,16 +1,18 @@
 import React from 'react'
-import { normalizeOwnershipFilter, OwnershipFilter } from '../../shared/catalogFilters'
+import { CatalogSort, normalizeCatalogSort, normalizeOwnershipFilter, OwnershipFilter } from '../../shared/catalogFilters'
 
 export interface CatalogSessionState {
     category: string
     ownership: OwnershipFilter
     query: string
+    sort: CatalogSort
 }
 
 const DEFAULT_STATE: CatalogSessionState = {
     category: '',
     ownership: 'playable',
     query: '',
+    sort: 'default',
 }
 
 // Module-level state: survives navigation inside the app for the whole session and resets on restart.
@@ -25,6 +27,7 @@ export function updateCatalogSessionState(patch: Partial<CatalogSessionState>): 
     next.ownership = normalizeOwnershipFilter(next.ownership)
     next.category = typeof next.category === 'string' ? next.category : ''
     next.query = typeof next.query === 'string' ? next.query : ''
+    next.sort = normalizeCatalogSort(next.sort)
     sessionState = next
     return getCatalogSessionState()
 }

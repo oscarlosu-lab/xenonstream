@@ -68,7 +68,7 @@ function createManager(cache = {}) {
         'electron-store': class { constructor() { return store } },
         './http': class {},
         '../../shared/catalogFilters': loadModule('shared/catalogFilters.ts'),
-        '../../shared/homeRows': loadModule('shared/homeRows.ts', { './titleBadges': loadModule('shared/titleBadges.ts') }),
+        '../../shared/homeRows': loadModule('shared/homeRows.ts', { './catalogFilters': loadModule('shared/catalogFilters.ts'), './titleBadges': loadModule('shared/titleBadges.ts') }),
         '../../shared/titleBadges': loadModule('shared/titleBadges.ts'),
     })
     return { manager: new TitleManager(application), store }

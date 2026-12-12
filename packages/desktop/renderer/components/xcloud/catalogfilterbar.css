@@ -15,7 +15,8 @@
 }
 
 .catalogfilters_ownership {
-    flex: 0 0 auto;
+    flex: 0 1 auto;
+    flex-wrap: wrap;
 }
 
 .catalogfilters_categories {

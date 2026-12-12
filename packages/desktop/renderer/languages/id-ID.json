@@ -603,6 +603,7 @@
             "categoriesLabel": "Kategori",
             "noGamesMatch": "Tidak ada game yang cocok",
             "clearFilters": "Hapus filter",
+            "sortNewest": "Terbaru dulu",
             "ownership": {
                 "label": "Tampilkan",
                 "all": "Semua game",

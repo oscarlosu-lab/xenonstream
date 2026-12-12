@@ -603,6 +603,7 @@
             "categoriesLabel": "Kategoriler",
             "noGamesMatch": "Eşleşen oyun yok",
             "clearFilters": "Filtreleri temizle",
+            "sortNewest": "Önce en yeniler",
             "ownership": {
                 "label": "Göster",
                 "all": "Tüm oyunlar",

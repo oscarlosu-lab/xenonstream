@@ -603,6 +603,7 @@
             "categoriesLabel": "类别",
             "noGamesMatch": "没有匹配的游戏",
             "clearFilters": "清除筛选",
+            "sortNewest": "最新优先",
             "ownership": {
                 "label": "显示",
                 "all": "所有游戏",

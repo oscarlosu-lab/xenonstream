@@ -1,6 +1,7 @@
 // Console-style Home: which rows are shown, in which order, and what they contain.
 // Pure functions only (no Electron / DOM), so they can be unit tested.
 
+import { sortByNewestRelease } from './catalogFilters'
 import { computeTitleBadges, TitleBadgeSource } from './titleBadges'
 
 export type HomeSection = 'jumpBackIn' | 'pinned' | 'consoles' | 'recentlyAdded' | 'optimized' | 'library'
@@ -47,16 +48,10 @@ export interface OptimizedCandidate extends TitleBadgeSource {
     releaseDate?: unknown
 }
 
-function releaseTime(value: unknown): number {
-    const time = typeof value === 'string' ? Date.parse(value) : NaN
-    return Number.isFinite(time) ? time : 0
-}
-
 /** Playable titles optimized for Xbox Series X|S, newest release first. */
 export function selectOptimizedTitles(candidates: readonly OptimizedCandidate[], limit = HOME_ROW_LIMIT): string[] {
-    return candidates
-        .filter((title) => title.hasEntitlement === true && computeTitleBadges(title).includes('series'))
-        .sort((a, b) => releaseTime(b.releaseDate) - releaseTime(a.releaseDate))
+    return sortByNewestRelease(candidates
+        .filter((title) => title.hasEntitlement === true && computeTitleBadges(title).includes('series')))
         .slice(0, limit)
         .map((title) => title.titleId)
 }

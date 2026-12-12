@@ -603,6 +603,7 @@
             "categoriesLabel": "カテゴリ",
             "noGamesMatch": "一致するゲームはありません",
             "clearFilters": "フィルターをクリア",
+            "sortNewest": "新しい順",
             "ownership": {
                 "label": "表示",
                 "all": "すべてのゲーム",

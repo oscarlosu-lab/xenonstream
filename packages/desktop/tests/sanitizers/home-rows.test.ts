@@ -34,6 +34,7 @@ describe('Console-style Home rows', () => {
             { titleId: 'plain', hasEntitlement: true, catalogDetails: { Attributes: [] } },
             { titleId: 'new', hasEntitlement: true, catalogDetails: optimized, releaseDate: '2025-03-01T00:00:00Z' },
             { titleId: 'undated', hasEntitlement: true, catalogDetails: optimized, releaseDate: 'soon' },
-        ])).toEqual(['new', 'old', 'undated'])
+            { titleId: 'placeholder', hasEntitlement: true, catalogDetails: optimized, releaseDate: '9998-12-30T00:00:00Z' },
+        ])).toEqual(['new', 'old', 'undated', 'placeholder'])
     })
 })

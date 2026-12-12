@@ -603,6 +603,7 @@
             "categoriesLabel": "카테고리",
             "noGamesMatch": "일치하는 게임이 없습니다",
             "clearFilters": "필터 지우기",
+            "sortNewest": "최신순",
             "ownership": {
                 "label": "표시",
                 "all": "모든 게임",

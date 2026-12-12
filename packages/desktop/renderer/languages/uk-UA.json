@@ -603,6 +603,7 @@
             "categoriesLabel": "Категорії",
             "noGamesMatch": "Немає відповідних ігор",
             "clearFilters": "Скинути фільтри",
+            "sortNewest": "Спочатку нові",
             "ownership": {
                 "label": "Показати",
                 "all": "Усі ігри",

@@ -29,6 +29,8 @@ import {
     filterCatalogTitles,
     KNOWN_CATEGORY_SLUGS,
     matchesSearch,
+    releaseTime,
+    sortByNewestRelease,
     normalizeCategories,
     normalizeOwnershipFilter,
     normalizeSearchText,
@@ -141,6 +143,35 @@ describe('Catalog Game Pass and Free filters', () => {
         const manager = makeManager()
         expect(manager.filterTitles({ ownership: 'gamepass' })).toEqual(['T1'])
         expect(manager.filterTitles({ ownership: 'free' })).toEqual(['T2'])
+    })
+})
+
+describe('Catalog release order', () => {
+    const now = Date.parse('2026-12-12T00:00:00Z')
+
+    test('newest first, with unknown and placeholder dates last in catalog order', () => {
+        const titles = [
+            { titleId: 'placeholder', releaseDate: '9998-12-30T00:00:00Z' },
+            { titleId: 'old', releaseDate: '2010-03-01T00:00:00Z' },
+            { titleId: 'missing' },
+            { titleId: 'new', releaseDate: '2026-06-11T15:00:00Z' },
+            { titleId: 'upcoming', releaseDate: '2027-02-01T00:00:00Z' },
+            { titleId: 'broken', releaseDate: 'soon' },
+        ]
+        expect(ids(sortByNewestRelease(titles, now))).toEqual(['upcoming', 'new', 'old', 'placeholder', 'missing', 'broken'])
+        expect(titles[0].titleId).toBe('placeholder')
+        expect(releaseTime('2799-01-01T00:00:00Z', now)).toBe(0)
+    })
+
+    test('the title manager sorts on request and keeps the catalog order otherwise', () => {
+        const manager = makeManager()
+        const titles = manager._xCloudTitles as Record<string, Title>
+        titles.T1.catalogDetails.OriginalReleaseDate = '2020-01-01T00:00:00Z'
+        titles.T2.catalogDetails.OriginalReleaseDate = '2024-01-01T00:00:00Z'
+        titles.T3.catalogDetails.OriginalReleaseDate = '9998-12-30T00:00:00Z'
+        expect(manager.filterTitles({ ownership: 'all', sort: 'newest' })).toEqual(['T2', 'T1', 'T3', 'T4'])
+        expect(manager.filterTitles({ ownership: 'all' })).toEqual(['T1', 'T2', 'T3', 'T4'])
+        expect(manager.filterTitles({ ownership: 'all', sort: 'bogus' as any })).toEqual(['T1', 'T2', 'T3', 'T4'])
     })
 })
 
@@ -314,18 +345,23 @@ describe('Catalog gamepad and session behaviour', () => {
         expect(next).not.toBe(base)
         expect(catalogGridKey({ query: 'halo', category: '', ownership: 'playable' })).not.toBe(base)
         expect(catalogGridKey({ query: '', category: '', ownership: 'all' })).not.toBe(base)
+        expect(catalogGridKey({ query: '', category: '', ownership: 'playable', sort: 'newest' })).not.toBe(base)
         expect(catalogGridKey({ query: '  ', category: '', ownership: 'playable' })).toBe(base)
     })
 
     test('filters persist for the session and default to Playable', () => {
         resetCatalogSessionState()
-        expect(getCatalogSessionState()).toEqual({ category: '', ownership: 'playable', query: '' })
+        expect(getCatalogSessionState()).toEqual({ category: '', ownership: 'playable', query: '', sort: 'default' })
         updateCatalogSessionState({ category: 'Shooter', query: 'halo' })
-        expect(getCatalogSessionState()).toEqual({ category: 'Shooter', ownership: 'playable', query: 'halo' })
+        expect(getCatalogSessionState()).toEqual({ category: 'Shooter', ownership: 'playable', query: 'halo', sort: 'default' })
         updateCatalogSessionState({ ownership: 'owned' })
         expect(getCatalogSessionState().ownership).toBe('playable')
         updateCatalogSessionState({ ownership: 'all' })
-        expect(getCatalogSessionState()).toEqual({ category: 'Shooter', ownership: 'all', query: 'halo' })
+        expect(getCatalogSessionState()).toEqual({ category: 'Shooter', ownership: 'all', query: 'halo', sort: 'default' })
+        updateCatalogSessionState({ sort: 'newest' })
+        expect(getCatalogSessionState().sort).toBe('newest')
+        updateCatalogSessionState({ sort: 'bogus' as any })
+        expect(getCatalogSessionState().sort).toBe('default')
         resetCatalogSessionState()
     })
 

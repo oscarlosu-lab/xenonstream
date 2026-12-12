@@ -603,6 +603,7 @@
             "categoriesLabel": "Категории",
             "noGamesMatch": "Нет подходящих игр",
             "clearFilters": "Сбросить фильтры",
+            "sortNewest": "Сначала новые",
             "ownership": {
                 "label": "Показать",
                 "all": "Все игры",

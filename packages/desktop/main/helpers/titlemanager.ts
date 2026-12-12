@@ -10,6 +10,8 @@ import {
     CategoryCount,
     filterCatalogTitles,
     normalizeCategories,
+    CatalogSort,
+    normalizeCatalogSort,
     normalizeOwnershipFilter,
     OwnershipFilter,
 } from '../../shared/catalogFilters'
@@ -60,6 +62,7 @@ interface FilterArgs {
     showNonEntitled?: boolean;
     category?: string;
     ownership?: OwnershipFilter;
+    sort?: CatalogSort;
 }
 
 interface CategoryArgs {
@@ -323,6 +326,7 @@ export default class TitleManager {
             name: titleObj.catalogDetails?.ProductTitle,
             inGamePass: isInGamePass(titleObj),
             isFreeInStore: isFreeToPlay(titleObj),
+            releaseDate: titleObj.catalogDetails?.OriginalReleaseDate,
         }))
     }
 
@@ -341,6 +345,7 @@ export default class TitleManager {
             category: typeof filter?.category === 'string' ? filter.category : undefined,
             ownership: resolveOwnership(filter || {}),
             query: typeof filter?.name === 'string' ? filter.name : '',
+            sort: normalizeCatalogSort(filter?.sort),
         }).map((entry) => entry.titleId)
     }
 

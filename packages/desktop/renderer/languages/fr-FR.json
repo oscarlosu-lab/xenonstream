@@ -603,6 +603,7 @@
             "categoriesLabel": "Catégories",
             "noGamesMatch": "Aucun jeu ne correspond",
             "clearFilters": "Effacer les filtres",
+            "sortNewest": "Plus récents d’abord",
             "ownership": {
                 "label": "Afficher",
                 "all": "Tous les jeux",

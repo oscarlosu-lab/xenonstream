@@ -41,12 +41,21 @@ export interface CatalogTitleLike {
     isFreeInStore?: boolean
     categories?: readonly string[]
     name?: string
+    /** Raw `OriginalReleaseDate` of the Store catalog. */
+    releaseDate?: unknown
+}
+
+export type CatalogSort = 'default' | 'newest'
+
+export function normalizeCatalogSort(value: unknown): CatalogSort {
+    return value === 'newest' ? 'newest' : 'default'
 }
 
 export interface CatalogFilter {
     category?: string
     ownership?: OwnershipFilter
     query?: string
+    sort?: CatalogSort
 }
 
 export interface CategoryCount {
@@ -183,13 +192,33 @@ export function matchesCategory(title: CatalogTitleLike, category?: string): boo
     return (title.categories || []).some((value) => value.toLowerCase() === wanted)
 }
 
+const MAX_UPCOMING_MS = 366 * 24 * 3600 * 1000
+
+/**
+ * Release time in ms, or 0 when unknown. The Store uses placeholder dates (years 2799 and 9998) for titles without a
+ * real one, including games that came out years ago, so anything more than a year ahead counts as unknown.
+ */
+export function releaseTime(value: unknown, nowMs = Date.now()): number {
+    const time = typeof value === 'string' ? Date.parse(value) : NaN
+    return Number.isFinite(time) && time <= nowMs + MAX_UPCOMING_MS ? time : 0
+}
+
+/** Newest release first. Titles without a known date go last; ties keep the catalog order. */
+export function sortByNewestRelease<T extends { releaseDate?: unknown }>(titles: readonly T[], nowMs = Date.now()): T[] {
+    return titles
+        .map((title) => ({ title, time: releaseTime(title.releaseDate, nowMs) }))
+        .sort((a, b) => b.time - a.time)
+        .map((entry) => entry.title)
+}
+
 /** Category, ownership and name search combine with AND. */
 export function filterCatalogTitles<T extends CatalogTitleLike>(titles: readonly T[], filter: CatalogFilter = {}): T[] {
     const ownership = filter.ownership ?? 'all'
     const query = filter.query ?? ''
-    return titles.filter((title) => matchesOwnership(title, ownership)
+    const matches = titles.filter((title) => matchesOwnership(title, ownership)
         && matchesCategory(title, filter.category)
         && matchesSearch(title.name, query))
+    return filter.sort === 'newest' ? sortByNewestRelease(matches) : matches
 }
 
 /** Categories present in the given titles, sorted by title count (descending), then by name. */
@@ -218,5 +247,5 @@ export function cycleCategory(categories: readonly string[], current: string, st
 
 /** Key of the library grid: any filter change remounts the grid, which scrolls back to the top. */
 export function catalogGridKey(filter: CatalogFilter): string {
-    return ['library', (filter.query || '').trim(), filter.category || '', filter.ownership || 'all'].join('_')
+    return ['library', (filter.query || '').trim(), filter.category || '', filter.ownership || 'all', filter.sort || 'default'].join('_')
 }

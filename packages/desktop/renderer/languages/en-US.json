@@ -603,6 +603,7 @@
             "categoriesLabel": "Categories",
             "noGamesMatch": "No games match",
             "clearFilters": "Clear filters",
+            "sortNewest": "Newest first",
             "ownership": {
                 "label": "Show",
                 "all": "All games",

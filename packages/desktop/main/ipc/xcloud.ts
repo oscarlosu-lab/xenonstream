@@ -1,7 +1,7 @@
 import IpcBase from './base'
 import Application from '../application'
 import TitleManager from '../helpers/titlemanager'
-import { OwnershipFilter } from '../../shared/catalogFilters'
+import { CatalogSort, OwnershipFilter } from '../../shared/catalogFilters'
 import { addPlaySpan, CLOUD_USAGE_TICK_MS, monthKey, normalizeLedger, usedSecondsThisMonth } from '../../shared/cloudUsage'
 
 const CLOUD_USAGE_STORE_KEY = 'cloud_usage'
@@ -164,7 +164,7 @@ export default class IpcxCloud extends IpcBase {
         return titles.filter((titleId) => !this._nonEntitledTitles.includes(titleId))
     }
 
-    async filterTitles(filter: { name?: string; onlyEntitled?: boolean; category?: string; ownership?: OwnershipFilter }){
+    async filterTitles(filter: { name?: string; onlyEntitled?: boolean; category?: string; ownership?: OwnershipFilter; sort?: CatalogSort }){
         if(!this._titlesAreLoaded){
             await this.loadTitles()
         }

@@ -11,7 +11,7 @@ import CatalogFilterBar from '../../components/xcloud/catalogFilterBar'
 import LibraryButtonsTip from '../../components/xcloud/libraryButtonsTip'
 import { useQuery } from 'react-query'
 import { useTranslation } from 'react-i18next'
-import { catalogGridKey, CategoryCount, OwnershipFilter } from '../../../shared/catalogFilters'
+import { CatalogSort, catalogGridKey, CategoryCount, OwnershipFilter } from '../../../shared/catalogFilters'
 import { useCatalogSessionState } from '../../lib/catalog-session'
 import { requestOnScreenKeyboard } from '../../components/ui/osk/host'
 import { GAMEPAD_FOCUS_REQUEST_EVENT } from '../../lib/use-gamepad-navigation'
@@ -40,9 +40,10 @@ function xCloudLibrary() {
     const filterActive = trimmedSearch !== '' || filters.category !== ''
 
     const titlesQuery = useQuery(
-        ['xCloudTitles', trimmedSearch, filters.category, filters.ownership],
-        () => Ipc.send('xCloud', 'filterTitles', { name: trimmedSearch, category: filters.category, ownership: filters.ownership }),
-        { staleTime: 60 * 1000, keepPreviousData: true, refetchInterval: filterActive ? 2000 : false }
+        ['xCloudTitles', trimmedSearch, filters.category, filters.ownership, filters.sort],
+        () => Ipc.send('xCloud', 'filterTitles', { name: trimmedSearch, category: filters.category, ownership: filters.ownership, sort: filters.sort }),
+        // Names, categories and dates arrive in the background after the title list
+        { staleTime: 60 * 1000, keepPreviousData: true, refetchInterval: (filterActive || filters.sort === 'newest') ? 2000 : false }
     )
 
     const categoriesQuery = useQuery<CategoryCount[]>(
@@ -126,7 +127,7 @@ function xCloudLibrary() {
         }
 
         return (
-            <ScrollGrid key={ catalogGridKey({ query: trimmedSearch, category: filters.category, ownership: filters.ownership }) } gamepadJump={ true }>
+            <ScrollGrid key={ catalogGridKey({ query: trimmedSearch, category: filters.category, ownership: filters.ownership, sort: filters.sort }) } gamepadJump={ true }>
                 { titles.map((item, index) => (
                     <GameTitleDynamic
                         titleId={ item }
@@ -182,6 +183,8 @@ function xCloudLibrary() {
                 onCategoryChange={ (category: string) => updateFilters({ category }) }
                 onCategoryStep={ stepCategory }
                 onOwnershipChange={ (ownership: OwnershipFilter) => updateFilters({ ownership }) }
+                sort={ filters.sort }
+                onSortChange={ (sort: CatalogSort) => updateFilters({ sort }) }
             />
 
             { renderContent() }

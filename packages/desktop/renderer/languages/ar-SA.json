@@ -603,6 +603,7 @@
             "categoriesLabel": "الفئات",
             "noGamesMatch": "لا توجد ألعاب مطابقة",
             "clearFilters": "مسح عوامل التصفية",
+            "sortNewest": "الأحدث أولاً",
             "ownership": {
                 "label": "عرض",
                 "all": "جميع الألعاب",
