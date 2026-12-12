@@ -15,11 +15,17 @@ const VALID_PACING_MODES = new Set<FramePacingMode>(['off', 'auto', 'smooth'])
 const RTP_CLOCK_HZ = 90_000
 const AUTO_QUANTILE = 0.90
 const AUTO_MAX_DELAY_MS = 40
-const AUTO_HICCUP_MS = 100
 const SMOOTH_QUANTILE = 0.99
 const SMOOTH_MAX_DELAY_MS = 100
-const SMOOTH_HICCUP_MS = 150
-const CATCHUP_RATE = 0.025
+// The delay follows network jitter quickly upwards and slowly downwards, so the
+// presentation clock itself never jumps by a visible amount.
+const DELAY_RISE_MS_PER_FRAME = 2
+const DELAY_FALL_MS_PER_FRAME = 0.1
+// Slack around a frame's due time. It keeps a source whose rate is close to the
+// display's from flickering between "repeat" and "skip" on rAF timing noise.
+const DUE_TOLERANCE_MS = 4
+// A jump this large is a new RTP timeline or a long stall, not jitter.
+const RESYNC_MS = 1000
 const WINDOW_MS = 3000
 const MAX_PRESENTED_SAMPLES = 120
 const MAX_LATENESS_SAMPLES = 180
@@ -34,8 +40,9 @@ export function normalizeFramePacingMode(raw: unknown): FramePacingMode {
 
 /**
  * Pure RTP-clock presentation scheduler. Maps 90 kHz RTP timestamps onto the
- * local monotonic clock using the earliest recent arrival base and shifts the
- * schedule forward on late frames instead of fast-forwarding through a queue.
+ * local monotonic clock using the earliest recent arrival base, plus a bounded
+ * delay that absorbs network jitter. A late frame never moves the schedule, so
+ * latency cannot build up over a session.
  */
 export class RtpPacingScheduler {
     private mode: FramePacingMode
@@ -45,7 +52,7 @@ export class RtpPacingScheduler {
     private baseLocalMs = 0
     private baseWindowStartMs = 0
     private windowMinArrivalOffsetMs = Infinity
-    private extraShiftMs = 0
+    private delayMs = 0
     private latenessSamples: number[] = []
     private presentedIntervals: number[] = []
     private addedLatencies: number[] = []
@@ -58,15 +65,11 @@ export class RtpPacingScheduler {
 
     public setMode(mode: FramePacingMode): void {
         this.mode = normalizeFramePacingMode(mode)
-        this.extraShiftMs = 0
+        this.delayMs = Math.min(this.delayMs, this.getMaxDelayMs())
     }
 
     public getMode(): FramePacingMode {
         return this.mode
-    }
-
-    public getHiccupLimitMs(): number {
-        return this.mode === 'smooth' ? SMOOTH_HICCUP_MS : AUTO_HICCUP_MS
     }
 
     private getTargetQuantile(): number {
@@ -77,6 +80,7 @@ export class RtpPacingScheduler {
         return this.mode === 'smooth' ? SMOOTH_MAX_DELAY_MS : AUTO_MAX_DELAY_MS
     }
 
+    /** Registers a received frame and returns its local due time. */
     public recordArrival(rtpTimestamp: number, arrivalMs: number): number {
         const rtpU32 = rtpTimestamp >>> 0
         if (!this.hasBase) {
@@ -96,8 +100,14 @@ export class RtpPacingScheduler {
         const expectedZeroDelayMs = this.baseLocalMs + this.rtpOffsetMs
         const arrivalOffset = arrivalMs - expectedZeroDelayMs
 
-        if (arrivalOffset < 0) {
-            // Frame arrived earlier than our current clock base: snap base down slowly
+        if (Math.abs(arrivalOffset) > RESYNC_MS) {
+            // Move the media position, not the base, so queued frames stay in order
+            this.rtpOffsetMs += arrivalOffset
+            this.baseWindowStartMs = arrivalMs
+            this.windowMinArrivalOffsetMs = 0
+            this.latenessSamples = []
+        } else if (arrivalOffset < 0) {
+            // Frame arrived earlier than our current clock base: it is the new base
             this.baseLocalMs += arrivalOffset
         } else if (arrivalMs - this.baseWindowStartMs >= WINDOW_MS) {
             if (Number.isFinite(this.windowMinArrivalOffsetMs) && this.windowMinArrivalOffsetMs > 0) {
@@ -115,8 +125,34 @@ export class RtpPacingScheduler {
             this.latenessSamples.shift()
         }
 
-        const baseDelayMs = this.computeBaseDelayMs()
-        return this.baseLocalMs + this.rtpOffsetMs + baseDelayMs + this.extraShiftMs
+        const step = this.computeBaseDelayMs() - this.delayMs
+        this.delayMs += Math.max(-DELAY_FALL_MS_PER_FRAME, Math.min(DELAY_RISE_MS_PER_FRAME, step))
+        return this.dueAt(this.rtpOffsetMs)
+    }
+
+    /** Media position of the last recorded frame, for dueAt(). */
+    public getMediaMs(): number {
+        return this.rtpOffsetMs
+    }
+
+    /** Local due time of a media position under the current clock base and delay. */
+    public dueAt(mediaMs: number): number {
+        return this.baseLocalMs + mediaMs + this.delayMs
+    }
+
+    /**
+     * Picks the frame to show now from queued media positions (oldest first).
+     * Frames before the returned index are stale; -1 means nothing is due yet.
+     */
+    public pickDueIndex(mediaMs: readonly number[], nowMs: number): number {
+        if (mediaMs.length === 0 || this.dueAt(mediaMs[0]) > nowMs + DUE_TOLERANCE_MS) {
+            return -1
+        }
+        let index = 0
+        while (index + 1 < mediaMs.length && this.dueAt(mediaMs[index + 1]) <= nowMs - DUE_TOLERANCE_MS) {
+            index++
+        }
+        return index
     }
 
     private computeBaseDelayMs(): number {
@@ -126,19 +162,6 @@ export class RtpPacingScheduler {
         const sorted = [...this.latenessSamples].sort((a, b) => a - b)
         const idx = Math.min(sorted.length - 1, Math.floor(sorted.length * this.getTargetQuantile()))
         return Math.min(this.getMaxDelayMs(), sorted[idx])
-    }
-
-    public shiftForLateFrame(nowMs: number, scheduledMs: number): void {
-        if (nowMs > scheduledMs) {
-            this.extraShiftMs += nowMs - scheduledMs
-        } else if (this.extraShiftMs > 0) {
-            const catchup = Math.min(this.extraShiftMs, 16.67 * CATCHUP_RATE)
-            this.extraShiftMs -= catchup
-        }
-    }
-
-    public shouldDropBacklog(queueLength: number, nowMs: number, oldestScheduledMs: number): boolean {
-        return queueLength > 1 && (nowMs - oldestScheduledMs) > this.getHiccupLimitMs()
     }
 
     public recordSkipped(count = 1): void {
@@ -211,7 +234,7 @@ export class RtpPacingScheduler {
 interface QueuedFrame {
     frame: any;
     arrivalMs: number;
-    scheduledMs: number;
+    mediaMs: number;
     width: number;
     height: number;
 }
@@ -288,26 +311,34 @@ export class VideoFramePacer {
                 break
             }
 
-            const nowMs = performance.now()
-            const meta = typeof frame.metadata === 'function' ? frame.metadata() : undefined
-            const rtpTs = typeof meta?.rtpTimestamp === 'number'
-                ? meta.rtpTimestamp
-                : Math.round(((frame.timestamp || 0) / 1000) * 90)
-            const scheduledMs = this.scheduler.recordArrival(rtpTs, nowMs)
-
-            this.queue.push({
-                frame,
-                arrivalMs: nowMs,
-                scheduledMs,
-                width: frame.displayWidth || frame.codedWidth || 0,
-                height: frame.displayHeight || frame.codedHeight || 0,
-            })
-
-            while (this.queue.length > MAX_QUEUE_FRAMES) {
-                const dropped = this.queue.shift()
-                dropped?.frame?.close?.()
-                this.scheduler.recordSkipped(1)
+            try {
+                this.enqueue(frame)
+            } catch {
+                frame.close?.()
             }
+        }
+    }
+
+    private enqueue(frame: any): void {
+        const nowMs = performance.now()
+        const meta = typeof frame.metadata === 'function' ? frame.metadata() : undefined
+        const rtpTs = typeof meta?.rtpTimestamp === 'number'
+            ? meta.rtpTimestamp
+            : Math.round(((frame.timestamp || 0) / 1000) * 90)
+        this.scheduler.recordArrival(rtpTs, nowMs)
+
+        this.queue.push({
+            frame,
+            arrivalMs: nowMs,
+            mediaMs: this.scheduler.getMediaMs(),
+            width: frame.displayWidth || frame.codedWidth || 0,
+            height: frame.displayHeight || frame.codedHeight || 0,
+        })
+
+        while (this.queue.length > MAX_QUEUE_FRAMES) {
+            const dropped = this.queue.shift()
+            dropped?.frame?.close?.()
+            this.scheduler.recordSkipped(1)
         }
     }
 
@@ -318,8 +349,8 @@ export class VideoFramePacer {
         this.rafId = requestAnimationFrame(() => {
             this.rafId = null
             if (this.destroyed) return
-            this.tick()
             this.scheduleRaf()
+            this.tick()
         })
     }
 
@@ -329,22 +360,18 @@ export class VideoFramePacer {
         }
 
         const nowMs = performance.now()
-        while (
-            this.queue.length > 1 &&
-            this.scheduler.shouldDropBacklog(this.queue.length, nowMs, this.queue[0].scheduledMs)
-        ) {
-            const dropped = this.queue.shift()
-            dropped?.frame?.close?.()
-            this.scheduler.recordSkipped(1)
-        }
-
-        const head = this.queue[0]
-        if (head.scheduledMs > nowMs + 2) {
+        const dueIndex = this.scheduler.pickDueIndex(this.queue.map((item) => item.mediaMs), nowMs)
+        if (dueIndex < 0) {
             return
         }
 
-        this.queue.shift()
-        this.scheduler.shiftForLateFrame(nowMs, head.scheduledMs)
+        const ready = this.queue.splice(0, dueIndex + 1)
+        const head = ready.pop()!
+        for (const stale of ready) {
+            stale.frame?.close?.()
+        }
+        this.scheduler.recordSkipped(ready.length)
+
         try {
             if (head.width > 0 && head.height > 0) {
                 this.onPresentFrame(head.frame, head.width, head.height)
