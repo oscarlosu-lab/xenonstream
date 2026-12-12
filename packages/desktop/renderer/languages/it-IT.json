@@ -237,6 +237,8 @@
                 "fpsOverlayDescription": "(Mostra in un angolo FPS, risoluzione, bitrate, RTT, perdita di pacchetti e codec in tempo reale. Attiva/disattiva durante lo stream con F9.)",
                 "audioTitle": "Audio",
                 "disableAudioLabel": "Disattiva audio",
+                "audioSyncLabel": "Mantieni l’audio sincronizzato",
+                "audioSyncDescription": "Dopo una breve pausa della rete, l’audio può restare indietro rispetto all’immagine. Con questa opzione si riallinea prima, ma potresti sentire una breve interruzione. Non corregge il ritardo di altoparlanti o cuffie Bluetooth. Riavvia l’app per applicarla.",
                 "outputDeviceLabel": "Dispositivo di uscita audio",
                 "inputDeviceLabel": "Microfono",
                 "defaultDeviceLabel": "Predefinito di sistema",
@@ -745,7 +747,8 @@
             "latency": "Latenza",
             "jitter": "Jitter",
             "loss": "Perdita di pacchetti",
-            "bitrate": "Bitrate"
+            "bitrate": "Bitrate",
+            "audioDelay": "Ritardo dell’audio"
         }
     }
 }

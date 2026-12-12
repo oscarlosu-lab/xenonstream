@@ -45,7 +45,8 @@
     align-items: center;
     gap: 10px;
     height: 70px;
-    padding: 0 22px 0 18px;
+    padding-block: 0;
+    padding-inline: 18px 22px;
     transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
@@ -87,7 +88,7 @@
 
 #component_header ul li {
     display: inline-block;
-    padding-right: 8px;
+    padding-inline-end: 8px;
 }
 
 #component_header ul li a {

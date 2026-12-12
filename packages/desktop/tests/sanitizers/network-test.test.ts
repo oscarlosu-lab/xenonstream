@@ -60,9 +60,9 @@ describe('rating and order', () => {
     })
 
     test('averages ignore missing values', () => {
-        expect(averageNetwork([{ latencyMs: 10, jitterMs: null, lossPercent: 0, bitrateMbps: null }, { latencyMs: 30, jitterMs: 4, lossPercent: 1, bitrateMbps: 18 }]))
-            .toEqual({ latencyMs: 20, jitterMs: 4, lossPercent: 0.5, bitrateMbps: 18 })
-        expect(averageNetwork([])).toEqual({ latencyMs: null, jitterMs: null, lossPercent: null, bitrateMbps: null })
+        expect(averageNetwork([{ latencyMs: 10, jitterMs: null, lossPercent: 0, bitrateMbps: null, audioDelayMs: 40 }, { latencyMs: 30, jitterMs: 4, lossPercent: 1, bitrateMbps: 18, audioDelayMs: 60 }]))
+            .toEqual({ latencyMs: 20, jitterMs: 4, lossPercent: 0.5, bitrateMbps: 18, audioDelayMs: 50 })
+        expect(averageNetwork([])).toEqual({ latencyMs: null, jitterMs: null, lossPercent: null, bitrateMbps: null, audioDelayMs: null })
     })
 })
 

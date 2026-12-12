@@ -43,7 +43,7 @@ div#component_settings_sidebar_content select {
     border: 1px solid rgba(74, 222, 128, 0.25);
     outline: none;
     color: #f8fafc;
-    margin-right: 10px;
+    margin-inline-end: 10px;
     min-width: min(200px, 100%);
     max-width: 100%;
     box-sizing: border-box;
@@ -61,7 +61,7 @@ div#component_settings_sidebar_content input[type="range"] {
     outline: none;
     color: #ffffff;
     accent-color: #22d3ee;
-    margin-right: 10px;
+    margin-inline-end: 10px;
     min-width: 200px;
 }
 

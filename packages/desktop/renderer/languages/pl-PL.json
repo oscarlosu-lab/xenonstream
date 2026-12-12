@@ -237,6 +237,8 @@
                 "fpsOverlayDescription": "(Wyświetla w rogu na żywo FPS, rozdzielczość, przepływność, RTT, utratę pakietów i kodek. Przełączaj podczas streamu klawiszem F9.)",
                 "audioTitle": "Dźwięk",
                 "disableAudioLabel": "Wyłącz dźwięk",
+                "audioSyncLabel": "Utrzymuj synchronizację dźwięku",
+                "audioSyncDescription": "Po krótkiej przerwie w sieci dźwięk może pozostawać za obrazem. Ta opcja pozwala mu szybciej nadrobić opóźnienie, ale może być słyszalna krótka przerwa. Nie usuwa opóźnienia głośników ani słuchawek Bluetooth. Uruchom aplikację ponownie, aby zastosować zmianę.",
                 "outputDeviceLabel": "Urządzenie wyjściowe audio",
                 "inputDeviceLabel": "Mikrofon",
                 "defaultDeviceLabel": "Domyślne systemowe",
@@ -745,7 +747,8 @@
             "latency": "Opóźnienie",
             "jitter": "Wahania",
             "loss": "Utrata pakietów",
-            "bitrate": "Przepływność"
+            "bitrate": "Przepływność",
+            "audioDelay": "Opóźnienie dźwięku"
         }
     }
 }

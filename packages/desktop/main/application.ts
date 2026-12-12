@@ -2,6 +2,7 @@ import { app as ElectronApp, BrowserWindow, dialog, ipcMain, shell } from 'elect
 import Store from 'electron-store'
 import { randomUUID } from 'crypto'
 import Debug from 'debug'
+import { audioSyncFieldTrials } from './helpers/audioSync'
 import { createWindow, xboxWorker, updater } from './helpers'
 import { ensureMinimumVisibleSize } from './helpers/create-window'
 import { parseDevServerPort } from './helpers/devServerUrl'
@@ -96,6 +97,10 @@ export default class Application {
         })
 
         this._store = new Store({ cwd: ElectronApp.getPath('userData') })
+        const audioTrials = audioSyncFieldTrials(this._store.get('settings'))
+        if (audioTrials !== undefined) {
+            ElectronApp.commandLine.appendSwitch('force-fieldtrials', audioTrials)
+        }
         this.loadApplicationDefaults()
 
         // ElectronApp.removeAsDefaultProtocolClient('ms-xal-public-beta-000000004c20a908')

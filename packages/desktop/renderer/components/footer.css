@@ -37,7 +37,7 @@
     /* font-weight: bold; */
     color: #444444;
     padding-top: 11px;
-    padding-left: 20px;
+    padding-inline-start: 20px;
     opacity: 1;
 
     transition: opacity 0.2s ease;

@@ -23,6 +23,7 @@ function NetworkSummary({ snapshot }: { snapshot?: SharedStreamStatsSnapshot }) 
             jitterMs: typeof jitter === 'number' ? jitter * 1000 : null,
             lossPercent: compared ? snapshot.hud.lossPercent : null,
             bitrateMbps: compared ? snapshot.hud.bitrateMbps : null,
+            audioDelayMs: snapshot.audioDelayMs,
         }].slice(-HISTORY))
     }, [snapshot])
 
@@ -41,6 +42,7 @@ function NetworkSummary({ snapshot }: { snapshot?: SharedStreamStatsSnapshot }) 
                 <span>{ t('networkTest.jitter') } <bdi>{ show(average.jitterMs, 0, ' ms') }</bdi></span>
                 <span>{ t('networkTest.loss') } <bdi>{ show(average.lossPercent, 1, ' %') }</bdi></span>
                 <span>{ t('networkTest.bitrate') } <bdi>{ show(average.bitrateMbps, 1, ' Mbps') }</bdi></span>
+                <span>{ t('networkTest.audioDelay') } <bdi>{ show(average.audioDelayMs, 0, ' ms') }</bdi></span>
             </div>
         </div>
     )

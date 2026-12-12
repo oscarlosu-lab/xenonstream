@@ -237,6 +237,8 @@
                 "fpsOverlayDescription": "(Affiche en direct les FPS, la résolution, le débit, le RTT, la perte de paquets et le codec dans un coin. Activez/désactivez pendant le stream avec F9.)",
                 "audioTitle": "Audio",
                 "disableAudioLabel": "Désactiver l'audio",
+                "audioSyncLabel": "Garder le son synchronisé",
+                "audioSyncDescription": "Après une courte pause du réseau, le son peut rester en retard sur l’image. Cette option lui permet de se recaler plus vite, mais une brève coupure peut s’entendre. Elle ne corrige pas le retard des enceintes ou casques Bluetooth. Redémarrez l’application pour l’appliquer.",
                 "outputDeviceLabel": "Périphérique de sortie audio",
                 "inputDeviceLabel": "Microphone",
                 "defaultDeviceLabel": "Par défaut du système",
@@ -745,7 +747,8 @@
             "latency": "Latence",
             "jitter": "Gigue",
             "loss": "Perte de paquets",
-            "bitrate": "Débit"
+            "bitrate": "Débit",
+            "audioDelay": "Retard du son"
         }
     }
 }

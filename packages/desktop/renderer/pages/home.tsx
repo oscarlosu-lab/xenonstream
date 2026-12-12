@@ -327,14 +327,14 @@ function Home() {
                                         <Link href={ `stream/${item.id}` } data-gamepad-initial-focus={ (i === 0 && focusSection === 'consoles') ? '' : undefined }>
                                             <Button className='btn-icon btn-primary' tabIndex={-1} label={ <i className='fa-solid fa-play'></i> } title={t('page.myConsoles.startStreamBtn')} />
                                         </Link>
-                                        <div style={ { marginLeft: '24px' } }>
+                                        <div style={ { marginInlineStart: '24px' } }>
                                             <Button className={ getPowerClass(isOn, isShutDown) }
                                                 label={ <i className={ busy ? 'fa-solid fa-circle-notch fa-spin' : 'fa-solid fa-power-off' }></i> }
                                                 title={ getPowerTitle(pending[item.id], isOn, isShutDown, t) }
                                                 disabled={ !canPower || busy || isShutDown }
                                                 onClick={ () => isOn ? powerOff(item) : sendPowerCommand(item.id, true, item.powerState) } />
                                         </div>
-                                        <div style={ { marginLeft: '10px' } }>
+                                        <div style={ { marginInlineStart: '10px' } }>
                                             <Button className='btn-icon' label={ <i className={ 'fa-solid fa-arrows-rotate' + (refreshing ? ' fa-spin' : '') }></i> }
                                                 title={t('page.myConsoles.refreshBtn')} disabled={refreshing} onClick={ refreshAll } />
                                         </div>

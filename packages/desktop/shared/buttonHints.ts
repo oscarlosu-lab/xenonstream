@@ -39,6 +39,8 @@ export function hintsForRoute(pathname: string, preset: GamepadMenuShortcutPrese
         hints.push({ buttons: ['lt', 'rt'], label: 'jump', pair: true })
     } else if (pathname === '/xcloud/home') {
         hints.push({ buttons: ['y'], label: 'details' })
+    } else if (pathname.startsWith('/settings/')) {
+        hints.push({ buttons: ['lb', 'rb'], label: 'page', pair: true })
     }
     // ☰ tapped on a game tile opens its options (Play, Details, Pin to Home).
     if (isRoot || pathname === '/xcloud/library' || pathname === '/xcloud/home') {

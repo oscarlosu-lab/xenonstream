@@ -88,10 +88,10 @@ function SettingsHome() {
                 <Card>
                     <div id="component_auth_modal">
                         <div className="component_auth_profile_gamerpic" style={{
-                            float: 'left',
+                            float: 'inline-start',
                             marginTop: 20,
-                            marginLeft: 20,
-                            marginRight: 40,
+                            marginInlineStart: 20,
+                            marginInlineEnd: 40,
                         }}>
                             { user.gamerpic ? <Image src={ user.gamerpic } alt={ user.gamertag || '' } width='100' height='100' className="component_auth_profile_gamerpic_img" /> : null }
                         </div>
@@ -110,7 +110,7 @@ function SettingsHome() {
                     </div>
                 </Card>
 
-                <Card>
+                <Card className="padbottom">
                     <h1>{t('settings.accounts.title')}</h1>
 
                     {accounts.map((account) => (

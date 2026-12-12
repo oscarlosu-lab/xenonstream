@@ -114,6 +114,7 @@ export interface NetworkSample {
     jitterMs: number | null
     lossPercent: number | null
     bitrateMbps: number | null
+    audioDelayMs: number | null
 }
 
 /** Mean of each value over the samples that have it. */
@@ -122,5 +123,5 @@ export function averageNetwork(samples: NetworkSample[]): NetworkSample {
         const values = samples.map((sample) => sample[key]).filter((value): value is number => typeof value === 'number' && Number.isFinite(value))
         return values.length > 0 ? values.reduce((sum, value) => sum + value, 0) / values.length : null
     }
-    return { latencyMs: mean('latencyMs'), jitterMs: mean('jitterMs'), lossPercent: mean('lossPercent'), bitrateMbps: mean('bitrateMbps') }
+    return { latencyMs: mean('latencyMs'), jitterMs: mean('jitterMs'), lossPercent: mean('lossPercent'), bitrateMbps: mean('bitrateMbps'), audioDelayMs: mean('audioDelayMs') }
 }

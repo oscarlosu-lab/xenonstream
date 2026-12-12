@@ -237,6 +237,8 @@
                 "fpsOverlayDescription": "(Köşede canlı FPS, çözünürlük, bit hızı, RTT, paket kaybı ve kodeki gösterir. Yayın sırasında F9 ile açılıp kapatılır.)",
                 "audioTitle": "Ses",
                 "disableAudioLabel": "Sesi devre dışı bırak",
+                "audioSyncLabel": "Sesi eşzamanlı tut",
+                "audioSyncDescription": "Kısa bir ağ duraklamasından sonra ses görüntünün gerisinde kalabilir. Bu seçenek sesin daha çabuk yetişmesini sağlar, ancak kısa bir ses kesintisi duyabilirsiniz. Bluetooth hoparlör veya kulaklıkların gecikmesini gidermez. Uygulamak için uygulamayı yeniden başlatın.",
                 "outputDeviceLabel": "Ses çıkış aygıtı",
                 "inputDeviceLabel": "Mikrofon",
                 "defaultDeviceLabel": "Sistem varsayılanı",
@@ -745,7 +747,8 @@
             "latency": "Gecikme",
             "jitter": "Dalgalanma",
             "loss": "Paket kaybı",
-            "bitrate": "Bit hızı"
+            "bitrate": "Bit hızı",
+            "audioDelay": "Ses gecikmesi"
         }
     }
 }

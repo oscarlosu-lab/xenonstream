@@ -143,14 +143,14 @@ h2.title {
     font-weight: 600;
     letter-spacing: 0.02em;
     padding-top: 16px;
-    padding-left: 20px;
+    padding-inline-start: 20px;
     margin: 0px;
     font-size: 19px;
     color: #f8fafc;
 }
 
 input.h2-search {
-    float: right;
+    float: inline-end;
 }
 
 input.text {
@@ -160,7 +160,7 @@ input.text {
     display: block;
     outline: none;
     color: #f1f5f9;
-    margin-right: 10px;
+    margin-inline-end: 10px;
     min-width: 200px;
     border: 1px solid rgba(74, 222, 128, 0.25);
     transition: border-color 0.16s ease, box-shadow 0.16s ease;

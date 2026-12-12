@@ -21,6 +21,8 @@ export interface StreamHudMetrics {
 export interface SharedStreamStatsSnapshot {
     video?: RTCInboundRtpStreamStats
     hud: StreamHudMetrics
+    /** How long the sound waits in the engine's buffer, over the last second. Speakers and headphones are not included. */
+    audioDelayMs: number | null
     sampleTimestamp: number
 }
 
@@ -140,6 +142,27 @@ export function computeStreamHudMetrics(
     }
 }
 
+export interface AudioBufferSample {
+    id: string
+    delay: number
+    emitted: number
+}
+
+/** The engine only gives totals since the start, so the current delay is the change between two readings. */
+export function computeAudioDelay(stats: RTCStatsReport, previous?: AudioBufferSample): { delayMs: number | null, sample?: AudioBufferSample } {
+    let sample: AudioBufferSample | undefined
+    stats.forEach((entry: any) => {
+        if (entry?.type === 'inbound-rtp' && entry.kind === 'audio'
+            && typeof entry.jitterBufferDelay === 'number' && typeof entry.jitterBufferEmittedCount === 'number') {
+            sample = { id: String(entry.id), delay: entry.jitterBufferDelay, emitted: entry.jitterBufferEmittedCount }
+        }
+    })
+    if (!sample || !previous || previous.id !== sample.id || sample.emitted <= previous.emitted) {
+        return { delayMs: null, sample }
+    }
+    return { delayMs: Math.max(0, 1000 * (sample.delay - previous.delay) / (sample.emitted - previous.emitted)), sample }
+}
+
 export function useSharedStreamStats(player: any, active: boolean): SharedStreamStatsSnapshot | undefined {
     const [snapshot, setSnapshot] = useState<SharedStreamStatsSnapshot | undefined>(undefined)
 
@@ -152,6 +175,7 @@ export function useSharedStreamStats(player: any, active: boolean): SharedStream
         let stopped = false
         let timer: ReturnType<typeof setTimeout> | undefined
         let previousSample: StreamStatsSample | undefined
+        let previousAudio: AudioBufferSample | undefined
         let previousConnection: any
 
         async function sample() {
@@ -163,12 +187,15 @@ export function useSharedStreamStats(player: any, active: boolean): SharedStream
                 }
                 const prev = previousConnection === connection ? previousSample : undefined
                 const result = computeStreamHudMetrics(stats, prev, Date.now())
+                const audio = computeAudioDelay(stats, previousConnection === connection ? previousAudio : undefined)
+                previousAudio = audio.sample
                 previousConnection = connection
                 previousSample = result.sample
                 if (result.video) {
                     setSnapshot({
                         video: result.video,
                         hud: result.hud,
+                        audioDelayMs: audio.delayMs,
                         sampleTimestamp: Date.now(),
                     })
                 }

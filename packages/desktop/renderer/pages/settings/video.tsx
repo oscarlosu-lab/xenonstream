@@ -120,6 +120,7 @@ function SettingsVideo() {
             ...settings,
             video_enabled: defaultSettings.video_enabled,
             audio_enabled: defaultSettings.audio_enabled,
+            audio_sync_priority: defaultSettings.audio_sync_priority,
             video_size: defaultSettings.video_size,
             app_lowresolution: defaultSettings.app_lowresolution,
             clarity_boost_strength: defaultSettings.clarity_boost_strength,
@@ -301,6 +302,16 @@ function SettingsVideo() {
                     </p>
 
                     <p>
+                        <label>{t('settings.videoAudio.audioSyncLabel')}</label>
+                        <span style={{ minWidth: 0 }}>
+                            <input type='checkbox' aria-label={t('settings.videoAudio.audioSyncLabel')} checked={settings.audio_sync_priority === true} onChange={() => {
+                                setSettings({ ...settings, audio_sync_priority: !settings.audio_sync_priority })
+                            }} />
+                        </span><br />
+                        <small>{t('settings.videoAudio.audioSyncDescription')}</small>
+                    </p>
+
+                    <p>
                         <label>{t('settings.videoAudio.outputDeviceLabel')}</label>
                         <AudioDeviceSelect devices={audioDevices.outputs} value={settings.audio_output_device} onChange={(deviceId) => {
                             setSettings({
@@ -321,7 +332,7 @@ function SettingsVideo() {
                     </p>
                 </Card>
 
-                <p style={{ textAlign: 'right' }}>
+                <p style={{ textAlign: 'end' }}>
                     <Button onClick={ resetDefaults } className='btn-small' label={ t('settings.common.resetDefaultsBtn') }></Button>
                 </p>
             </SettingsSidebar>

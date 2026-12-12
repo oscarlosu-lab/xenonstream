@@ -237,6 +237,8 @@
                 "fpsOverlayDescription": "(FPS, 해상도, 비트레이트, RTT, 패킷 손실, 코덱을 모서리에 실시간으로 표시합니다. 스트리밍 중 F9 키로 켜고 끌 수 있습니다.)",
                 "audioTitle": "오디오",
                 "disableAudioLabel": "오디오 사용 안 함",
+                "audioSyncLabel": "오디오 동기화 유지",
+                "audioSyncDescription": "네트워크가 잠시 멈춘 뒤 소리가 화면보다 늦을 수 있습니다. 이 옵션을 켜면 더 빨리 따라잡지만 소리가 짧게 끊길 수 있습니다. Bluetooth 스피커나 헤드폰의 지연은 해결하지 못합니다. 적용하려면 앱을 다시 시작하세요.",
                 "outputDeviceLabel": "오디오 출력 장치",
                 "inputDeviceLabel": "마이크",
                 "defaultDeviceLabel": "시스템 기본값",
@@ -745,7 +747,8 @@
             "latency": "지연 시간",
             "jitter": "지터",
             "loss": "패킷 손실",
-            "bitrate": "비트 전송률"
+            "bitrate": "비트 전송률",
+            "audioDelay": "오디오 지연"
         }
     }
 }

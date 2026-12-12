@@ -11,7 +11,19 @@
 - **Faster xCloud Launch (`main/helpers/streammanager.ts`, `lib/streamPath.ts`, `lib/launchTiming.ts`)**: Faster session polling during start-up, state pushed to the page instead of polled, and network candidates sent as soon as they are ready, falling back to the previous behaviour if the connection fails. A per-phase launch timing breakdown is logged for diagnostics.
 - **Mouse on a Stick & Keyboard Presets (`shared/virtualPad.ts`)**: Keyboard to Gamepad can drive a stick with the mouse (pointer lock), genre presets and physical key codes, import/export of presets, and per-title native keyboard & mouse where the game supports it.
 - **TV Mode**: Optional setting that starts XenonStream fullscreen and can be toggled live.
-- **Fixes**: Long labels in Settings wrap instead of overflowing in narrow windows (Arabic included); remaining English strings translated; new strings in all 16 languages. Electron `45.6.1` (**304 automated tests**: 44 Jest suites / 297 tests + 7 xCloud tests).
+- **Streaming Profiles (`shared/streamProfiles.ts`)**: Balanced, Data saver, Low latency and Best quality set bitrate, resolution and frame pacing in one step. A cloud game can have its own profile, used only while it streams.
+- **Cloud Play Time Counter**: Counts this month's xCloud play time on your device, with an optional monthly limit and warnings at 80 % and 100 %.
+- **Network Test & Connection Summary (`shared/networkTest.ts`)**: Settings > Streaming can measure how fast each cloud region of the account answers. The in-game system menu shows latency, jitter, packet loss, bitrate and audio delay, with a good / fair / poor verdict.
+- **Keep Audio in Sync**: Optional setting (off by default, needs an app restart) that makes the sound catch up sooner after a pause in the network, at the cost of a short gap.
+- **Session Drop Notice (`shared/streamEnd.ts`)**: When a stream ends on its own, an in-app notice shows the reason with Try again / Back buttons. Short network drops show a "trying to recover" banner, and refused requests show the server's reason instead of an internal address.
+- **Newest Release Sort**: The library can be sorted by release date.
+- **Lower Controller Delay (`lib/gamepaddriver.ts`)**: The controller is read right when its data is sent instead of on a separate timer. The wait inside the app drops from 17 ms to 8 ms on average (34 ms to 16 ms at worst).
+- **Frame Pacing**: No longer drops most frames when the network is uneven.
+- **Endless Loading Screen**: If the server closes the session while it is still waiting, the launch now ends with the notice instead of loading forever.
+- **Settings Tabs on Gamepad**: `LB` / `RB` change the Settings section and keep the focus in the page.
+- **Right-to-Left Layout**: In Arabic, the friends list no longer covers Settings, the Settings tabs are visible again, and margins and game art are on the correct side.
+- **Page Reload**: Reloading a page (`F5`) no longer leaves the window blank.
+- **Fixes**: Long labels in Settings wrap instead of overflowing in narrow windows (Arabic included); remaining English strings translated; new strings in all 16 languages. Electron `45.6.1` (**375 automated tests**: 52 Jest suites / 368 tests + 7 xCloud tests).
 
 ## v1.3.0 (2026-12-10) — Library Categories, Playable Filter & Name Search
 - **Category Filter (`shared/catalogFilters.ts`, `components/xcloud/catalogFilterBar.tsx`)**: The xCloud library now shows an "All" chip plus the catalog's own categories, sorted by title count, with empty ones hidden. Cycle them with `LT` / `RT` on a gamepad. The strip scrolls without a visible scrollbar, fades at its end edge (mirrored in RTL) and wraps onto its own line in narrow windows.

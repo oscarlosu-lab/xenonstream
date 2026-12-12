@@ -3,6 +3,16 @@ import Link from 'next/link'
 import {useRouter} from 'next/router'
 import { useTranslation } from 'react-i18next'
 
+// LB/RB step through these in order, so a controller can change tab from anywhere on the page.
+const SETTINGS_TABS = [
+    { path: '/settings/home', label: 'settings.sidebar.about' },
+    { path: '/settings/streaming', label: 'settings.sidebar.streaming' },
+    { path: '/settings/input', label: 'settings.sidebar.input' },
+    { path: '/settings/video', label: 'settings.sidebar.videoAudio' },
+    { path: '/settings/webui', label: 'settings.sidebar.webUI' },
+    { path: '/settings/debug', label: 'settings.sidebar.debug' },
+]
+
 interface SettingsSidebarProps {
   children: any;
 }
@@ -12,18 +22,23 @@ function SettingsSidebar({
 }: SettingsSidebarProps) {
     const router = useRouter()
     const { t } = useTranslation()
+    const activeIndex = SETTINGS_TABS.findIndex(({ path }) => router.pathname.startsWith(path))
 
     return (
         <React.Fragment>
             <div id="component_settings_sidebar">
                 <div id="component_settings_sidebar_menu">
                     <ul>
-                        <li className={ router.pathname.includes('settings/home') ? 'active' : ''}><Link href="/settings/home">{t('settings.sidebar.about')}</Link></li>
-                        <li className={ router.pathname.includes('settings/streaming') ? 'active' : ''}><Link href="/settings/streaming">{t('settings.sidebar.streaming')}</Link></li>
-                        <li className={ router.pathname.includes('settings/input') ? 'active' : ''}><Link href="/settings/input">{t('settings.sidebar.input')}</Link></li>
-                        <li className={ router.pathname.includes('settings/video') ? 'active' : ''}><Link href="/settings/video">{t('settings.sidebar.videoAudio')}</Link></li>
-                        <li className={ router.pathname.includes('settings/webui') ? 'active' : ''}><Link href="/settings/webui">{t('settings.sidebar.webUI')}</Link></li>
-                        <li className={ router.pathname.includes('settings/debug') ? 'active' : ''}><Link href="/settings/debug">{t('settings.sidebar.debug')}</Link></li>
+                        { SETTINGS_TABS.map(({ path, label }, index) => (
+                            <li key={ path } className={ index === activeIndex ? 'active' : '' }>
+                                <Link
+                                    href={ path }
+                                    data-gamepad-initial-focus={ index === activeIndex ? '' : undefined }
+                                    data-gamepad-page-prev={ index === activeIndex - 1 ? '' : undefined }
+                                    data-gamepad-page-next={ activeIndex >= 0 && index === activeIndex + 1 ? '' : undefined }
+                                >{ t(label) }</Link>
+                            </li>
+                        )) }
                     </ul>
                 </div>
 

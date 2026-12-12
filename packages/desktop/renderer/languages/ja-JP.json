@@ -237,6 +237,8 @@
                 "fpsOverlayDescription": "(FPS、解像度、ビットレート、RTT、パケット損失、コーデックを隅にリアルタイム表示します。ストリーム中は F9 で切り替えできます。)",
                 "audioTitle": "オーディオ",
                 "disableAudioLabel": "オーディオを無効にする",
+                "audioSyncLabel": "音声の同期を優先",
+                "audioSyncDescription": "ネットワークが一瞬途切れると、音声が映像より遅れたままになることがあります。このオプションを使うと遅れが早く解消されますが、音が短く途切れることがあります。Bluetooth スピーカーやヘッドホンの遅延は改善されません。適用するにはアプリを再起動してください。",
                 "outputDeviceLabel": "オーディオ出力デバイス",
                 "inputDeviceLabel": "マイク",
                 "defaultDeviceLabel": "システムの既定",
@@ -745,7 +747,8 @@
             "latency": "遅延",
             "jitter": "ジッター",
             "loss": "パケット損失",
-            "bitrate": "ビットレート"
+            "bitrate": "ビットレート",
+            "audioDelay": "音声の遅延"
         }
     }
 }

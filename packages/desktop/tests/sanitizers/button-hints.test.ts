@@ -21,7 +21,8 @@ describe('Console-style button hints', () => {
         expect(menuComboHint('ls_rs')?.buttons).toEqual(['ls', 'rs'])
         expect(menuComboHint('view_menu')?.buttons).toEqual(['view', 'menu'])
         expect(menuComboHint('disabled')).toBeUndefined()
-        expect(hintsForRoute('/settings/home', 'disabled').map((h) => h.label)).toEqual(['select', 'back'])
+        expect(hintsForRoute('/settings/home', 'disabled').map((h) => h.label)).toEqual(['select', 'back', 'page'])
+        expect(hintsForRoute('/profile', 'disabled').map((h) => h.label)).toEqual(['select', 'back'])
     })
 
     test('labels are unique per screen (used as React keys)', () => {

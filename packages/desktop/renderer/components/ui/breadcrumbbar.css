@@ -25,14 +25,14 @@
 #app_body_container .component_breadcrumbbar a {
     color: #e2e8f0;
     text-decoration: none;
-    margin-left: 10px;
+    margin-inline-start: 10px;
 }
 
 #app_body_container .component_breadcrumbbar a:after {
     content: ">";
     color: #22d3ee;
-    margin-left: 10px;
-    margin-right: 0px;
+    margin-inline-start: 10px;
+    margin-inline-end: 0px;
 }
 
 #app_body_container .component_breadcrumbbar a:last-child:after {
@@ -40,6 +40,6 @@
 }
 
 #app_body_container .component_breadcrumbbar a:first-child {
-  margin-left: 20px;
+  margin-inline-start: 20px;
   color: #6ee7b7;
 }

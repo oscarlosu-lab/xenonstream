@@ -237,6 +237,8 @@
                 "fpsOverlayDescription": "(Menampilkan FPS, resolusi, bitrate, RTT, kehilangan paket, dan codec secara langsung di sudut layar. Aktifkan/nonaktifkan saat stream dengan F9.)",
                 "audioTitle": "Audio",
                 "disableAudioLabel": "Nonaktifkan audio",
+                "audioSyncLabel": "Jaga audio tetap sinkron",
+                "audioSyncDescription": "Setelah jeda jaringan singkat, suara dapat tertinggal dari gambar. Opsi ini membuatnya lebih cepat menyusul, tetapi mungkin terdengar jeda singkat. Opsi ini tidak memperbaiki keterlambatan speaker atau headphone Bluetooth. Mulai ulang aplikasi untuk menerapkannya.",
                 "outputDeviceLabel": "Perangkat keluaran audio",
                 "inputDeviceLabel": "Mikrofon",
                 "defaultDeviceLabel": "Default sistem",
@@ -745,7 +747,8 @@
             "latency": "Latensi",
             "jitter": "Jitter",
             "loss": "Kehilangan paket",
-            "bitrate": "Bitrate"
+            "bitrate": "Bitrate",
+            "audioDelay": "Keterlambatan audio"
         }
     }
 }

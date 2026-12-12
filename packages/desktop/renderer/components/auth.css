@@ -115,7 +115,7 @@ div.component_auth_profile_gamerpic img.component_auth_profile_gamerpic_img {
 
 div.component_auth_profile_userdetails {
     padding-top: 10px;
-    padding-left: 20px;
+    padding-inline-start: 20px;
     font-size: 13px;
 }
 

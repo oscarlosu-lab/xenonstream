@@ -469,7 +469,7 @@ function SettingsInput() {
                             }}
                         />
                         {gyroStatus ? (
-                            <span style={{ marginLeft: '12px', fontSize: '13px', color: gyroStatus.connected ? '#4ade80' : '#94a3b8' }}>
+                            <span style={{ marginInlineStart: '12px', fontSize: '13px', color: gyroStatus.connected ? '#4ade80' : '#94a3b8' }}>
                                 {gyroStatus.connected
                                     ? `${t('settings.input.gyroStatusConnected', 'Connected')}: ${gyroStatus.deviceName}`
                                     : (gyroStatus.supported
@@ -512,7 +512,7 @@ function SettingsInput() {
                     <KbmSettings />
                 </Card>
 
-                <p style={{ textAlign: 'right' }}>
+                <p style={{ textAlign: 'end' }}>
                     <Button onClick={ resetDefaults } className='btn-small' label={ t('settings.common.resetDefaultsBtn') }></Button>
                 </p>
             </SettingsSidebar>

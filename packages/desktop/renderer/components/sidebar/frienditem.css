@@ -26,7 +26,7 @@ div.components_sidebarfrienditem div.components_sidebarfrienditem_gamerpic img.c
 
 div.components_sidebarfrienditem div.components_sidebarfrienditem_userdetails {
     width: 100%;
-    padding-left: 10px;
+    padding-inline-start: 10px;
     display: flex;
     align-items: center;
 }
@@ -45,5 +45,5 @@ div.components_sidebarfrienditem div.components_sidebarfrienditem_userdetails p 
 }
 
 div.components_sidebarfrienditem div.components_sidebarfrienditem_useroptions {
-    margin-left: auto;
+    margin-inline-start: auto;
 }

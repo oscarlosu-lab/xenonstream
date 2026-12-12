@@ -189,7 +189,7 @@ button#component_streamcomponent_gamebar_toggle.hidden {
 
 div#component_streamcomponent_gamebar div#component_streamcomponent_gamebar_menu {
     padding-top: 13px;
-    padding-left: 20px;
+    padding-inline-start: 20px;
     display: flex;
     gap: 20px;
 }

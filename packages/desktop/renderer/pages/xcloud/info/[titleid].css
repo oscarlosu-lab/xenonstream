@@ -41,7 +41,7 @@ div#page_info_titleid h2 {
 }
 
 div#page_info_titleid_sidebar {
-    float: left;
+    float: inline-start;
     width: 25%;
 }
 
@@ -77,9 +77,9 @@ div#page_info_titleid_sidebar select {
 }
 
 div#page_info_titleid_content {
-    float: right;
+    float: inline-end;
     width: 65%;
-    margin-right: 10%;
+    margin-inline-end: 10%;
     box-sizing: border-box;
 }
 

@@ -120,7 +120,7 @@ function SettingsWebUI() {
                     </p>
                 </Card>
 
-                <p style={{ textAlign: 'right' }}>
+                <p style={{ textAlign: 'end' }}>
                     <Button onClick={ resetDefaults } className='btn-small' label={ t('settings.common.resetDefaultsBtn') }></Button>
                 </p>
             </SettingsSidebar>

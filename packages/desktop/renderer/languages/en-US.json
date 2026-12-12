@@ -237,6 +237,8 @@
                 "fpsOverlayDescription": "(Displays live FPS, resolution, bitrate, RTT, packet loss, and codec in the corner. Toggle during stream with F9.)",
                 "audioTitle": "Audio",
                 "disableAudioLabel": "Disable audio",
+                "audioSyncLabel": "Keep audio in sync",
+                "audioSyncDescription": "After a short network pause, sound can stay behind the picture. This option makes it catch up sooner, but you may hear a short gap. It does not fix the delay of Bluetooth speakers or headphones. Restart the app to apply it.",
                 "outputDeviceLabel": "Audio output device",
                 "inputDeviceLabel": "Microphone",
                 "defaultDeviceLabel": "System default",
@@ -745,7 +747,8 @@
             "latency": "Latency",
             "jitter": "Jitter",
             "loss": "Packet loss",
-            "bitrate": "Bitrate"
+            "bitrate": "Bitrate",
+            "audioDelay": "Audio delay"
         }
     }
 }

@@ -51,7 +51,7 @@ const Slider: React.FC<SliderProps> = ({
                 </button>
             ) : (
                 label && (
-                    <label htmlFor={id} style={{ marginRight: 10 }}>
+                    <label htmlFor={id} style={{ marginInlineEnd: 10 }}>
                         {label}:
                     </label>
                 )
@@ -67,7 +67,7 @@ const Slider: React.FC<SliderProps> = ({
                 onChange={handleChange}
                 onKeyDown={handleKeyDown}
             />
-            <span className="slider-percentage" style={{ marginLeft: 10 }}>
+            <span className="slider-percentage" style={{ marginInlineStart: 10 }}>
                 {Math.round(value * 100)}%
             </span>
         </div>

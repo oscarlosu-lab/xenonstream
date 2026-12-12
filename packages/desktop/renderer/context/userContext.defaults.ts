@@ -96,6 +96,8 @@ export const defaultSettings = {
 
     video_enabled: true,
     audio_enabled: true,
+    // Prefer sound in time with the picture over sound without gaps. Read when the app starts.
+    audio_sync_priority: false,
     stream_volume: 1,
     // Device ids from navigator.mediaDevices. '' means system default.
     audio_input_device: '',

@@ -25,7 +25,7 @@ function CloudUsage({ compact = false }: { compact?: boolean }) {
 
     if (compact) {
         return (
-            <p className="cloud_usage" style={ { margin: '0 0 8px', fontSize: 14, opacity: 0.85, color: LEVEL_COLOR[status.level] } }>
+            <p className="cloud_usage" style={ { margin: 0, padding: '10px 20px 0', fontSize: 14, opacity: 0.85, color: LEVEL_COLOR[status.level] } }>
                 <i className="fa-solid fa-cloud"></i>&nbsp; { t('cloudUsage.title') }: { text }{ note ? ' · ' + note : '' }
             </p>
         )

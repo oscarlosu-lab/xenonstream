@@ -237,6 +237,8 @@
                 "fpsOverlayDescription": "（在角落显示实时 FPS、分辨率、码率、RTT、丢包率和编解码器。串流期间可按 F9 切换。）",
                 "audioTitle": "音频",
                 "disableAudioLabel": "禁用音频",
+                "audioSyncLabel": "保持音频同步",
+                "audioSyncDescription": "网络短暂停顿后，声音可能会落后于画面。启用此选项后声音会更快跟上，但可能会听到短暂中断。它无法解决蓝牙音箱或耳机的延迟。重启应用后生效。",
                 "outputDeviceLabel": "音频输出设备",
                 "inputDeviceLabel": "麦克风",
                 "defaultDeviceLabel": "系统默认",
@@ -745,7 +747,8 @@
             "latency": "延迟",
             "jitter": "抖动",
             "loss": "丢包率",
-            "bitrate": "比特率"
+            "bitrate": "比特率",
+            "audioDelay": "音频延迟"
         }
     }
 }

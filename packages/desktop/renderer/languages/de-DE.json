@@ -237,6 +237,8 @@
                 "fpsOverlayDescription": "(Zeigt FPS, Auflösung, Bitrate, RTT, Paketverlust und Codec live in der Ecke an. Während des Streams mit F9 umschalten.)",
                 "audioTitle": "Audio",
                 "disableAudioLabel": "Audio deaktivieren",
+                "audioSyncLabel": "Ton synchron halten",
+                "audioSyncDescription": "Nach einer kurzen Netzwerkpause kann der Ton hinter dem Bild zurückbleiben. Mit dieser Option holt er schneller auf, es kann aber eine kurze Tonlücke entstehen. Die Verzögerung von Bluetooth-Lautsprechern oder -Kopfhörern wird dadurch nicht behoben. Starte die App neu, um die Änderung anzuwenden.",
                 "outputDeviceLabel": "Audioausgabegerät",
                 "inputDeviceLabel": "Mikrofon",
                 "defaultDeviceLabel": "Systemstandard",
@@ -745,7 +747,8 @@
             "latency": "Latenz",
             "jitter": "Jitter",
             "loss": "Paketverlust",
-            "bitrate": "Bitrate"
+            "bitrate": "Bitrate",
+            "audioDelay": "Tonverzögerung"
         }
     }
 }

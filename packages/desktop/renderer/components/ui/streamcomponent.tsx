@@ -625,9 +625,9 @@ function StreamComponent({
                         />
 
                         <div style={{
-                            marginRight: 20,
+                            marginInlineEnd: 20,
                             width: '25%',
-                            textAlign: 'right',
+                            textAlign: 'end',
                         }}>
                             <Button label={<i className={videoHidden ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye'}></i>} title={t("streamWindow.toggleVideoTitle")} ariaLabel={t("streamWindow.toggleVideoTitle")} ariaExpanded={!videoHidden} autoBlur={false} className={videoHidden ? 'btn-primary' : 'btn'} onClick={(e) => {
                                 e.target.blur(); toggleHideScreen()
