@@ -17,6 +17,7 @@ import { clampVibrationStrength, testGamepadVibration } from '../../lib/gamepadd
 import { GyroDeviceStatus, requestGyroHidController } from '../../lib/gyroService'
 
 import { useTranslation } from 'react-i18next'
+import { askConfirm } from '../../lib/confirm'
 
 // Chromium may expose no actuator (undefined, not null) and newer versions list `effects` instead of `type`.
 function rumbleLabel(actuator: unknown, notSupported: string): string {
@@ -130,8 +131,8 @@ function SettingsInput() {
         })
     }
 
-    function resetDefaults(){
-        if(!confirm(t('settings.common.resetDefaultsConfirm'))) return
+    async function resetDefaults(){
+        if(!(await askConfirm(t('settings.common.resetDefaultsConfirm'), t('settings.common.resetDefaultsBtn')))) return
 
         setSettings({
             ...settings,

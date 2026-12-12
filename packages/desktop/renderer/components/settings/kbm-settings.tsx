@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import Button from '../ui/button'
 import { useSettings } from '../../context/userContext'
 import { controlLabel, keyLabel, presetName, useKeyboardLayout } from '../../lib/kbmlabels'
+import { askConfirm, askText } from '../../lib/confirm'
 import {
     allPresets,
     copyPreset,
@@ -111,15 +112,15 @@ export default function KbmSettings() {
         setMessage('')
     }
 
-    const renameSelected = () => {
-        const name = prompt(t('settings.kbm.renamePrompt'), selected.name)
+    const renameSelected = async () => {
+        const name = await askText(t('settings.kbm.renamePrompt'), t('settings.kbm.rename'), selected.name, MAX_PRESET_NAME)
         if (name !== null && name.trim() !== '') {
             updateSelected({ name: name.trim() })
         }
     }
 
-    const deleteSelected = () => {
-        if (selected.builtIn || !confirm(t('settings.kbm.deleteConfirm', { name: selected.name }))) {
+    const deleteSelected = async () => {
+        if (selected.builtIn || !(await askConfirm(t('settings.kbm.deleteConfirm', { name: selected.name }), t('settings.kbm.delete')))) {
             return
         }
         // Remembered choices and the default fall back to the built-in presets once the preset is gone
@@ -127,8 +128,8 @@ export default function KbmSettings() {
         setSelectedId(DEFAULT_PRESET_ID)
     }
 
-    const resetSelected = () => {
-        if (selected.builtIn || !confirm(t('settings.kbm.resetConfirm', { name: selected.name }))) {
+    const resetSelected = async () => {
+        if (selected.builtIn || !(await askConfirm(t('settings.kbm.resetConfirm', { name: selected.name }), t('settings.kbm.reset')))) {
             return
         }
         const base = (selected.genre ? getBuiltinPreset('builtin:' + selected.genre) : undefined) ?? (getBuiltinPreset(DEFAULT_PRESET_ID) as KbmPreset)

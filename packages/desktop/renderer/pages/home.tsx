@@ -16,6 +16,7 @@ import { useSettings } from '../context/userContext'
 import { useHomeRows } from '../lib/use-home-rows'
 import { homeSections, initialFocusSection } from '../../shared/homeRows'
 import { normalizePins } from '../../shared/pins'
+import { askConfirm } from '../lib/confirm'
 
 // How often (ms) and how many times to check the power state after sending a power command.
 const POWER_CHECK_INTERVAL = 4000
@@ -221,9 +222,9 @@ function Home() {
         }).catch(() => stopPending(consoleId, turnOn ? 'powerOnFailed' : 'powerOffFailed', stateAtStart))
     }
 
-    const powerOff = (item) => {
+    const powerOff = async (item) => {
         // Turning the console off closes the game that is running on it.
-        if (confirm(t('page.myConsoles.powerOffConfirm', { name: item.name }))) {
+        if (await askConfirm(t('page.myConsoles.powerOffConfirm', { name: item.name }), t('page.myConsoles.powerOffBtn'))) {
             sendPowerCommand(item.id, false, item.powerState)
         }
     }

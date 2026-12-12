@@ -57,6 +57,26 @@ div.component_streamend div.component_titleoptions_panel p.component_streamend_d
     overflow-wrap: anywhere;
 }
 
+/* Questions can come from the system menu too, so they go above it. */
+div.component_askdialog {
+    z-index: 10020;
+}
+
+div.component_askdialog form {
+    display: contents;
+}
+
+div.component_askdialog h2 {
+    font-size: 17px;
+    font-weight: 500;
+}
+
+div.component_askdialog input.text {
+    margin: 0;
+    width: 100%;
+    box-sizing: border-box;
+}
+
 div.component_streamrecovering {
     position: fixed;
     top: 16px;

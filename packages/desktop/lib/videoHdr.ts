@@ -143,7 +143,7 @@ vec3 applyXenonHdr(vec3 srgb, int hdrMode, float peakGain, float highlightBoost,
         if (hdrMode == 2) {
             float gain = mix(1.0, peakGain, smoothT);
             lin *= gain;
-            return lin;
+            return pow(lin, vec3(1.0 / 2.2));
         } else {
             float targetGain = 1.0 + highlightBoost * 0.75 * smoothT;
             vec3 expanded = lin * targetGain;
@@ -153,8 +153,9 @@ vec3 applyXenonHdr(vec3 srgb, int hdrMode, float peakGain, float highlightBoost,
         }
     }
 
+    // The float canvas is extended sRGB: gamma encoded like the normal one, only without the limit at 1.0
     if (hdrMode == 2) {
-        return lin;
+        return pow(lin, vec3(1.0 / 2.2));
     }
     return pow(clamp(lin, 0.0, 1.0), vec3(1.0 / 2.2));
 }

@@ -206,17 +206,18 @@ describe('Stream integration sanitizers', () => {
             waitingTime: 3,
         })
 
-        expect(jest.getTimerCount()).toBe(1)
+        // The countdown, and the one that reads B on the pad while the screen is up
+        expect(jest.getTimerCount()).toBe(2)
 
         env.registerElement('component_streamcomponent_waitingtimes_seconds')
 
         jest.advanceTimersByTime(1000)
         await flushMicrotasks()
-        expect(jest.getTimerCount()).toBe(1)
+        expect(jest.getTimerCount()).toBe(2)
 
         jest.advanceTimersByTime(2000)
         await flushMicrotasks()
-        expect(jest.getTimerCount()).toBe(0)
+        expect(jest.getTimerCount()).toBe(1)
 
         mounted.unmount()
         expect(jest.getTimerCount()).toBe(0)

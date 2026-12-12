@@ -22,6 +22,7 @@ import { defaultSettings } from '../../context/userContext.defaults'
 // as the `X-Forwarded-For` header to pin the authentication flow to a region,
 // so it has to be an IP address instead of a hostname.
 import regions from '../../config/regions.json'
+import { askConfirm } from '../../lib/confirm'
 
 
 function SettingsStreaming() {
@@ -32,8 +33,8 @@ function SettingsStreaming() {
     //
     })
 
-    function resetDefaults(){
-        if(!confirm(t('settings.common.resetDefaultsConfirm'))) return
+    async function resetDefaults(){
+        if(!(await askConfirm(t('settings.common.resetDefaultsConfirm'), t('settings.common.resetDefaultsBtn')))) return
 
         const keys = ['xcloud_bitrate', 'xhome_bitrate', 'xcloud_show_non_entitled', 'xcloud_monthly_limit_hours', 'video_profiles', 'video_codec', 'stream_resolution', 'force_region_ip', 'preferred_game_language', 'remote_port', 'remote_port_consoles']
         const reset = {}

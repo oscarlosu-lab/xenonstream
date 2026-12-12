@@ -3,6 +3,7 @@ import Loader from './loader'
 import Card from './card'
 import Button from './button'
 import { useTranslation } from 'react-i18next'
+import { askConfirm } from '../../lib/confirm'
 
 interface StreamPreloadProps {
   onDisconnect?: () => void;
@@ -57,12 +58,32 @@ function StreamPreload({
         window.history.back()
     }
 
-    function endStream(){
-        if(confirm(t('streamWindow.endStreamConfirmMessage'))){
+    async function endStream(){
+        // The game may have started while the question was up: the answer still counts, unless the page is another one
+        const page = window.location.href
+        if(await askConfirm(t('streamWindow.endStreamConfirmMessage'), t('streamWindow.endStreamBtn')) && window.location.href === page){
             onDisconnect?.()
             window.history.back()
         }
     }
+
+    const endStreamRef = React.useRef(endStream)
+    endStreamRef.current = endStream
+
+    // The pad belongs to the game from here on, so a long queue could not be left with it: B asks to end the stream.
+    React.useEffect(() => {
+        // Held from the previous screen until it is let go
+        let held = true
+        const timer = setInterval(() => {
+            const pads = typeof navigator.getGamepads === 'function' ? Array.from(navigator.getGamepads()) : []
+            const pressed = pads.some((pad) => pad?.connected && pad.buttons[1]?.pressed)
+            if (pressed && !held && document.hasFocus() && document.querySelector('[role="dialog"][aria-modal="true"]') === null) {
+                void endStreamRef.current()
+            }
+            held = pressed
+        }, 32)
+        return () => clearInterval(timer)
+    }, [])
 
     function formatWaitingTime(rawSeconds: number): string {
         let formattedText = ''

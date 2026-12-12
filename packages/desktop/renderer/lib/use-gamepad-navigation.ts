@@ -45,6 +45,8 @@ export interface GamepadNavigationOptions {
     onBack?: () => void
     menuShortcutPreset?: GamepadMenuShortcutPreset
     suppressAutoFocus?: boolean
+    /** Buttons already down when navigation turns on do nothing until they are let go. */
+    ignoreHeldInput?: boolean
 }
 
 const FOCUSABLE_SELECTOR = 'a[href], button, input, select, textarea, [tabindex]'
@@ -448,6 +450,7 @@ export default function useGamepadNavigation(
     const onBack = options?.onBack
     const menuShortcutPreset = options?.menuShortcutPreset
     const suppressAutoFocus = options?.suppressAutoFocus
+    const ignoreHeldInput = options?.ignoreHeldInput === true
 
     useEffect(() => {
         if (!enabled || typeof window === 'undefined' || !navigator.getGamepads) {
@@ -455,6 +458,7 @@ export default function useGamepadNavigation(
         }
 
         let previous: NavigationInput | undefined
+        let waitForRelease = ignoreHeldInput
         let nextRepeat = 0
         let marked: HTMLElement | undefined
         let pendingRaf = 0
@@ -625,6 +629,11 @@ export default function useGamepadNavigation(
                 target.dispatchEvent(new CustomEvent(GAMEPAD_OPTIONS_EVENT, { bubbles: true }))
             }
 
+            if (waitForRelease) {
+                if (input) return
+                waitForRelease = false
+            }
+
             const firstPress = input !== previous
             previous = input
             if (!input) return
@@ -772,5 +781,5 @@ export default function useGamepadNavigation(
             window.removeEventListener('keydown', markUserInteraction)
             clearMarker()
         }
-    }, [enabled, routeKey, onBack, menuShortcutPreset, suppressAutoFocus])
+    }, [enabled, routeKey, onBack, menuShortcutPreset, suppressAutoFocus, ignoreHeldInput])
 }

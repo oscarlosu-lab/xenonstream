@@ -11,10 +11,12 @@ import SidebarFriends from '../components/sidebar/friends'
 import SystemMenuOverlay from '../components/ui/systemmenu'
 import TitleOptions from '../components/ui/game/titleoptions'
 import ButtonHints from '../components/ui/buttonhints'
+import AskDialogHost from '../components/ui/askdialog'
 import OnScreenKeyboardHost from '../components/ui/osk/host'
 import useGamepadNavigation from '../lib/use-gamepad-navigation'
 import { GamepadComboHoldDetector, clampMenuShortcutHoldMs, normalizeMenuShortcutPreset } from '../../shared/gamepadShortcut'
 import type { DeviceLogin } from '../../device-login'
+import { ASK_DIALOG_EVENT } from '../lib/confirm'
 import { STREAM_END_DIALOG_EVENT } from '../../shared/streamEnd'
 import '../lib/i18n'
 
@@ -31,12 +33,18 @@ function GamepadControllerShell({ children }: { children: React.ReactNode }) {
     const { settings } = useSettings()
     const [appMenuOpen, setAppMenuOpen] = React.useState(false)
     const isStreaming = router.pathname.startsWith('/stream/')
-    // The stream page has its own input; the pad drives the app again only while its "session ended" notice is up.
+    // The stream page has its own input; the pad drives the app again only while its "session ended" notice or a question is up.
     const [streamEndDialog, setStreamEndDialog] = React.useState(false)
     React.useEffect(() => {
         const onDialog = (event: Event) => setStreamEndDialog((event as CustomEvent<boolean>).detail === true)
         window.addEventListener(STREAM_END_DIALOG_EVENT, onDialog)
         return () => window.removeEventListener(STREAM_END_DIALOG_EVENT, onDialog)
+    }, [])
+    const [askDialog, setAskDialog] = React.useState(false)
+    React.useEffect(() => {
+        const onDialog = (event: Event) => setAskDialog((event as CustomEvent<boolean>).detail === true)
+        window.addEventListener(ASK_DIALOG_EVENT, onDialog)
+        return () => window.removeEventListener(ASK_DIALOG_EVENT, onDialog)
     }, [])
     const shortcutPreset = normalizeMenuShortcutPreset(settings.input_menu_shortcut)
     const holdMs = clampMenuShortcutHoldMs(settings.input_menu_shortcut_hold_ms)
@@ -51,8 +59,9 @@ function GamepadControllerShell({ children }: { children: React.ReactNode }) {
         }
     }, [appMenuOpen, router])
 
-    useGamepadNavigation(router.isReady && (!isStreaming || streamEndDialog), {
+    useGamepadNavigation(router.isReady && (!isStreaming || streamEndDialog || askDialog), {
         routeKey: router.asPath,
+        ignoreHeldInput: isStreaming,
         menuShortcutPreset: shortcutPreset,
         onBack: handleBack,
     })
@@ -99,6 +108,7 @@ function GamepadControllerShell({ children }: { children: React.ReactNode }) {
                     onClose={() => setAppMenuOpen(false)}
                 />
             ) : null}
+            <AskDialogHost />
             {!isStreaming ? <OnScreenKeyboardHost mode={settings.ui_onscreen_keyboard} /> : null}
         </React.Fragment>
     )

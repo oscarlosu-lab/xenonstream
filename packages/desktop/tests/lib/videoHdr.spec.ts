@@ -57,4 +57,10 @@ describe('videoHdr config and GLSL helpers', () => {
         expect(HDR_AND_SPLIT_GLSL_SNIPPET).toContain('applyXenonHdr(')
         expect(HDR_AND_SPLIT_GLSL_SNIPPET).toContain('applySplitCompare(')
     })
+
+    it('never hands linear light to the canvas, which expects gamma encoded values', () => {
+        // Linear values were shown almost black
+        expect(HDR_AND_SPLIT_GLSL_SNIPPET).not.toMatch(/return lin;/)
+        expect(HDR_AND_SPLIT_GLSL_SNIPPET.match(/return pow\(lin, vec3\(1\.0 \/ 2\.2\)\);/g)).toHaveLength(2)
+    })
 })

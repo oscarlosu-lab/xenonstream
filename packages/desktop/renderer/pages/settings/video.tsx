@@ -12,6 +12,7 @@ import { normalizeUpscalerMode } from '../../../lib/videoUpscaler'
 import { normalizeFramePacingMode } from '../../../lib/framePacer'
 import { getPresetHdrValues, HdrPreset, normalizeHdrMode, normalizeHdrPreset } from '../../../lib/videoHdr'
 import { useTranslation } from 'react-i18next'
+import { askConfirm } from '../../lib/confirm'
 
 
 function SettingsVideo() {
@@ -113,8 +114,8 @@ function SettingsVideo() {
         })
     }
 
-    function resetDefaults(){
-        if(!confirm(t('settings.common.resetDefaultsConfirm'))) return
+    async function resetDefaults(){
+        if(!(await askConfirm(t('settings.common.resetDefaultsConfirm'), t('settings.common.resetDefaultsBtn')))) return
 
         setSettings({
             ...settings,

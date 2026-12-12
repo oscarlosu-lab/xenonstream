@@ -6,6 +6,7 @@ import Ipc from '../lib/ipc'
 import { useTranslation } from 'react-i18next'
 import { useSettings } from '../context/userContext'
 import XenonStreamLogo from '../public/images/logo.png'
+import { askConfirm } from '../lib/confirm'
 
 // import { ipcRenderer } from 'electron'
 
@@ -90,11 +91,11 @@ function Header({
         ));
     }
 
-    function confirmQuit() {
+    async function confirmQuit() {
         if(window.XenonStream.isWebUI() === true)
             return
 
-        if(confirm(t('header.quitQuestion'))){
+        if(await askConfirm(t('header.quitQuestion'), t('systemMenu.quitAppBtn'))){
             Ipc.send('app', 'quit')
         }
     }

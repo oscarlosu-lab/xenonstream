@@ -7,6 +7,7 @@ import Ipc from '../../lib/ipc'
 import { useSettings } from '../../context/userContext'
 import { defaultSettings } from '../../context/userContext.defaults'
 import { useTranslation } from 'react-i18next'
+import { askConfirm } from '../../lib/confirm'
 
 
 function SettingsWebUI() {
@@ -73,8 +74,8 @@ function SettingsWebUI() {
         setTimeout(() => setSaved(false), 2000)
     }
 
-    function resetDefaults(){
-        if(!confirm(t('settings.common.resetDefaultsConfirm'))) return
+    async function resetDefaults(){
+        if(!(await askConfirm(t('settings.common.resetDefaultsConfirm'), t('settings.common.resetDefaultsBtn')))) return
 
         setPortInput(defaultSettings.webui_port)
         setPortError(false)

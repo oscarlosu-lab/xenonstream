@@ -11,6 +11,7 @@ import XenonStreamLogo from '../../public/images/logo.png'
 import Card from '../../components/ui/card'
 import Button from '../../components/ui/button'
 import { useSettings } from '../../context/userContext'
+import { askConfirm } from '../../lib/confirm'
 
 interface userData {
   gamerpic?: string;
@@ -51,8 +52,8 @@ function SettingsHome() {
         }
     }, [user])
 
-    function logout(){
-        if(confirm(t('settings.about.logoutQuestion'))){
+    async function logout(){
+        if(await askConfirm(t('settings.about.logoutQuestion'), t('settings.about.logout'))){
             const active = accounts.find((account) => account.active)
             if(active !== undefined){
                 Ipc.send('app', 'removeAccount', { xuid: active.xuid })
@@ -70,8 +71,8 @@ function SettingsHome() {
         Ipc.send('app', 'addAccount')
     }
 
-    function removeAccount(account:accountData){
-        if(confirm(t('settings.accounts.removeQuestion', { gamertag: account.gamertag }))){
+    async function removeAccount(account:accountData){
+        if(await askConfirm(t('settings.accounts.removeQuestion', { gamertag: account.gamertag }), t('settings.accounts.remove'))){
             Ipc.send('app', 'removeAccount', { xuid: account.xuid }).then(() => {
                 setAccounts(accounts.filter((item) => item.xuid !== account.xuid))
             })

@@ -189,9 +189,48 @@ button#component_streamcomponent_gamebar_toggle.hidden {
 
 div#component_streamcomponent_gamebar div#component_streamcomponent_gamebar_menu {
     padding-top: 13px;
-    padding-inline-start: 20px;
+    padding-inline: 20px;
     display: flex;
     gap: 20px;
+}
+
+/* One line always: the row is 70px high and whatever wraps lands on top of the game. */
+div#component_streamcomponent_gamebar_menu div.gamebar_group {
+    flex: 1 1 0;
+    white-space: nowrap;
+}
+
+div#component_streamcomponent_gamebar_menu div.gamebar_centre {
+    flex: 0 0 auto;
+}
+
+div#component_streamcomponent_gamebar_menu div.gamebar_end {
+    text-align: end;
+}
+
+/* Smaller windows and handheld screens: icons only, the name stays in the tooltip and for screen readers. */
+@media (max-width: 1500px) {
+    div#component_streamcomponent_gamebar_menu .gamebar_centre .gamebar_text {
+        display: none;
+    }
+}
+
+@media (max-width: 1100px) {
+    div#component_streamcomponent_gamebar_menu {
+        gap: 8px;
+    }
+
+    div#component_streamcomponent_gamebar_menu div.gamebar_group {
+        flex: 0 1 auto;
+    }
+
+    div#component_streamcomponent_gamebar_menu div.gamebar_end {
+        margin-inline-start: auto;
+    }
+
+    div#component_streamcomponent_gamebar_menu .gamebar_text {
+        display: none;
+    }
 }
 
 div#component_streamcomponent_audiodevices,

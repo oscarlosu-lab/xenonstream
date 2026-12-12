@@ -22,6 +22,7 @@ import { clampSharpness, normalizeUpscalerMode } from '../../../lib/videoUpscale
 import { normalizeFramePacingMode } from '../../../lib/framePacer'
 import { normalizeHdrMode } from '../../../lib/videoHdr'
 import { useTranslation } from 'react-i18next'
+import { askConfirm, ASK_DIALOG_EVENT } from '../../lib/confirm'
 
 // Top centre of the picture where the hint tells how to free the mouse (the bar was there): the middle 40% of the
 // width and the top 12% of the height. The position is an estimate, so this is more forgiving than the tab itself.
@@ -89,6 +90,14 @@ function StreamComponent({
     const pointerLockedRef = React.useRef(false)
     const lastMovementRef = React.useRef(Date.now())
 
+    // A question on top of the stream takes the pad, like the system menu does
+    const [askOpen, setAskOpen] = React.useState(false)
+    React.useEffect(() => {
+        const onAsk = (event: Event) => setAskOpen((event as CustomEvent<boolean>).detail === true)
+        window.addEventListener(ASK_DIALOG_EVENT, onAsk)
+        return () => window.removeEventListener(ASK_DIALOG_EVENT, onAsk)
+    }, [])
+
     const closeStreamMenu = React.useCallback(() => {
         setStreamMenuOpen(false)
     }, [])
@@ -111,12 +120,12 @@ function StreamComponent({
     React.useEffect(() => {
         const driver = (xPlayer as any)?._inputDriver
         if (driver && typeof driver.setPaused === 'function') {
-            driver.setPaused(streamMenuOpen)
+            driver.setPaused(streamMenuOpen || askOpen)
         }
         if (streamMenuOpen && typeof document !== 'undefined' && document.pointerLockElement && typeof document.exitPointerLock === 'function') {
             document.exitPointerLock()
         }
-    }, [xPlayer, streamMenuOpen])
+    }, [xPlayer, streamMenuOpen, askOpen])
 
 
 
@@ -394,8 +403,8 @@ function StreamComponent({
         xPlayer?.close?.()
     }
 
-    function endStream() {
-        if (confirm(t("streamWindow.endStreamConfirmMessage"))) {
+    async function endStream() {
+        if (await askConfirm(t("streamWindow.endStreamConfirmMessage"), t("streamWindow.endStreamBtn")) && isMountedRef.current) {
             endStreamDirect()
         }
     }
@@ -584,10 +593,8 @@ function StreamComponent({
 
                 <div id="component_streamcomponent_gamebar" role="toolbar" aria-label="Stream controls">
                     <div id="component_streamcomponent_gamebar_menu">
-                        <div style={{
-                            width: '25%',
-                        }}>
-                            <Button label={<span><i className="fa-solid fa-xmark"></i> {t("streamWindow.endStreamBtn")}</span>} title={t("streamWindow.endStreamBtn")} ariaLabel={t("streamWindow.endStreamBtn")} autoBlur={false} className='btn-cancel' onClick={() => {
+                        <div className="gamebar_group">
+                            <Button label={<span><i className="fa-solid fa-xmark"></i> <span className="gamebar_text">{t("streamWindow.endStreamBtn")}</span></span>} title={t("streamWindow.endStreamBtn")} ariaLabel={t("streamWindow.endStreamBtn")} autoBlur={false} className='btn-cancel' onClick={() => {
                                 endStream()
                             }}></Button> &nbsp;
                             <Button label={<span><i className="fa-solid fa-xmark"></i></span>} title={t("streamWindow.disconnectBtn")} ariaLabel={t("streamWindow.disconnectBtn")} autoBlur={false} className='btn' onClick={() => {
@@ -595,14 +602,11 @@ function StreamComponent({
                             }}></Button>
                         </div>
 
-                        <div style={{
-                            marginLeft: 'auto',
-                            marginRight: 'auto',
-                        }}>
-                            <Button label={<span><i className="fa-brands fa-xbox"></i> {t("streamWindow.menuBtn")}</span>} title={t("streamWindow.menuTitle")} ariaLabel={t("streamWindow.menuTitle")} autoBlur={false} onClick={(e) => {
+                        <div className="gamebar_group gamebar_centre">
+                            <Button label={<span><i className="fa-brands fa-xbox"></i> <span className="gamebar_text">{t("streamWindow.menuBtn")}</span></span>} title={t("streamWindow.menuTitle")} ariaLabel={t("streamWindow.menuTitle")} autoBlur={false} onClick={(e) => {
                                 e.target.blur(); onMenu?.()
                             }}></Button> &nbsp;
-                            <Button label={(micStatus === false) ? <span><i className="fa-solid fa-microphone-slash"></i> {t("streamWindow.micMuted")}</span> : <span><i className="fa-solid fa-microphone"></i> {t("streamWindow.micActive")}</span>} title={(micStatus === false) ? t("streamWindow.enableMic") : t("streamWindow.disableMic")} ariaLabel={(micStatus === false) ? t("streamWindow.enableMic") : t("streamWindow.disableMic")} ariaExpanded={micStatus} autoBlur={false} className={(micStatus === false) ? 'btn-cancel' : 'btn-primary'} onClick={(e) => {
+                            <Button label={(micStatus === false) ? <span><i className="fa-solid fa-microphone-slash"></i> <span className="gamebar_text">{t("streamWindow.micMuted")}</span></span> : <span><i className="fa-solid fa-microphone"></i> <span className="gamebar_text">{t("streamWindow.micActive")}</span></span>} title={(micStatus === false) ? t("streamWindow.enableMic") : t("streamWindow.disableMic")} ariaLabel={(micStatus === false) ? t("streamWindow.enableMic") : t("streamWindow.disableMic")} ariaExpanded={micStatus} autoBlur={false} className={(micStatus === false) ? 'btn-cancel' : 'btn-primary'} onClick={(e) => {
                                 e.target.blur(); toggleMic()
                             }}></Button> &nbsp;
                             <Button label={<i className="fa-solid fa-headphones"></i>} title={t("streamWindow.audioDevicesTitle")} ariaLabel={t("streamWindow.audioDevicesTitle")} ariaExpanded={audioMenuOpen} ariaControls="component_streamcomponent_audiodevices" autoBlur={false} className={audioMenuOpen ? 'btn-primary' : 'btn'} onClick={(e) => {
@@ -624,11 +628,7 @@ function StreamComponent({
                             svg={volumeIcon}
                         />
 
-                        <div style={{
-                            marginInlineEnd: 20,
-                            width: '25%',
-                            textAlign: 'end',
-                        }}>
+                        <div className="gamebar_group gamebar_end">
                             <Button label={<i className={videoHidden ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye'}></i>} title={t("streamWindow.toggleVideoTitle")} ariaLabel={t("streamWindow.toggleVideoTitle")} ariaExpanded={!videoHidden} autoBlur={false} className={videoHidden ? 'btn-primary' : 'btn'} onClick={(e) => {
                                 e.target.blur(); toggleHideScreen()
                             }}></Button> &nbsp;

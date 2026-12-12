@@ -10,6 +10,7 @@ import Loader from './ui/loader'
 
 import { useTranslation } from 'react-i18next'
 import XenonStreamLogo from '../public/images/logo.png'
+import { askConfirm } from '../lib/confirm'
 
 interface AuthProps {
   signedIn: boolean;
@@ -34,14 +35,14 @@ function Auth({
         Ipc.send('app', 'login')
     }
 
-    function logout(){
-        if(confirm(t('auth.logoutQuestion'))){
+    async function logout(){
+        if(await askConfirm(t('auth.logoutQuestion'), t('auth.logoutBtn'))){
             Ipc.send('app', 'clearData')
         }
     }
 
-    function clearData(){
-        if(confirm(t('auth.clearDataQuestion'))){
+    async function clearData(){
+        if(await askConfirm(t('auth.clearDataQuestion'), t('auth.clearDataBtn'))){
             Ipc.send('app', 'clearData')
         }
     }
