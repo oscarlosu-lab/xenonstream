@@ -51,6 +51,20 @@ export function actionOnClosed(dialogShown: boolean, userRequested: boolean): Cl
     return 'dialog'
 }
 
+function httpReason(body: unknown): string {
+    let reason = body
+    if (typeof body === 'string') {
+        try {
+            reason = JSON.parse(body)
+        } catch {
+            return ''
+        }
+    }
+    const r = reason as { code?: unknown; message?: unknown } | null | undefined
+    const parts = [r?.code, r?.message].filter((part) => typeof part === 'string' && part !== '')
+    return parts.length > 0 ? ': ' + parts.join(' ') : ''
+}
+
 /** Short, single-line error details for the dialog, never longer than `max` characters. */
 export function formatEndDetails(error: unknown, max = 240): string | undefined {
     if (error === undefined || error === null) return undefined
@@ -61,7 +75,10 @@ export function formatEndDetails(error: unknown, max = 240): string | undefined 
         text = error.message
     } else {
         const e = error as Record<string, unknown>
-        if (typeof e.code === 'string' || typeof e.message === 'string') {
+        if (typeof e.status === 'number') {
+            // A refused request: the address holds the session id and means nothing to the user, the reason does.
+            text = 'HTTP ' + String(e.status) + httpReason(e.body)
+        } else if (typeof e.code === 'string' || typeof e.message === 'string') {
             text = [e.code ? '[' + String(e.code) + ']' : '', e.message ? String(e.message) : ''].filter(Boolean).join(' ')
         } else {
             try {

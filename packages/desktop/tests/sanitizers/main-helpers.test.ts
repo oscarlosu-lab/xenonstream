@@ -148,6 +148,33 @@ describe('Main helpers sanitizers', () => {
         logSpy.mockRestore()
     })
 
+    it('StreamManager keeps following a session in an unknown state until the server drops it', async () => {
+        const logSpy = jest.spyOn(console, 'log').mockImplementation(() => {})
+        const mockApp: any = {
+            log: jest.fn(),
+            _xCloudApi: {
+                startStream: jest.fn(() => Promise.resolve({ sessionPath: 'v5/sessions/cloud/sess3' })),
+                getStreamState: jest.fn()
+                    .mockResolvedValueOnce({ state: 'Closing' })
+                    .mockRejectedValueOnce({ status: 404 }),
+            },
+        }
+        const manager = new StreamManager(mockApp)
+        await manager.startStream('cloud', 'TITLE3')
+
+        jest.advanceTimersByTime(1000)
+        await flushMicrotasks()
+        expect(manager.getSession('sess3').playerState).toBe('pending')
+        expect(jest.getTimerCount()).toBe(1)
+
+        // The session is gone: nothing left to follow, and the renderer is told so by the missing session.
+        jest.advanceTimersByTime(1000)
+        await flushMicrotasks()
+        expect(manager.getSession('sess3')).toBeUndefined()
+        expect(jest.getTimerCount()).toBe(0)
+        logSpy.mockRestore()
+    })
+
     it('Http retries 204 responses with the original host and settles once on socket error', async () => {
         const mockApp: any = { log: jest.fn() }
         const httpClient = new Http(mockApp)

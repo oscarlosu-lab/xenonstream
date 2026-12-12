@@ -3,6 +3,7 @@ import xCloudApi, { playResult } from './xcloudapi'
 import { acquireStreamPerformance, releaseStreamPerformance } from './streamPerformance'
 import { defaultSettings } from '../../renderer/context/userContext.defaults'
 import { addLaunchMark, extractQueueInfo, formatLaunchSummary, LaunchMark, nextStatePollDelayMs, QUEUE_REFRESH_MS, QueueInfo, summarizeLaunch } from '../../shared/streamLaunch'
+import { formatEndDetails } from '../../shared/streamEnd'
 
 const DEFAULT_REMOTE_PORT = 9002
 
@@ -262,7 +263,7 @@ export default class StreamManager {
         if(failedSession !== undefined){
             failedSession.errorDetails = {
                 code: 'MSALAuthError',
-                message: error instanceof Error ? error.message : String(error),
+                message: formatEndDetails(error) ?? 'Unknown error',
             }
             this.setPlayerState(failedSession, 'failed')
         }
@@ -364,8 +365,9 @@ export default class StreamManager {
                     this.setPlayerState(currentSession, 'failed')
 
                 } else {
-                    
+                    // Keep asking: a session that is closing ends in a 404, which drops it and lets the renderer show the notice.
                     console.log('Unknown state:', result)
+                    this.monitorSession(sessionId)
                 }
 
             }).catch((error) => {

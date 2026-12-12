@@ -204,23 +204,29 @@ function Stream() {
 
         // A single failed poll is not fatal; three in a row end the launch with a clear message.
         let pollFailures = 0
+        const onPollFailed = (error: unknown) => {
+            if(!isMounted || settled) {
+                return
+            }
+            pollFailures++
+            console.log('Failed to get player state:', error)
+            if(pollFailures >= 3){
+                stopWatching()
+                endWith('startFailed', error)
+            }
+        }
         const pollState = () => {
             Ipc.send('streaming', 'getPlayerState', {
                 sessionId: sessionId,
             }).then((session:any) => {
-                pollFailures = 0
-                handleSession(session)
-            }).catch((error) => {
-                if(!isMounted || settled) {
+                if(session === undefined || session === null){
+                    // The server closed the session while it was waiting: without this the loading screen stays forever.
+                    onPollFailed(undefined)
                     return
                 }
-                pollFailures++
-                console.log('Failed to get player state:', error)
-                if(pollFailures >= 3){
-                    stopWatching()
-                    endWith('startFailed', error)
-                }
-            })
+                pollFailures = 0
+                handleSession(session)
+            }).catch(onPollFailed)
         }
 
         if(legacyLaunchEnabled()){

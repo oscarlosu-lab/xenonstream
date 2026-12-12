@@ -48,10 +48,18 @@ describe('stream end: error details', () => {
     test('strings, errors and plain objects are kept on one short line', () => {
         expect(formatEndDetails('  line one\n line two ')).toBe('line one line two')
         expect(formatEndDetails(new Error('boom'))).toBe('boom')
-        expect(formatEndDetails({ status: 500 })).toBe('{"status":500}')
+        expect(formatEndDetails({ other: 500 })).toBe('{"other":500}')
         const long = formatEndDetails('x'.repeat(500), 40)
         expect(long).toHaveLength(40)
         expect(long?.endsWith('…')).toBe(true)
+    })
+
+    test('a refused request shows its status and reason, never its address', () => {
+        expect(formatEndDetails({ status: 500 })).toBe('HTTP 500')
+        expect(formatEndDetails({ url: 'host/v5/sessions/abc', status: 404, body: '<html>' })).toBe('HTTP 404')
+        expect(formatEndDetails({ url: 'host/v5/sessions/abc', status: 403, body: '{"code":"NoQuota","message":"No time left"}' })).toBe('HTTP 403: NoQuota No time left')
+        expect(formatEndDetails({ url: 'host/v5/sessions/abc', status: 401, body: { message: 'Expired' } })).toBe('HTTP 401: Expired')
+        expect(formatEndDetails({ status: 400, body: 'null' })).toBe('HTTP 400')
     })
 
     test('nothing useful gives no details line', () => {
