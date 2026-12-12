@@ -11,13 +11,19 @@ import {
     FAST_STATE_POLL_MS,
     formatLaunchSummary,
     hasUsableIceSet,
+    isLaunchStuck,
+    LAUNCH_STUCK_MS,
     medianMs,
     mergeLaunchMarks,
     nextStatePollDelayMs,
+    PICTURE_WAIT_LIMIT_MS,
+    PROVISIONING_STUCK_MS,
     shouldUseEarlyIce,
     SLOW_STATE_POLL_MS,
     summarizeLaunch,
+    waitsForChosenPicture,
 } from '../../shared/streamLaunch'
+import { waitForPictureHeight } from '../../renderer/lib/pictureReady'
 import StreamManager from '../../main/helpers/streammanager'
 import { waitForIceToSend } from '../../renderer/lib/streamPath'
 
@@ -286,5 +292,75 @@ describe('StreamManager launch path', () => {
 
         await manager.stopStream('queue1')
         expect(jest.getTimerCount()).toBe(0)
+    })
+
+    test.each([
+        ['stays in the same state', () => Promise.resolve({ state: 'ReadyToConnectPending' })],
+        ['never answers without an error', () => Promise.reject(new Error('network'))],
+    ])('a launch that %s ends as failed instead of loading for ever', async (_name, answer) => {
+        const mockApp: any = {
+            log: jest.fn(),
+            _xCloudApi: {
+                startStream: jest.fn(() => Promise.resolve({ sessionPath: 'v5/sessions/cloud/stuck1' })),
+                getStreamState: jest.fn(answer),
+                stopStream: jest.fn(() => Promise.resolve(true)),
+            },
+        }
+        const manager = new StreamManager(mockApp)
+        await manager.startStream('cloud', 'TITLE')
+        for (let elapsed = 0; elapsed < LAUNCH_STUCK_MS - 5000; elapsed += 1000) {
+            jest.advanceTimersByTime(1000)
+            await flushMicrotasks()
+        }
+        expect(manager.getSession('stuck1').playerState).not.toBe('failed')
+        for (let elapsed = 0; elapsed < 10_000; elapsed += 1000) {
+            jest.advanceTimersByTime(1000)
+            await flushMicrotasks()
+        }
+        expect(manager.getSession('stuck1').playerState).toBe('failed')
+        expect(manager.getSession('stuck1').errorDetails?.code).toBe('LaunchTimeout')
+        expect(jest.getTimerCount()).toBe(0)
+    })
+})
+
+describe('Launch limits', () => {
+    test('the queue has no limit and a console gets longer to wake up', () => {
+        expect(isLaunchStuck('WaitingForResources', 10 * PROVISIONING_STUCK_MS)).toBe(false)
+        expect(isLaunchStuck('Provisioning', LAUNCH_STUCK_MS)).toBe(false)
+        expect(isLaunchStuck('Provisioning', PROVISIONING_STUCK_MS)).toBe(true)
+        expect(isLaunchStuck('ReadyToConnect', LAUNCH_STUCK_MS - 1)).toBe(false)
+        expect(isLaunchStuck(undefined, LAUNCH_STUCK_MS)).toBe(true)
+    })
+
+    test('the loading screen only waits for a cloud picture below the 1440p it starts with', () => {
+        expect(waitsForChosenPicture('cloud', 720)).toBe(true)
+        expect(waitsForChosenPicture('cloud', 1080)).toBe(true)
+        expect(waitsForChosenPicture('cloud', 1440)).toBe(false)
+        expect(waitsForChosenPicture('cloud', 0)).toBe(false)
+        expect(waitsForChosenPicture('home', 720)).toBe(false)
+    })
+
+    test('waits for the chosen height, at most for the limit, and can be stopped', () => {
+        jest.useFakeTimers()
+        const video = { videoHeight: 1440 } as HTMLVideoElement
+        const ready = jest.fn()
+        waitForPictureHeight(() => video, 720, ready)
+        jest.advanceTimersByTime(1000)
+        expect(ready).not.toHaveBeenCalled()
+        ;(video as { videoHeight: number }).videoHeight = 720
+        jest.advanceTimersByTime(100)
+        expect(ready).toHaveBeenCalledTimes(1)
+
+        const late = jest.fn()
+        waitForPictureHeight(() => null, 720, late)
+        jest.advanceTimersByTime(PICTURE_WAIT_LIMIT_MS)
+        expect(late).toHaveBeenCalledTimes(1)
+
+        const stopped = jest.fn()
+        waitForPictureHeight(() => null, 720, stopped)()
+        jest.advanceTimersByTime(PICTURE_WAIT_LIMIT_MS * 2)
+        expect(stopped).not.toHaveBeenCalled()
+        expect(jest.getTimerCount()).toBe(0)
+        jest.useRealTimers()
     })
 })

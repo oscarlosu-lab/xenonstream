@@ -20,6 +20,7 @@ export default class IpcSettings extends IpcBase {
 
             // Perform save
             this._application._store.set('settings', newSettings)
+            if (prevSettings.ui_tv_mode !== newSettings.ui_tv_mode) this._application._tvZoom?.refresh()
             this._application._discord?.syncWithSettings()
 
             // Keep native dialogs in the selected language

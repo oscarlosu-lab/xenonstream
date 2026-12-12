@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Glyph } from '../ui/buttonhints'
 import {
     availableOwnershipFilters,
+    CatalogGeneration,
     CatalogSort,
     categoryLabel,
     CategoryCount,
@@ -20,7 +21,12 @@ interface CatalogFilterBarProps {
     onOwnershipChange: (ownership: OwnershipFilter) => void
     sort: CatalogSort
     onSortChange: (sort: CatalogSort) => void
+    generation: CatalogGeneration
+    onGenerationChange: (generation: CatalogGeneration) => void
 }
+
+const GENERATIONS: readonly CatalogGeneration[] = ['any', 'series', 'one']
+const SORTS: readonly CatalogSort[] = ['default', 'newest', 'name']
 
 function CatalogFilterBar({
     categories,
@@ -31,6 +37,8 @@ function CatalogFilterBar({
     onOwnershipChange,
     sort,
     onSortChange,
+    generation,
+    onGenerationChange,
 }: CatalogFilterBarProps) {
     const step = onCategoryStep ?? onCategoryChange
     const { t } = useTranslation()
@@ -54,6 +62,23 @@ function CatalogFilterBar({
         active?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
     }, [category, categories])
 
+    // One button for each choice: pressing it goes to the next value. Four buttons would take another row on a handheld.
+    const cycleChip = <T extends string>(label: string, values: readonly T[], names: Record<string, string>, value: T, onChange: (next: T) => void) => {
+        const index = values.indexOf(value)
+        const active = index > 0
+        return (
+            <button
+                type="button"
+                aria-label={ active ? label + ': ' + names[value] : label }
+                title={ label }
+                className={ active ? 'btn btn-small btn-primary catalogfilters_chip' : 'btn btn-small catalogfilters_chip' }
+                onClick={ () => onChange(values[(index + 1) % values.length]) }
+            >
+                { active ? names[value] : label }
+            </button>
+        )
+    }
+
     return (
         <div className="component_catalogfilters">
             <div role="radiogroup" aria-label={t('catalog.ownership.label')} className="catalogfilters_group catalogfilters_ownership">
@@ -71,14 +96,10 @@ function CatalogFilterBar({
                 )) }
             </div>
 
-            <button
-                type="button"
-                aria-pressed={ sort === 'newest' }
-                className={ sort === 'newest' ? 'btn btn-small btn-primary catalogfilters_chip' : 'btn btn-small catalogfilters_chip' }
-                onClick={ () => onSortChange(sort === 'newest' ? 'default' : 'newest') }
-            >
-                { t('catalog.sortNewest') }
-            </button>
+            <div className="catalogfilters_group">
+                { cycleChip(t('catalog.console.label'), GENERATIONS, { series: t('catalog.console.series'), one: t('catalog.console.one') }, generation, onGenerationChange) }
+                { cycleChip(t('catalog.sortLabel'), SORTS, { newest: t('catalog.sortNewest'), name: t('catalog.sortName') }, sort, onSortChange) }
+            </div>
 
             <div className="catalogfilters_tabs">
             { /* LB / RB switch tabs from anywhere on the page; the pad skips these buttons when moving focus. */ }

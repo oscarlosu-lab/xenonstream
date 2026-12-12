@@ -28,6 +28,8 @@ function TitleOptions({ disabled }: { disabled?: boolean }) {
     const { settings, setSettings } = useSettings()
     const [titleId, setTitleId] = useState<string | undefined>(undefined)
     const [copyState, setCopyState] = useState<'copyLaunch' | 'copied' | 'copyFailed'>('copyLaunch')
+    const [shortcutState, setShortcutState] = useState<'shortcut' | 'shortcutDone' | 'shortcutFailed'>('shortcut')
+    const canShortcut = useQuery('canCreateShortcut', () => Ipc.send('app', 'canCreateShortcut'), { staleTime: Infinity })
     const opener = useRef<HTMLElement | null>(null)
 
     // Same query key as the tile, so the menu reuses its data with no extra request.
@@ -45,6 +47,7 @@ function TitleOptions({ disabled }: { disabled?: boolean }) {
             event.preventDefault()
             opener.current = tile.querySelector<HTMLElement>('[data-gamepad-tile]') ?? tile
             setCopyState('copyLaunch')
+            setShortcutState('shortcut')
             setTitleId(id)
         }
         window.addEventListener(GAMEPAD_OPTIONS_EVENT, open)
@@ -110,6 +113,17 @@ function TitleOptions({ disabled }: { disabled?: boolean }) {
                         close()
                     } }
                 />
+                { playable && canShortcut.data === true ? (
+                    <Button
+                        label={ <span role="status"><i className="fa-solid fa-desktop"></i>&nbsp; { t('tileOptions.'+shortcutState) }</span> }
+                        className="btn"
+                        onClick={ () => {
+                            Ipc.send('app', 'createShortcut', { titleId, name })
+                                .then((created) => setShortcutState(created === true ? 'shortcutDone' : 'shortcutFailed'))
+                                .catch(() => setShortcutState('shortcutFailed'))
+                        } }
+                    />
+                ) : null }
                 { playable ? (
                     <Button
                         label={ <span role="status"><i className="fa-solid fa-link"></i>&nbsp; { t('tileOptions.'+copyState) }</span> }

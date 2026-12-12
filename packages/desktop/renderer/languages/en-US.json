@@ -498,6 +498,7 @@
             "allFriendsOffline": "All your friends are offline"
         },
         "streamWindow": {
+            "preparingPicture": "Preparing the picture in the resolution you chose…",
             "pageTitle": "Streaming",
             "endStreamConfirmMessage": "Are you sure you want to end your stream?",
             "mouseHint": "Press Cmd+Esc to free the mouse and show the bar",
@@ -568,6 +569,8 @@
             "installerReadyLinux": "Verified installer is ready:"
         },
         "errors": {
+            "unexpected": "Something went wrong",
+            "microphoneFailed": "The microphone could not be used",
             "failedToRetrieveUserProfile": "Error: Failed to retrieve user profile:",
             "repositoryNotFound": "Repository URL not found in package.json file.",
             "failedToRetrieveStreamingTokens": "Error: Failed to retrieve streaming tokens:",
@@ -621,6 +624,13 @@
             "noGamesMatch": "No games match",
             "clearFilters": "Clear filters",
             "sortNewest": "Newest first",
+            "sortName": "A–Z",
+            "sortLabel": "Sort",
+            "console": {
+                "label": "Console",
+                "series": "Series X|S",
+                "one": "Xbox One"
+            },
             "ownership": {
                 "label": "Show",
                 "all": "All games",
@@ -669,6 +679,7 @@
             "kbmLong": "Supports mouse and keyboard"
         },
         "hints": {
+            "clearSearch": "Clear search",
             "select": "Select",
             "back": "Back",
             "search": "Search",
@@ -698,6 +709,9 @@
             "details": "Game details",
             "pin": "Pin to Home",
             "unpin": "Unpin from Home",
+            "shortcut": "Create desktop shortcut",
+            "shortcutDone": "Shortcut created",
+            "shortcutFailed": "Could not create the shortcut",
             "copyLaunch": "Copy launch command",
             "copied": "Copied",
             "copyFailed": "Could not copy",
@@ -727,6 +741,9 @@
             "title": "Cloud play time",
             "used": "{{hours}} h {{minutes}} min this month",
             "usedOfLimit": "{{hours}} h {{minutes}} min of {{limit}} h this month",
+            "left": "{{hours}} h {{minutes}} min of cloud time left",
+            "leftLastMinute": "Less than a minute of cloud time left",
+            "leftAccount": "{{hours}} h {{minutes}} min left according to Xbox ({{date}})",
             "warn": "Close to your monthly limit",
             "over": "Monthly limit reached",
             "description": "Counted on this device from the moment the game picture appears, so queue time and ads before the game are left out. It is an estimate: Xbox keeps its own count, and that is the one that applies. Streaming from your own consoles is not counted.",

@@ -1,5 +1,5 @@
 import { isPinned, normalizePins, PIN_LIMIT, togglePin } from '../../shared/pins'
-import { readMenuTap, MENU_TAP_MAX_MS, MenuTapState } from '../../renderer/lib/use-gamepad-navigation'
+import { readMenuTap, readSearchHold, SEARCH_CLEAR_HOLD_MS, MENU_TAP_MAX_MS, MenuTapState } from '../../renderer/lib/use-gamepad-navigation'
 
 describe('pins', () => {
     test('stored value is cleaned: strings only, no duplicates, capped', () => {
@@ -69,5 +69,21 @@ describe('settings defaults', () => {
         expect(() => vm.runInNewContext(source, context)).not.toThrow()
         expect(Array.isArray(context.defaultSettings?.xcloud_pinned)).toBe(true)
         expect(context.defaultSettings?.xcloud_pinned).toHaveLength(0)
+    })
+})
+
+describe('Y on a search box with a text', () => {
+    test('a short press opens the search when it is let go', () => {
+        const state = { since: 0, done: false }
+        expect(readSearchHold(state, true, 100)).toBe('wait')
+        expect(readSearchHold(state, false, 200)).toBe('tap')
+    })
+
+    test('holding it clears once, and letting go does nothing more', () => {
+        const state = { since: 0, done: false }
+        expect(readSearchHold(state, true, SEARCH_CLEAR_HOLD_MS - 1)).toBe('wait')
+        expect(readSearchHold(state, true, SEARCH_CLEAR_HOLD_MS)).toBe('hold')
+        expect(readSearchHold(state, true, SEARCH_CLEAR_HOLD_MS + 500)).toBe('wait')
+        expect(readSearchHold(state, false, SEARCH_CLEAR_HOLD_MS + 600)).toBe('over')
     })
 })

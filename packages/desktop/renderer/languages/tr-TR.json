@@ -498,6 +498,7 @@
             "allFriendsOffline": "Tüm arkadaşlarınız çevrimdışı"
         },
         "streamWindow": {
+            "preparingPicture": "Görüntü seçtiğiniz çözünürlükte hazırlanıyor…",
             "pageTitle": "Yayın",
             "endStreamConfirmMessage": "Yayını sonlandırmak istediğinizden emin misiniz?",
             "mouseHint": "Fareyi serbest bırakıp çubuğu göstermek için Cmd+Esc tuşlarına basın",
@@ -568,6 +569,8 @@
             "installerReadyLinux": "Doğrulanmış yükleyici hazır:"
         },
         "errors": {
+            "unexpected": "Bir şeyler ters gitti",
+            "microphoneFailed": "Mikrofon kullanılamadı",
             "failedToRetrieveUserProfile": "Hata: Kullanıcı profili alınamadı:",
             "repositoryNotFound": "package.json dosyasında depo URL'si bulunamadı.",
             "failedToRetrieveStreamingTokens": "Hata: Yayın belirteçleri alınamadı:",
@@ -621,6 +624,13 @@
             "noGamesMatch": "Eşleşen oyun yok",
             "clearFilters": "Filtreleri temizle",
             "sortNewest": "Önce en yeniler",
+            "sortName": "A–Z",
+            "sortLabel": "Sırala",
+            "console": {
+                "label": "Konsol",
+                "series": "Series X|S",
+                "one": "Xbox One"
+            },
             "ownership": {
                 "label": "Göster",
                 "all": "Tüm oyunlar",
@@ -669,6 +679,7 @@
             "kbmLong": "Fare ve klavye desteği"
         },
         "hints": {
+            "clearSearch": "Aramayı temizle",
             "select": "Seç",
             "back": "Geri",
             "search": "Ara",
@@ -698,6 +709,9 @@
             "details": "Oyun ayrıntıları",
             "pin": "Ana sayfaya sabitle",
             "unpin": "Ana sayfadan kaldır",
+            "shortcut": "Masaüstü kısayolu oluştur",
+            "shortcutDone": "Kısayol oluşturuldu",
+            "shortcutFailed": "Kısayol oluşturulamadı",
             "copyLaunch": "Başlatma komutunu kopyala",
             "copied": "Kopyalandı",
             "copyFailed": "Kopyalanamadı",
@@ -727,6 +741,9 @@
             "title": "Bulutta oyun süresi",
             "used": "Bu ay {{hours}} sa {{minutes}} dk",
             "usedOfLimit": "Bu ay {{limit}} saatin {{hours}} sa {{minutes}} dk'sı",
+            "left": "Kalan bulut süresi: {{hours}} sa {{minutes}} dk",
+            "leftLastMinute": "Bulut süresinin bitmesine bir dakikadan az kaldı",
+            "leftAccount": "Xbox'a göre {{hours}} sa {{minutes}} dk kaldı ({{date}})",
             "warn": "Aylık sınırınıza yakınsınız",
             "over": "Aylık sınıra ulaşıldı",
             "description": "Oyun görüntüsü göründüğü andan itibaren bu cihazda sayılır; bu nedenle sıra bekleme ve oyundan önceki reklamlar dahil edilmez. Bu bir tahmindir: Xbox kendi sayımını tutar ve geçerli olan odur. Kendi konsollarınızdan yapılan yayın sayılmaz.",

@@ -498,6 +498,7 @@
             "allFriendsOffline": "フレンドは全員オフラインです"
         },
         "streamWindow": {
+            "preparingPicture": "選択した解像度で映像を準備しています…",
             "pageTitle": "ストリーミング",
             "endStreamConfirmMessage": "ストリーミングを終了してもよろしいですか?",
             "mouseHint": "Cmd+Esc を押すとマウスを解放してバーを表示します",
@@ -568,6 +569,8 @@
             "installerReadyLinux": "検証済みインストーラーの準備が完了しました:"
         },
         "errors": {
+            "unexpected": "問題が発生しました",
+            "microphoneFailed": "マイクを使用できませんでした",
             "failedToRetrieveUserProfile": "エラー: ユーザー プロフィールを取得できませんでした:",
             "repositoryNotFound": "package.json ファイルにリポジトリの URL が見つかりません。",
             "failedToRetrieveStreamingTokens": "エラー: ストリーミング トークンを取得できませんでした:",
@@ -621,6 +624,13 @@
             "noGamesMatch": "一致するゲームはありません",
             "clearFilters": "フィルターをクリア",
             "sortNewest": "新しい順",
+            "sortName": "A–Z",
+            "sortLabel": "並べ替え",
+            "console": {
+                "label": "本体",
+                "series": "Series X|S",
+                "one": "Xbox One"
+            },
             "ownership": {
                 "label": "表示",
                 "all": "すべてのゲーム",
@@ -669,6 +679,7 @@
             "kbmLong": "マウスとキーボードに対応"
         },
         "hints": {
+            "clearSearch": "検索をクリア",
             "select": "選択",
             "back": "戻る",
             "search": "検索",
@@ -698,6 +709,9 @@
             "details": "ゲームの詳細",
             "pin": "ホームにピン留め",
             "unpin": "ホームからピン留めを外す",
+            "shortcut": "デスクトップにショートカットを作成",
+            "shortcutDone": "ショートカットを作成しました",
+            "shortcutFailed": "ショートカットを作成できませんでした",
             "copyLaunch": "起動コマンドをコピー",
             "copied": "コピーしました",
             "copyFailed": "コピーできませんでした",
@@ -727,6 +741,9 @@
             "title": "クラウドでのプレイ時間",
             "used": "今月 {{hours}} 時間 {{minutes}} 分",
             "usedOfLimit": "今月 {{limit}} 時間中 {{hours}} 時間 {{minutes}} 分",
+            "left": "クラウドの残り時間: {{hours}} 時間 {{minutes}} 分",
+            "leftLastMinute": "クラウドの残り時間は 1 分未満です",
+            "leftAccount": "Xbox による残り時間: {{hours}} 時間 {{minutes}} 分 ({{date}})",
             "warn": "月間上限に近づいています",
             "over": "月間上限に達しました",
             "description": "このデバイスでゲーム画面が表示された時点から計測するため、待ち行列やゲーム前の広告は含まれません。これは推定値です。Xbox は独自に計測しており、そちらが適用されます。自分の本体からのストリーミングは計測されません。",

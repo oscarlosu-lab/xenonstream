@@ -1,6 +1,8 @@
 // Catalog browsing helpers shared by the main process (filtering) and the renderer (UI state).
 // Pure functions only, so they can be unit tested without Electron.
 
+import type { ConsoleGeneration } from './titleBadges'
+
 export type OwnershipFilter = 'all' | 'playable' | 'gamepass' | 'free' | 'owned'
 
 /**
@@ -43,12 +45,19 @@ export interface CatalogTitleLike {
     name?: string
     /** Raw `OriginalReleaseDate` of the Store catalog. */
     releaseDate?: unknown
+    /** Console version of the game (see `consoleGeneration`). */
+    generation?: ConsoleGeneration
 }
 
-export type CatalogSort = 'default' | 'newest'
+export type CatalogSort = 'default' | 'newest' | 'name'
+export type CatalogGeneration = 'any' | ConsoleGeneration
+
+export function normalizeCatalogGeneration(value: unknown): CatalogGeneration {
+    return value === 'series' || value === 'one' ? value : 'any'
+}
 
 export function normalizeCatalogSort(value: unknown): CatalogSort {
-    return value === 'newest' ? 'newest' : 'default'
+    return value === 'newest' || value === 'name' ? value : 'default'
 }
 
 export interface CatalogFilter {
@@ -56,6 +65,7 @@ export interface CatalogFilter {
     ownership?: OwnershipFilter
     query?: string
     sort?: CatalogSort
+    generation?: CatalogGeneration
 }
 
 export interface CategoryCount {
@@ -211,14 +221,27 @@ export function sortByNewestRelease<T extends { releaseDate?: unknown }>(titles:
         .map((entry) => entry.title)
 }
 
-/** Category, ownership and name search combine with AND. */
+const nameOrder = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' })
+
+/** A to Z, ignoring accents, case and leading punctuation. Titles without a name go last. */
+export function sortByName<T extends { name?: string }>(titles: readonly T[]): T[] {
+    return titles
+        .map((title) => ({ title, key: normalizeSearchText(title.name ?? '') }))
+        .sort((a, b) => (a.key === '' ? 1 : 0) - (b.key === '' ? 1 : 0) || nameOrder.compare(a.key, b.key))
+        .map((entry) => entry.title)
+}
+
+/** Category, ownership, console version and name search combine with AND. */
 export function filterCatalogTitles<T extends CatalogTitleLike>(titles: readonly T[], filter: CatalogFilter = {}): T[] {
     const ownership = filter.ownership ?? 'all'
     const query = filter.query ?? ''
+    const generation = filter.generation ?? 'any'
     const matches = titles.filter((title) => matchesOwnership(title, ownership)
         && matchesCategory(title, filter.category)
+        && (generation === 'any' || title.generation === generation)
         && matchesSearch(title.name, query))
-    return filter.sort === 'newest' ? sortByNewestRelease(matches) : matches
+    if (filter.sort === 'newest') return sortByNewestRelease(matches)
+    return filter.sort === 'name' ? sortByName(matches) : matches
 }
 
 /** Categories present in the given titles, sorted by title count (descending), then by name. */
@@ -247,5 +270,5 @@ export function cycleCategory(categories: readonly string[], current: string, st
 
 /** Key of the library grid: any filter change remounts the grid, which scrolls back to the top. */
 export function catalogGridKey(filter: CatalogFilter): string {
-    return ['library', (filter.query || '').trim(), filter.category || '', filter.ownership || 'all', filter.sort || 'default'].join('_')
+    return ['library', (filter.query || '').trim(), filter.category || '', filter.ownership || 'all', filter.sort || 'default', filter.generation || 'any'].join('_')
 }

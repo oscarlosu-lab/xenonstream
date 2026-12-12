@@ -11,7 +11,8 @@ import CatalogFilterBar from '../../components/xcloud/catalogFilterBar'
 import LibraryButtonsTip from '../../components/xcloud/libraryButtonsTip'
 import { useQuery } from 'react-query'
 import { useTranslation } from 'react-i18next'
-import { CatalogSort, catalogGridKey, CategoryCount, OwnershipFilter } from '../../../shared/catalogFilters'
+import { CatalogGeneration, CatalogSort, catalogGridKey, CategoryCount, OwnershipFilter } from '../../../shared/catalogFilters'
+import { SEARCH_FILLED_EVENT } from '../../../shared/buttonHints'
 import { useCatalogSessionState } from '../../lib/catalog-session'
 import { requestOnScreenKeyboard } from '../../components/ui/osk/host'
 import { GAMEPAD_FOCUS_REQUEST_EVENT } from '../../lib/use-gamepad-navigation'
@@ -36,19 +37,24 @@ function xCloudLibrary() {
         }
     }, [searchTerm, filters.query, updateFilters])
 
+    const searchFilled = searchTerm !== ''
+    React.useEffect(() => {
+        window.dispatchEvent(new CustomEvent(SEARCH_FILLED_EVENT, { detail: searchFilled }))
+    }, [searchFilled])
+
     const trimmedSearch = filters.query.trim()
-    const filterActive = trimmedSearch !== '' || filters.category !== ''
+    const filterActive = trimmedSearch !== '' || filters.category !== '' || filters.generation !== 'any'
 
     const titlesQuery = useQuery(
-        ['xCloudTitles', trimmedSearch, filters.category, filters.ownership, filters.sort],
-        () => Ipc.send('xCloud', 'filterTitles', { name: trimmedSearch, category: filters.category, ownership: filters.ownership, sort: filters.sort }),
+        ['xCloudTitles', trimmedSearch, filters.category, filters.ownership, filters.generation, filters.sort],
+        () => Ipc.send('xCloud', 'filterTitles', { name: trimmedSearch, category: filters.category, ownership: filters.ownership, generation: filters.generation, sort: filters.sort }),
         // Names, categories and dates arrive in the background after the title list
-        { staleTime: 60 * 1000, keepPreviousData: true, refetchInterval: (filterActive || filters.sort === 'newest') ? 2000 : false }
+        { staleTime: 60 * 1000, keepPreviousData: true, refetchInterval: (filterActive || filters.sort !== 'default') ? 2000 : false }
     )
 
     const categoriesQuery = useQuery<CategoryCount[]>(
-        ['xCloudCategories', filters.ownership],
-        () => Ipc.send('xCloud', 'getCategories', { ownership: filters.ownership }),
+        ['xCloudCategories', filters.ownership, filters.generation],
+        () => Ipc.send('xCloud', 'getCategories', { ownership: filters.ownership, generation: filters.generation }),
         { staleTime: 60 * 1000, keepPreviousData: true, refetchInterval: (data) => (data && data.length > 0) ? 30 * 1000 : 3000 }
     )
 
@@ -107,7 +113,7 @@ function xCloudLibrary() {
 
     const clearFilters = React.useCallback(() => {
         setSearchTerm('')
-        updateFilters({ query: '', category: '' })
+        updateFilters({ query: '', category: '', generation: 'any' })
     }, [updateFilters])
 
     const renderContent = () => {
@@ -127,7 +133,7 @@ function xCloudLibrary() {
         }
 
         return (
-            <ScrollGrid key={ catalogGridKey({ query: trimmedSearch, category: filters.category, ownership: filters.ownership, sort: filters.sort }) } gamepadJump={ true }>
+            <ScrollGrid key={ catalogGridKey({ query: trimmedSearch, category: filters.category, ownership: filters.ownership, generation: filters.generation, sort: filters.sort }) } gamepadJump={ true }>
                 { titles.map((item, index) => (
                     <GameTitleDynamic
                         titleId={ item }
@@ -185,6 +191,8 @@ function xCloudLibrary() {
                 onOwnershipChange={ (ownership: OwnershipFilter) => updateFilters({ ownership }) }
                 sort={ filters.sort }
                 onSortChange={ (sort: CatalogSort) => updateFilters({ sort }) }
+                generation={ filters.generation }
+                onGenerationChange={ (generation: CatalogGeneration) => updateFilters({ generation }) }
             />
 
             { renderContent() }

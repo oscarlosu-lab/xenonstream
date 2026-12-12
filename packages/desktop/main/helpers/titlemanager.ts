@@ -3,14 +3,16 @@ import HTTP from './http'
 import Store from 'electron-store'
 import path from 'node:path'
 import { selectOptimizedTitles } from '../../shared/homeRows'
-import { isFreeToPlay, isInGamePass } from '../../shared/titleBadges'
+import { consoleGeneration, isFreeToPlay, isInGamePass } from '../../shared/titleBadges'
 import {
     buildCategoryCounts,
     CatalogTitleLike,
     CategoryCount,
     filterCatalogTitles,
     normalizeCategories,
+    CatalogGeneration,
     CatalogSort,
+    normalizeCatalogGeneration,
     normalizeCatalogSort,
     normalizeOwnershipFilter,
     OwnershipFilter,
@@ -63,10 +65,12 @@ interface FilterArgs {
     category?: string;
     ownership?: OwnershipFilter;
     sort?: CatalogSort;
+    generation?: CatalogGeneration;
 }
 
 interface CategoryArgs {
     ownership?: OwnershipFilter;
+    generation?: CatalogGeneration;
     onlyEntitled?: boolean;
 }
 
@@ -326,6 +330,7 @@ export default class TitleManager {
             name: titleObj.catalogDetails?.ProductTitle,
             inGamePass: isInGamePass(titleObj),
             isFreeInStore: isFreeToPlay(titleObj),
+            generation: consoleGeneration(titleObj),
             releaseDate: titleObj.catalogDetails?.OriginalReleaseDate,
         }))
     }
@@ -346,11 +351,15 @@ export default class TitleManager {
             ownership: resolveOwnership(filter || {}),
             query: typeof filter?.name === 'string' ? filter.name : '',
             sort: normalizeCatalogSort(filter?.sort),
+            generation: normalizeCatalogGeneration(filter?.generation),
         }).map((entry) => entry.titleId)
     }
 
     getCategories(args:CategoryArgs = {}):CategoryCount[]{
-        const entries = filterCatalogTitles(this.toCatalogEntries(), { ownership: resolveOwnership(args || {}) })
+        const entries = filterCatalogTitles(this.toCatalogEntries(), {
+            ownership: resolveOwnership(args || {}),
+            generation: normalizeCatalogGeneration(args?.generation),
+        })
         return buildCategoryCounts(entries)
     }
 }

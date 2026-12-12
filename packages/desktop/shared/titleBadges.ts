@@ -59,6 +59,27 @@ export function isFreeToPlay(source: TitleBadgeSource): boolean {
     return value === 0
 }
 
+export type ConsoleGeneration = 'series' | 'one'
+
+/**
+ * The console version of the game: Series X|S when it is optimized for it or does not run on Xbox One at all,
+ * Xbox One when that is the version that runs. Undefined when the catalog does not say.
+ */
+export function consoleGeneration(source: TitleBadgeSource | null | undefined): ConsoleGeneration | undefined {
+    const badges = computeTitleBadges(source)
+    if (badges.includes('series')) return 'series'
+    if (badges.includes('one')) return 'one'
+    const platforms = source?.catalogDetails?.AvailablePlatforms
+    return Array.isArray(platforms) && platforms.includes('XboxSeriesX') ? 'series' : undefined
+}
+
+/** Badges of a tile: how the user has the game and its console version. Two fit at 140 px. */
+export function compactTitleBadges(source: TitleBadgeSource | null | undefined): TitleBadge[] {
+    const access = computeTitleBadges(source).filter((badge) => badge === 'owned' || badge === 'gamepass' || badge === 'free')
+    const generation = consoleGeneration(source)
+    return generation ? [...access.slice(0, 1), generation] : access.slice(0, 2)
+}
+
 /**
  * Approximate "owned" (purchased) signal: the user can play it, it is not free-to-play and it is not
  * part of Game Pass. A Game Pass title the user also bought shows as Game Pass, which is acceptable.

@@ -1,10 +1,12 @@
-import { session, dialog, shell, clipboard } from 'electron'
+import { session, clipboard } from 'electron'
 import { createWindow } from './helpers'
 import Application from './application'
 import { Msal } from 'xal-node'
 import AuthTokenStore from './helpers/tokenstore'
 import { RequestTimeoutError, withTimeout } from './helpers/asyncTimeout'
 import { requestStreamingTokens } from './helpers/streamingTokens'
+import { showAppNotice } from './helpers/notice'
+import { formatEndDetails } from '../shared/streamEnd'
 import type { DeviceLogin } from '../device-login'
 import i18n from 'i18next';
 
@@ -29,7 +31,6 @@ export default class Authentication {
 
     _authWindow
     _authCallback
-    _deviceCodeDialog:AbortController
 
     _isAuthenticating:boolean = false
     _isAuthenticated:boolean = false
@@ -97,6 +98,17 @@ export default class Authentication {
         this.getTokens()
     }
 
+    private showError(key:string, error:unknown){
+        showAppNotice(this._application, {
+            type: 'error',
+            message: this.t(key),
+            detail: formatEndDetails(error),
+            closeLabel: this.t('updater.closeBtn'),
+        }).catch((failure) => {
+            this._application.log('authenticationV2', '[showError()] Could not show the message:', failure)
+        })
+    }
+
     getTokens(){
         this.getStreamingToken().then((streamingTokens) => {
             this._appLevel = streamingTokens.xCloudToken !== undefined ? 2 : 1
@@ -112,19 +124,13 @@ export default class Authentication {
             }).catch((error) => {
                 this._isAuthenticating = false
                 this._application.log('authenticationV2', __filename+'[getTokens()] Failed to retrieve web tokens:', error)
-                void dialog.showMessageBox({
-                    message: this.t('errors.failedToRetrieveWebTokens') + ' ' + JSON.stringify(error),
-                    type: 'error',
-                })
+                this.showError('errors.failedToRetrieveWebTokens', error)
             })
 
         }).catch((err) => {
             this._isAuthenticating = false
             this._application.log('authenticationV2', '[startSilentFlow()] Failed to retrieve streaming tokens:', err)
-            void dialog.showMessageBox({
-                message: this.t('errors.failedToRetrieveStreamingTokens'),
-                type: 'error',
-            })
+            this.showError('errors.failedToRetrieveStreamingTokens', err)
             if (err instanceof RequestTimeoutError) {
                 return
             }
@@ -222,54 +228,11 @@ export default class Authentication {
         } catch (error) {
             this._isAuthenticating = false
             this._application.log('authenticationV2', '[startAuthflow()] Device code authentication failed:', error)
-            dialog.showErrorBox('Error', this.t('errors.errorAuthentificationUser'))
+            this.showError('errors.errorAuthentificationUser', error)
         } finally {
             this.deviceLogin = null
             this.deviceLoginInProgress = false
         }
-    }
-
-    openDeviceCodeLink(verificationUri:string, userCode:string){
-        // otc prefills the code on microsoft.com/link so the user only has to confirm
-        const url = verificationUri + '?otc=' + encodeURIComponent(userCode)
-
-        clipboard.writeText(userCode)
-        this.openExternal(url)
-
-        this._deviceCodeDialog = new AbortController()
-        this.showDeviceCodeDialog(url, verificationUri, userCode)
-    }
-
-    showDeviceCodeDialog(url:string, verificationUri:string, userCode:string){
-        dialog.showMessageBox({
-            type: 'info',
-            title: 'Sign in with Microsoft',
-            message: 'Sign in with your browser',
-            detail: 'A browser window has opened. If it did not, go to ' + verificationUri + ' and enter this code:\n\n' + userCode + '\n\nThe code has been copied to your clipboard. XenonStream will continue automatically after you sign in.',
-            buttons: ['OK', 'Open browser', 'Copy code'],
-            defaultId: 0,
-            cancelId: 0,
-            signal: this._deviceCodeDialog.signal,
-        }).then(({ response }) => {
-            if(response === 0 || this._deviceCodeDialog.signal.aborted)
-                return
-
-            if(response === 1){
-                this.openExternal(url)
-            } else {
-                clipboard.writeText(userCode)
-            }
-            // Keep the code visible until the user dismisses it
-            this.showDeviceCodeDialog(url, verificationUri, userCode)
-        }).catch((error) => {
-            this._application.log('authenticationV2', '[showDeviceCodeDialog()] Failed to show device code dialog:', error)
-        })
-    }
-
-    openExternal(url:string){
-        shell.openExternal(url).catch((error) => {
-            this._application.log('authenticationV2', '[openExternal()] Failed to open browser:', error)
-        })
     }
 
     getAccounts(){

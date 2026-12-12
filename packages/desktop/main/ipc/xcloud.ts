@@ -1,12 +1,15 @@
 import IpcBase from './base'
 import Application from '../application'
 import TitleManager from '../helpers/titlemanager'
-import { CatalogSort, OwnershipFilter } from '../../shared/catalogFilters'
+import { CatalogGeneration, CatalogSort, OwnershipFilter } from '../../shared/catalogFilters'
 import { testRegions } from '../helpers/networkTest'
 import type { RegionResult } from '../../shared/networkTest'
 import { addPlaySpan, CLOUD_USAGE_TICK_MS, monthKey, normalizeLedger, usedSecondsThisMonth } from '../../shared/cloudUsage'
+import { deductPlayed, normalizeReading } from '../../shared/cloudTimeLeft'
 
 const CLOUD_USAGE_STORE_KEY = 'cloud_usage'
+// Part of the signed-in user: it goes away with the account.
+const CLOUD_TIME_LEFT_STORE_KEY = 'user.cloudtimeleft'
 
 interface getTitleArgs {
     titleId: string;
@@ -167,7 +170,7 @@ export default class IpcxCloud extends IpcBase {
         return titles.filter((titleId) => !this._nonEntitledTitles.includes(titleId))
     }
 
-    async filterTitles(filter: { name?: string; onlyEntitled?: boolean; category?: string; ownership?: OwnershipFilter; sort?: CatalogSort }){
+    async filterTitles(filter: { name?: string; onlyEntitled?: boolean; category?: string; ownership?: OwnershipFilter; generation?: CatalogGeneration; sort?: CatalogSort }){
         if(!this._titlesAreLoaded){
             await this.loadTitles()
         }
@@ -175,7 +178,7 @@ export default class IpcxCloud extends IpcBase {
         return this._titleManager.filterTitles(filter || {})
     }
 
-    async getCategories(args: { ownership?: OwnershipFilter; onlyEntitled?: boolean } = {}){
+    async getCategories(args: { ownership?: OwnershipFilter; generation?: CatalogGeneration; onlyEntitled?: boolean } = {}){
         if(!this._titlesAreLoaded){
             await this.loadTitles()
         }
@@ -242,7 +245,17 @@ export default class IpcxCloud extends IpcBase {
     async getCloudUsage(){
         const now = Date.now()
         const ledger = normalizeLedger(this._application._store.get(CLOUD_USAGE_STORE_KEY))
-        return { usedSeconds: usedSecondsThisMonth(ledger, now), month: monthKey(now) }
+        const timeLeft = normalizeReading(this._application._store.get(CLOUD_TIME_LEFT_STORE_KEY))
+        return { usedSeconds: usedSecondsThisMonth(ledger, now), month: monthKey(now), timeLeft }
+    }
+
+    // Xbox tells a running cloud game how much time the account has left.
+    async setCloudTimeLeft(args: { seconds?: unknown } = {}){
+        const reading = normalizeReading({ seconds: args?.seconds, at: Date.now() })
+        if(reading){
+            this._application._store.set(CLOUD_TIME_LEFT_STORE_KEY, reading)
+        }
+        return reading !== undefined
     }
 
     // Measures the regions of the account. A second request while it runs gets the same result.
@@ -260,6 +273,10 @@ export default class IpcxCloud extends IpcBase {
         const startedAt = Math.max(Number(args?.startedAt), endedAt - CLOUD_USAGE_TICK_MS * 2)
         const ledger = addPlaySpan(this._application._store.get(CLOUD_USAGE_STORE_KEY), startedAt, endedAt)
         this._application._store.set(CLOUD_USAGE_STORE_KEY, ledger)
+        const timeLeft = deductPlayed(this._application._store.get(CLOUD_TIME_LEFT_STORE_KEY), startedAt, endedAt)
+        if(timeLeft){
+            this._application._store.set(CLOUD_TIME_LEFT_STORE_KEY, timeLeft)
+        }
         return { usedSeconds: usedSecondsThisMonth(ledger, Date.now()) }
     }
 

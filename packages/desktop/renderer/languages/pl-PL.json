@@ -498,6 +498,7 @@
             "allFriendsOffline": "Wszyscy twoi znajomi są offline"
         },
         "streamWindow": {
+            "preparingPicture": "Przygotowywanie obrazu w wybranej rozdzielczości…",
             "pageTitle": "Strumieniowanie",
             "endStreamConfirmMessage": "Na pewno chcesz zakończyć strumień?",
             "mouseHint": "Naciśnij Cmd+Esc, aby uwolnić mysz i pokazać pasek",
@@ -568,6 +569,8 @@
             "installerReadyLinux": "Zweryfikowany instalator jest gotowy:"
         },
         "errors": {
+            "unexpected": "Coś poszło nie tak",
+            "microphoneFailed": "Nie udało się użyć mikrofonu",
             "failedToRetrieveUserProfile": "Błąd: Nie udało się uzyskać profilu użytkownika:",
             "repositoryNotFound": "Nie znaleziono URL repozytorium w pliku package.json.",
             "failedToRetrieveStreamingTokens": "Błąd: Nie udało się otrzymać tokenów strumieniowania:",
@@ -621,6 +624,13 @@
             "noGamesMatch": "Brak pasujących gier",
             "clearFilters": "Wyczyść filtry",
             "sortNewest": "Od najnowszych",
+            "sortName": "A–Z",
+            "sortLabel": "Sortuj",
+            "console": {
+                "label": "Konsola",
+                "series": "Series X|S",
+                "one": "Xbox One"
+            },
             "ownership": {
                 "label": "Pokaż",
                 "all": "Wszystkie gry",
@@ -669,6 +679,7 @@
             "kbmLong": "Obsługuje mysz i klawiaturę"
         },
         "hints": {
+            "clearSearch": "Wyczyść wyszukiwanie",
             "select": "Wybierz",
             "back": "Wstecz",
             "search": "Szukaj",
@@ -698,6 +709,9 @@
             "details": "Szczegóły gry",
             "pin": "Przypnij do ekranu głównego",
             "unpin": "Odepnij od ekranu głównego",
+            "shortcut": "Utwórz skrót na pulpicie",
+            "shortcutDone": "Utworzono skrót",
+            "shortcutFailed": "Nie udało się utworzyć skrótu",
             "copyLaunch": "Kopiuj polecenie uruchamiania",
             "copied": "Skopiowano",
             "copyFailed": "Nie udało się skopiować",
@@ -727,6 +741,9 @@
             "title": "Czas gry w chmurze",
             "used": "{{hours}} godz. {{minutes}} min w tym miesiącu",
             "usedOfLimit": "{{hours}} godz. {{minutes}} min z {{limit}} godz. w tym miesiącu",
+            "left": "Pozostały czas w chmurze: {{hours}} godz. {{minutes}} min",
+            "leftLastMinute": "Pozostało mniej niż minuta w chmurze",
+            "leftAccount": "Według Xbox pozostało {{hours}} godz. {{minutes}} min ({{date}})",
             "warn": "Blisko miesięcznego limitu",
             "over": "Osiągnięto miesięczny limit",
             "description": "Liczony na tym urządzeniu od chwili pojawienia się obrazu gry, więc kolejka i reklamy przed grą nie są wliczane. To szacunek: Xbox prowadzi własny licznik i to on obowiązuje. Streaming z Twoich konsol nie jest liczony.",

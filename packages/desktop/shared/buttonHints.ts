@@ -27,16 +27,24 @@ export function menuComboHint(preset: GamepadMenuShortcutPreset): ButtonHint | u
     return { buttons: combo.map((index) => STANDARD_INDEX_TO_BUTTON[index]).filter(Boolean), label: 'menu', hold: true }
 }
 
+/** Sent by the library with `detail: true | false` when its search box has a text or stops having it. */
+export const SEARCH_FILLED_EVENT = 'xenonstream:search-filled'
+
 /** Route-specific hints. `pathname` is the Next.js route pattern (e.g. `/xcloud/info/[titleid]`). */
-export function hintsForRoute(pathname: string, preset: GamepadMenuShortcutPreset): ButtonHint[] {
+export function hintsForRoute(pathname: string, preset: GamepadMenuShortcutPreset, searchFilled = false): ButtonHint[] {
     const hints: ButtonHint[] = [{ buttons: ['a'], label: 'select' }]
     const isRoot = pathname === '/' || pathname === '/home'
     if (!isRoot) hints.push({ buttons: ['b'], label: 'back' })
 
     if (pathname === '/xcloud/library') {
         hints.push({ buttons: ['y'], label: 'search' })
-        hints.push({ buttons: ['lb', 'rb'], label: 'category', pair: true })
-        hints.push({ buttons: ['lt', 'rt'], label: 'jump', pair: true })
+        if (searchFilled) {
+            // Takes the place of these two, which matter less in a short list, so the system menu still fits at 1280 px
+            hints.push({ buttons: ['y'], label: 'clearSearch', hold: true })
+        } else {
+            hints.push({ buttons: ['lb', 'rb'], label: 'category', pair: true })
+            hints.push({ buttons: ['lt', 'rt'], label: 'jump', pair: true })
+        }
     } else if (pathname === '/xcloud/home') {
         hints.push({ buttons: ['y'], label: 'details' })
     } else if (pathname.startsWith('/settings/')) {

@@ -498,6 +498,7 @@
             "allFriendsOffline": "جميع أصدقائك غير متصلين"
         },
         "streamWindow": {
+            "preparingPicture": "جارٍ تجهيز الصورة بالدقة التي اخترتها…",
             "pageTitle": "Streaming",
             "endStreamConfirmMessage": "هل أنت متأكد أنك تريد إنهاء البث؟",
             "mouseHint": "اضغط Cmd+Esc لتحرير الماوس وإظهار الشريط",
@@ -568,6 +569,8 @@
             "installerReadyLinux": "المثبّت الموثَّق جاهز:"
         },
         "errors": {
+            "unexpected": "حدث خطأ ما",
+            "microphoneFailed": "تعذّر استخدام الميكروفون",
             "failedToRetrieveUserProfile": "خطأ: تعذّر استرداد ملف المستخدم:",
             "repositoryNotFound": "لم يتم العثور على عنوان URL للمستودع في ملف package.json.",
             "failedToRetrieveStreamingTokens": "خطأ: تعذّر استرداد رموز البث:",
@@ -621,6 +624,13 @@
             "noGamesMatch": "لا توجد ألعاب مطابقة",
             "clearFilters": "مسح عوامل التصفية",
             "sortNewest": "الأحدث أولاً",
+            "sortName": "A–Z",
+            "sortLabel": "الترتيب",
+            "console": {
+                "label": "وحدة التحكم",
+                "series": "Series X|S",
+                "one": "Xbox One"
+            },
             "ownership": {
                 "label": "عرض",
                 "all": "جميع الألعاب",
@@ -669,6 +679,7 @@
             "kbmLong": "تدعم الماوس ولوحة المفاتيح"
         },
         "hints": {
+            "clearSearch": "مسح البحث",
             "select": "تحديد",
             "back": "رجوع",
             "search": "بحث",
@@ -698,6 +709,9 @@
             "details": "تفاصيل اللعبة",
             "pin": "تثبيت في الصفحة الرئيسية",
             "unpin": "إلغاء التثبيت من الصفحة الرئيسية",
+            "shortcut": "إنشاء اختصار على سطح المكتب",
+            "shortcutDone": "تم إنشاء الاختصار",
+            "shortcutFailed": "تعذر إنشاء الاختصار",
             "copyLaunch": "نسخ أمر التشغيل",
             "copied": "تم النسخ",
             "copyFailed": "تعذر النسخ",
@@ -727,6 +741,9 @@
             "title": "وقت اللعب السحابي",
             "used": "{{hours}} س {{minutes}} د هذا الشهر",
             "usedOfLimit": "{{hours}} س {{minutes}} د من {{limit}} س هذا الشهر",
+            "left": "وقت السحابة المتبقي: {{hours}} س {{minutes}} د",
+            "leftLastMinute": "تبقى أقل من دقيقة من وقت السحابة",
+            "leftAccount": "المتبقي حسب Xbox: {{hours}} س {{minutes}} د ({{date}})",
             "warn": "اقتربت من حدك الشهري",
             "over": "تم بلوغ الحد الشهري",
             "description": "يُحتسب على هذا الجهاز منذ ظهور صورة اللعبة، لذا لا يشمل وقت الانتظار في الطابور ولا الإعلانات قبل اللعبة. إنه تقدير: تحتفظ Xbox بعدّها الخاص، وهو المعتمد. لا يُحتسب البث من أجهزتك الخاصة.",

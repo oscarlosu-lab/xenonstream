@@ -71,6 +71,19 @@ div.component_askdialog h2 {
     font-weight: 500;
 }
 
+div.component_askdialog div.component_askdialog_detail {
+    flex-shrink: 1;
+    min-height: 60px;
+    max-height: 45vh;
+    margin: 0 0 6px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-size: 14px;
+    line-height: 1.45;
+    color: #cbd5e1;
+}
+
 div.component_askdialog input.text {
     margin: 0;
     width: 100%;

@@ -9,6 +9,12 @@ export interface AskRequest {
     /** When set, the dialog asks for a text and starts with this one. */
     text?: string;
     maxLength?: number;
+    /** Longer text below the message. */
+    detail?: string;
+    /** A message rather than a question: it waits its turn, and the pad starts on the button that closes it. */
+    notice?: boolean;
+    /** Text of the button that backs out. Without it a notice only has `confirmLabel`. */
+    cancelLabel?: string;
     /** Receives the text (empty for a plain question), or null when the user backs out. */
     resolve: (answer: string | null) => void;
 }
@@ -41,5 +47,34 @@ export function askText(message: string, confirmLabel: string, text: string, max
     if (!current) return Promise.resolve(null)
     return new Promise((resolve) => {
         current({ message, confirmLabel, text, maxLength, resolve })
+    })
+}
+
+export interface Notice {
+    message: string;
+    detail?: string;
+    closeLabel: string;
+    /** When set, the notice offers to do something. */
+    confirmLabel?: string;
+}
+
+/** In-app replacement for `window.alert`. Resolves to true only when the user chose `confirmLabel`. */
+export function showNotice({ message, detail, closeLabel, confirmLabel }: Notice): Promise<boolean> {
+    const current = host
+    if (!current) {
+        const text = detail ? message + '\n\n' + detail : message
+        if (confirmLabel) return Promise.resolve(window.confirm(text))
+        window.alert(text)
+        return Promise.resolve(false)
+    }
+    return new Promise((resolve) => {
+        current({
+            message,
+            detail,
+            notice: true,
+            confirmLabel: confirmLabel ?? closeLabel,
+            cancelLabel: confirmLabel ? closeLabel : undefined,
+            resolve: (answer) => resolve(confirmLabel !== undefined && answer !== null),
+        })
     })
 }

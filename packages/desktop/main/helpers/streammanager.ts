@@ -3,10 +3,13 @@ import Application from '../application'
 import xCloudApi, { playResult } from './xcloudapi'
 import { acquireStreamPerformance, releaseStreamPerformance } from './streamPerformance'
 import { defaultSettings } from '../../renderer/context/userContext.defaults'
-import { addLaunchMark, extractQueueInfo, formatLaunchSummary, LaunchMark, nextStatePollDelayMs, QUEUE_REFRESH_MS, QueueInfo, summarizeLaunch } from '../../shared/streamLaunch'
+import { withTimeout } from './asyncTimeout'
+import { addLaunchMark, extractQueueInfo, formatLaunchSummary, isLaunchStuck, LaunchMark, nextStatePollDelayMs, QUEUE_REFRESH_MS, QueueInfo, summarizeLaunch } from '../../shared/streamLaunch'
 import { formatEndDetails } from '../../shared/streamEnd'
 
 const DEFAULT_REMOTE_PORT = 9002
+// Without an answer the launch would wait for ever
+const MSAL_TOKEN_TIMEOUT_MS = 20 * 1000
 
 function sessionStatus(error: unknown): number | undefined {
     const status = (error as { status?: number })?.status
@@ -37,6 +40,8 @@ interface streamSession {
     legacyLaunch?: boolean;
     queue?: QueueInfo;
     waitingTimesAt?: number;
+    // What the launch is doing and since when, to notice one that never moves on
+    watched?: { state: string, since: number };
 }
 
 export type StreamStateListener = (session: streamSession) => void
@@ -273,6 +278,25 @@ export default class StreamManager {
         }
     }
 
+    // Ends a launch that stays in the same state for too long. Returns true when it did.
+    failIfStuck(session: streamSession, state: string): boolean {
+        const now = Date.now()
+        if(session.watched?.state !== state){
+            session.watched = { state, since: now }
+            return false
+        }
+        if(!isLaunchStuck(state, now - session.watched.since)){
+            return false
+        }
+        this._application.log('StreamManager', 'launch '+session.id+' is stuck in '+state+'. Giving up.')
+        session.errorDetails = {
+            code: 'LaunchTimeout',
+            message: state,
+        }
+        this.setPlayerState(session, 'failed')
+        return true
+    }
+
     // Refresh the queue estimate (at most every QUEUE_REFRESH_MS) and push it to the renderer.
     refreshQueue(sessionId: string, stateResult: unknown){
         const session = this.getSession(sessionId)
@@ -330,6 +354,10 @@ export default class StreamManager {
                 }
                 currentSession.state = result.state
 
+                if(result.state !== 'Provisioned' && result.state !== 'Failed' && this.failIfStuck(currentSession, String(result.state))){
+                    return
+                }
+
                 if(result.state === 'Provisioned'){
                     this.setPlayerState(currentSession, 'started')
 
@@ -340,7 +368,7 @@ export default class StreamManager {
                 } else if(result.state === 'ReadyToConnect'){
                     // Do MSAL Auth
                     // @TODO: Refresh token if expired?
-                    this._application._authentication._msal.getMsalToken().then((msalToken) => {
+                    withTimeout(() => this._application._authentication._msal.getMsalToken(), MSAL_TOKEN_TIMEOUT_MS, 'getMsalToken').then((msalToken) => {
                         const activeSession = this.getSession(sessionId)
                         if(activeSession === undefined){
                             return
@@ -385,7 +413,7 @@ export default class StreamManager {
                 if(error.status === 404){
                     this._application.log('StreamManager', 'Session not found on server. Removing session...')
                     this.dropSession(sessionId)
-                } else {
+                } else if(!this.failIfStuck(activeSession, 'error')) {
                     this.monitorSession(sessionId)
                 }
             })

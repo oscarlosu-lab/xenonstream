@@ -498,6 +498,7 @@
             "allFriendsOffline": "Todos tus amigos están desconectados"
         },
         "streamWindow": {
+            "preparingPicture": "Preparando la imagen en la resolución elegida…",
             "pageTitle": "Streaming",
             "endStreamConfirmMessage": "¿Seguro que quieres finalizar el streaming?",
             "mouseHint": "Pulsa Cmd+Esc para liberar el ratón y mostrar la barra",
@@ -568,6 +569,8 @@
             "installerReadyLinux": "El instalador verificado está listo:"
         },
         "errors": {
+            "unexpected": "Algo ha salido mal",
+            "microphoneFailed": "No se ha podido usar el micrófono",
             "failedToRetrieveUserProfile": "Error: No se ha podido recuperar el perfil de usuario:",
             "repositoryNotFound": "No se ha encontrado la URL del repositorio en el archivo package.json.",
             "failedToRetrieveStreamingTokens": "Error: No se han podido recuperar los tokens de streaming:",
@@ -621,6 +624,13 @@
             "noGamesMatch": "Ningún juego coincide",
             "clearFilters": "Borrar filtros",
             "sortNewest": "Más recientes primero",
+            "sortName": "A–Z",
+            "sortLabel": "Ordenar",
+            "console": {
+                "label": "Consola",
+                "series": "Series X|S",
+                "one": "Xbox One"
+            },
             "ownership": {
                 "label": "Mostrar",
                 "all": "Todos los juegos",
@@ -669,6 +679,7 @@
             "kbmLong": "Compatible con ratón y teclado"
         },
         "hints": {
+            "clearSearch": "Borrar búsqueda",
             "select": "Seleccionar",
             "back": "Atrás",
             "search": "Buscar",
@@ -698,6 +709,9 @@
             "details": "Detalles del juego",
             "pin": "Fijar en Inicio",
             "unpin": "Quitar de Inicio",
+            "shortcut": "Crear acceso directo en el escritorio",
+            "shortcutDone": "Acceso directo creado",
+            "shortcutFailed": "No se pudo crear el acceso directo",
             "copyLaunch": "Copiar comando de inicio",
             "copied": "Copiado",
             "copyFailed": "No se pudo copiar",
@@ -727,6 +741,9 @@
             "title": "Tiempo de juego en la nube",
             "used": "{{hours}} h {{minutes}} min este mes",
             "usedOfLimit": "{{hours}} h {{minutes}} min de {{limit}} h este mes",
+            "left": "Quedan {{hours}} h {{minutes}} min de nube",
+            "leftLastMinute": "Queda menos de un minuto de nube",
+            "leftAccount": "Quedan {{hours}} h {{minutes}} min según Xbox ({{date}})",
             "warn": "Cerca de tu límite mensual",
             "over": "Límite mensual alcanzado",
             "description": "Se cuenta en este dispositivo desde que aparece la imagen del juego, así que no incluye la cola ni los anuncios previos. Es una estimación: Xbox lleva su propio recuento y es el que cuenta. El streaming desde tus consolas no se cuenta.",

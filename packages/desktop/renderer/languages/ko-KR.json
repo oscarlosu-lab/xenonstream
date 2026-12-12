@@ -498,6 +498,7 @@
             "allFriendsOffline": "모든 친구가 오프라인입니다"
         },
         "streamWindow": {
+            "preparingPicture": "선택한 해상도로 화면을 준비하는 중…",
             "pageTitle": "스트리밍",
             "endStreamConfirmMessage": "스트리밍을 종료하시겠습니까?",
             "mouseHint": "Cmd+Esc를 누르면 마우스가 해제되고 막대가 표시됩니다",
@@ -568,6 +569,8 @@
             "installerReadyLinux": "검증된 설치 프로그램이 준비되었습니다:"
         },
         "errors": {
+            "unexpected": "문제가 발생했습니다",
+            "microphoneFailed": "마이크를 사용할 수 없습니다",
             "failedToRetrieveUserProfile": "오류: 사용자 프로필을 가져오지 못했습니다:",
             "repositoryNotFound": "package.json 파일에서 리포지토리 URL을 찾을 수 없습니다.",
             "failedToRetrieveStreamingTokens": "오류: 스트리밍 토큰을 가져오지 못했습니다:",
@@ -621,6 +624,13 @@
             "noGamesMatch": "일치하는 게임이 없습니다",
             "clearFilters": "필터 지우기",
             "sortNewest": "최신순",
+            "sortName": "A–Z",
+            "sortLabel": "정렬",
+            "console": {
+                "label": "콘솔",
+                "series": "Series X|S",
+                "one": "Xbox One"
+            },
             "ownership": {
                 "label": "표시",
                 "all": "모든 게임",
@@ -669,6 +679,7 @@
             "kbmLong": "마우스 및 키보드 지원"
         },
         "hints": {
+            "clearSearch": "검색 지우기",
             "select": "선택",
             "back": "뒤로",
             "search": "검색",
@@ -698,6 +709,9 @@
             "details": "게임 정보",
             "pin": "홈에 고정",
             "unpin": "홈에서 고정 해제",
+            "shortcut": "바탕 화면에 바로 가기 만들기",
+            "shortcutDone": "바로 가기를 만들었습니다",
+            "shortcutFailed": "바로 가기를 만들지 못했습니다",
             "copyLaunch": "실행 명령 복사",
             "copied": "복사됨",
             "copyFailed": "복사하지 못했습니다",
@@ -727,6 +741,9 @@
             "title": "클라우드 플레이 시간",
             "used": "이번 달 {{hours}}시간 {{minutes}}분",
             "usedOfLimit": "이번 달 {{limit}}시간 중 {{hours}}시간 {{minutes}}분",
+            "left": "남은 클라우드 시간: {{hours}}시간 {{minutes}}분",
+            "leftLastMinute": "클라우드 시간이 1분도 남지 않았습니다",
+            "leftAccount": "Xbox 기준 {{hours}}시간 {{minutes}}분 남음 ({{date}})",
             "warn": "월간 한도에 가까워졌습니다",
             "over": "월간 한도에 도달했습니다",
             "description": "이 기기에서 게임 화면이 나타난 순간부터 계산하므로 대기열과 게임 전 광고는 포함되지 않습니다. 추정치입니다. Xbox는 자체적으로 집계하며 그 수치가 적용됩니다. 내 콘솔에서의 스트리밍은 집계되지 않습니다.",

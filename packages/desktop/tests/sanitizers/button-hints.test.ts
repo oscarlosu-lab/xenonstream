@@ -17,6 +17,14 @@ describe('Console-style button hints', () => {
         expect(hintsForRoute('/xcloud/library', 'view_menu').find((h) => h.label === 'jump')?.buttons).toEqual(['lt', 'rt'])
     })
 
+    test('holding Y to clear is only offered while there is a search', () => {
+        const hints = hintsForRoute('/xcloud/library', 'view_menu', true)
+        expect(hints.map((h) => h.label)).toEqual(['select', 'back', 'search', 'clearSearch', 'options', 'menu'])
+        const hint = hints.find((h) => h.label === 'clearSearch')
+        expect(hint).toEqual({ buttons: ['y'], label: 'clearSearch', hold: true })
+        expect(hintsForRoute('/home', 'view_menu', true).some((h) => h.label === 'clearSearch')).toBe(false)
+    })
+
     test('combo follows the chosen preset and disappears when disabled', () => {
         expect(menuComboHint('ls_rs')?.buttons).toEqual(['ls', 'rs'])
         expect(menuComboHint('view_menu')?.buttons).toEqual(['view', 'menu'])

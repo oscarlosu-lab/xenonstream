@@ -7,6 +7,7 @@ import Card from './card'
 import StreamDebug from './stream-debug'
 import StreamFpsOverlay from './stream-fps-overlay'
 import KbmLayer from './kbm-layer'
+import CloudTimeLeft from './cloudtimeleft'
 import Ipc from '../../lib/ipc'
 import AudioDeviceSelect from './audiodeviceselect'
 import TouchOverlay from './touchoverlay'
@@ -23,7 +24,7 @@ import { normalizeFramePacingMode } from '../../../lib/framePacer'
 import { normalizeHdrMode } from '../../../lib/videoHdr'
 import { useTranslation } from 'react-i18next'
 import { POINTER_IDLE_MS, shouldHidePointer } from '../../../shared/pointerVisibility'
-import { askConfirm, ASK_DIALOG_EVENT } from '../../lib/confirm'
+import { askConfirm, ASK_DIALOG_EVENT, showNotice } from '../../lib/confirm'
 
 // Top centre of the picture where the hint tells how to free the mouse (the bar was there): the middle 40% of the
 // width and the top 12% of the height. The position is an estimate, so this is more forgiving than the tab itself.
@@ -331,7 +332,11 @@ function StreamComponent({
             audioDevices.refresh()
         }).catch((error) => {
             if (isMountedRef.current) {
-                alert(`getUserMedia() error: ${error?.name || error}`)
+                void showNotice({
+                    message: t('errors.microphoneFailed'),
+                    detail: String(error?.name || error),
+                    closeLabel: t('updater.closeBtn'),
+                })
             }
         })
     }
@@ -583,6 +588,7 @@ function StreamComponent({
                 ) : null }
 
                 <KbmLayer xPlayer={ xPlayer } streamMenuOpen={ streamMenuOpen } />
+                <CloudTimeLeft xPlayer={ xPlayer } barVisible={ barVisible } />
 
                 <div id="component_streamcomponent_loader">
                     <Card className='padbottom'>

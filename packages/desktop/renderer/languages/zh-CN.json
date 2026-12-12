@@ -498,6 +498,7 @@
             "allFriendsOffline": "你的好友都不在线"
         },
         "streamWindow": {
+            "preparingPicture": "正在按所选分辨率准备画面…",
             "pageTitle": "串流",
             "endStreamConfirmMessage": "确定要结束本次串流吗？",
             "mouseHint": "按 Cmd+Esc 释放鼠标并显示工具栏",
@@ -568,6 +569,8 @@
             "installerReadyLinux": "已验证的安装包已就绪："
         },
         "errors": {
+            "unexpected": "出现问题",
+            "microphoneFailed": "无法使用麦克风",
             "failedToRetrieveUserProfile": "错误：获取用户资料失败：",
             "repositoryNotFound": "在 package.json 中未找到仓库地址。",
             "failedToRetrieveStreamingTokens": "错误：获取串流令牌失败：",
@@ -621,6 +624,13 @@
             "noGamesMatch": "没有匹配的游戏",
             "clearFilters": "清除筛选",
             "sortNewest": "最新优先",
+            "sortName": "A–Z",
+            "sortLabel": "排序",
+            "console": {
+                "label": "主机",
+                "series": "Series X|S",
+                "one": "Xbox One"
+            },
             "ownership": {
                 "label": "显示",
                 "all": "所有游戏",
@@ -669,6 +679,7 @@
             "kbmLong": "支持鼠标和键盘"
         },
         "hints": {
+            "clearSearch": "清除搜索",
             "select": "选择",
             "back": "返回",
             "search": "搜索",
@@ -698,6 +709,9 @@
             "details": "游戏详情",
             "pin": "固定到主页",
             "unpin": "从主页取消固定",
+            "shortcut": "创建桌面快捷方式",
+            "shortcutDone": "已创建快捷方式",
+            "shortcutFailed": "无法创建快捷方式",
             "copyLaunch": "复制启动命令",
             "copied": "已复制",
             "copyFailed": "无法复制",
@@ -727,6 +741,9 @@
             "title": "云游戏时长",
             "used": "本月 {{hours}} 小时 {{minutes}} 分钟",
             "usedOfLimit": "本月已用 {{hours}} 小时 {{minutes}} 分钟，共 {{limit}} 小时",
+            "left": "云游戏剩余时间：{{hours}} 小时 {{minutes}} 分钟",
+            "leftLastMinute": "云游戏剩余时间不足一分钟",
+            "leftAccount": "Xbox 显示剩余 {{hours}} 小时 {{minutes}} 分钟（{{date}}）",
             "warn": "即将达到每月上限",
             "over": "已达到每月上限",
             "description": "在本设备上从游戏画面出现时开始计时，因此不包括排队时间和游戏前的广告。这只是估算：Xbox 有自己的计时，以其为准。从你自己的主机串流不计入。",

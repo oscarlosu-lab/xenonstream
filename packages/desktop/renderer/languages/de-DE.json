@@ -498,6 +498,7 @@
             "allFriendsOffline": "Alle deine Freunde sind offline"
         },
         "streamWindow": {
+            "preparingPicture": "Bild wird in der gewählten Auflösung vorbereitet…",
             "pageTitle": "Streaming",
             "endStreamConfirmMessage": "Bist du sicher, dass du den Stream beenden willst?",
             "mouseHint": "Drücke Cmd+Esc, um die Maus freizugeben und die Leiste anzuzeigen",
@@ -568,6 +569,8 @@
             "installerReadyLinux": "Verifiziertes Installationsprogramm ist bereit:"
         },
         "errors": {
+            "unexpected": "Etwas ist schiefgelaufen",
+            "microphoneFailed": "Das Mikrofon konnte nicht verwendet werden",
             "failedToRetrieveUserProfile": "Fehler: Konnte Benutzerprofil nicht abrufen:",
             "repositoryNotFound": "Repository-URL nicht in package.json-Datei gefunden.",
             "failedToRetrieveStreamingTokens": "Fehler: Konnte keine Streaming-Token abrufen:",
@@ -621,6 +624,13 @@
             "noGamesMatch": "Keine passenden Spiele",
             "clearFilters": "Filter zurücksetzen",
             "sortNewest": "Neueste zuerst",
+            "sortName": "A–Z",
+            "sortLabel": "Sortieren",
+            "console": {
+                "label": "Konsole",
+                "series": "Series X|S",
+                "one": "Xbox One"
+            },
             "ownership": {
                 "label": "Anzeigen",
                 "all": "Alle Spiele",
@@ -669,6 +679,7 @@
             "kbmLong": "Unterstützt Maus und Tastatur"
         },
         "hints": {
+            "clearSearch": "Suche löschen",
             "select": "Auswählen",
             "back": "Zurück",
             "search": "Suchen",
@@ -698,6 +709,9 @@
             "details": "Spieldetails",
             "pin": "An Startseite anheften",
             "unpin": "Von Startseite lösen",
+            "shortcut": "Desktopverknüpfung erstellen",
+            "shortcutDone": "Verknüpfung erstellt",
+            "shortcutFailed": "Verknüpfung konnte nicht erstellt werden",
             "copyLaunch": "Startbefehl kopieren",
             "copied": "Kopiert",
             "copyFailed": "Kopieren fehlgeschlagen",
@@ -727,6 +741,9 @@
             "title": "Cloud-Spielzeit",
             "used": "{{hours}} Std. {{minutes}} Min. in diesem Monat",
             "usedOfLimit": "{{hours}} Std. {{minutes}} Min. von {{limit}} Std. in diesem Monat",
+            "left": "Noch {{hours}} Std. {{minutes}} Min. Cloudzeit",
+            "leftLastMinute": "Weniger als eine Minute Cloudzeit übrig",
+            "leftAccount": "Noch {{hours}} Std. {{minutes}} Min. laut Xbox ({{date}})",
             "warn": "Fast am Monatslimit",
             "over": "Monatslimit erreicht",
             "description": "Wird auf diesem Gerät ab dem ersten Spielbild gezählt, Warteschlange und Werbung vor dem Spiel zählen also nicht. Es ist eine Schätzung: Xbox führt eine eigene Zählung, und diese ist maßgeblich. Streaming von deinen eigenen Konsolen wird nicht gezählt.",

@@ -498,6 +498,7 @@
             "allFriendsOffline": "Semua teman Anda sedang offline"
         },
         "streamWindow": {
+            "preparingPicture": "Menyiapkan gambar dengan resolusi pilihan Anda…",
             "pageTitle": "Streaming",
             "endStreamConfirmMessage": "Yakin ingin mengakhiri stream Anda?",
             "mouseHint": "Tekan Cmd+Esc untuk melepas mouse dan menampilkan bilah",
@@ -568,6 +569,8 @@
             "installerReadyLinux": "Penginstal terverifikasi siap:"
         },
         "errors": {
+            "unexpected": "Terjadi kesalahan",
+            "microphoneFailed": "Mikrofon tidak dapat digunakan",
             "failedToRetrieveUserProfile": "Kesalahan: Gagal mengambil profil pengguna:",
             "repositoryNotFound": "URL repositori tidak ditemukan di file package.json.",
             "failedToRetrieveStreamingTokens": "Kesalahan: Gagal mengambil token streaming:",
@@ -621,6 +624,13 @@
             "noGamesMatch": "Tidak ada game yang cocok",
             "clearFilters": "Hapus filter",
             "sortNewest": "Terbaru dulu",
+            "sortName": "A–Z",
+            "sortLabel": "Urutkan",
+            "console": {
+                "label": "Konsol",
+                "series": "Series X|S",
+                "one": "Xbox One"
+            },
             "ownership": {
                 "label": "Tampilkan",
                 "all": "Semua game",
@@ -669,6 +679,7 @@
             "kbmLong": "Mendukung mouse dan keyboard"
         },
         "hints": {
+            "clearSearch": "Hapus pencarian",
             "select": "Pilih",
             "back": "Kembali",
             "search": "Cari",
@@ -698,6 +709,9 @@
             "details": "Detail game",
             "pin": "Sematkan ke Beranda",
             "unpin": "Lepas dari Beranda",
+            "shortcut": "Buat pintasan di desktop",
+            "shortcutDone": "Pintasan dibuat",
+            "shortcutFailed": "Gagal membuat pintasan",
             "copyLaunch": "Salin perintah peluncuran",
             "copied": "Disalin",
             "copyFailed": "Gagal menyalin",
@@ -727,6 +741,9 @@
             "title": "Waktu main di cloud",
             "used": "{{hours}} j {{minutes}} mnt bulan ini",
             "usedOfLimit": "{{hours}} j {{minutes}} mnt dari {{limit}} j bulan ini",
+            "left": "Sisa waktu cloud: {{hours}} j {{minutes}} mnt",
+            "leftLastMinute": "Sisa waktu cloud kurang dari satu menit",
+            "leftAccount": "Sisa {{hours}} j {{minutes}} mnt menurut Xbox ({{date}})",
             "warn": "Hampir mencapai batas bulanan",
             "over": "Batas bulanan tercapai",
             "description": "Dihitung di perangkat ini sejak gambar game muncul, jadi antrean dan iklan sebelum game tidak dihitung. Ini perkiraan: Xbox punya hitungannya sendiri, dan itulah yang berlaku. Streaming dari konsol Anda sendiri tidak dihitung.",

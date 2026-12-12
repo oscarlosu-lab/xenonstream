@@ -1,7 +1,7 @@
 import React from 'react'
 import { useRouter } from 'next/router'
 import { useTranslation } from 'react-i18next'
-import { ButtonHint, HintButton, hintsForRoute } from '../../../shared/buttonHints'
+import { ButtonHint, HintButton, hintsForRoute, SEARCH_FILLED_EVENT } from '../../../shared/buttonHints'
 import { GamepadMenuShortcutPreset } from '../../../shared/gamepadShortcut'
 
 const GLYPH_TEXT: Record<HintButton, string> = {
@@ -65,6 +65,13 @@ function ButtonHints({ preset, hidden = false }: Props) {
     const router = useRouter()
     const connected = useGamepadConnected()
     const visible = connected && !hidden
+    const [searchFilled, setSearchFilled] = React.useState(false)
+
+    React.useEffect(() => {
+        const onFilled = (event: Event) => setSearchFilled((event as CustomEvent<boolean>).detail === true)
+        window.addEventListener(SEARCH_FILLED_EVENT, onFilled)
+        return () => window.removeEventListener(SEARCH_FILLED_EVENT, onFilled)
+    }, [])
 
     React.useEffect(() => {
         if (typeof document === 'undefined') return
@@ -73,7 +80,7 @@ function ButtonHints({ preset, hidden = false }: Props) {
     }, [visible])
 
     if (!visible) return null
-    const hints = hintsForRoute(router.pathname, preset)
+    const hints = hintsForRoute(router.pathname, preset, searchFilled)
 
     return (
         <div className="component_buttonhints" role="note" aria-label="Controller buttons">

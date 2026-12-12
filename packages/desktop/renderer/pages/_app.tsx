@@ -12,12 +12,14 @@ import SystemMenuOverlay from '../components/ui/systemmenu'
 import TitleOptions from '../components/ui/game/titleoptions'
 import ButtonHints from '../components/ui/buttonhints'
 import AskDialogHost from '../components/ui/askdialog'
+import MainNotices from '../components/ui/mainnotices'
 import OnScreenKeyboardHost from '../components/ui/osk/host'
 import useGamepadNavigation from '../lib/use-gamepad-navigation'
 import { GamepadComboHoldDetector, clampMenuShortcutHoldMs, normalizeMenuShortcutPreset } from '../../shared/gamepadShortcut'
 import type { DeviceLogin } from '../../device-login'
-import { ASK_DIALOG_EVENT } from '../lib/confirm'
-import { STREAM_END_DIALOG_EVENT } from '../../shared/streamEnd'
+import { ASK_DIALOG_EVENT, showNotice } from '../lib/confirm'
+import { formatEndDetails, STREAM_END_DIALOG_EVENT } from '../../shared/streamEnd'
+import i18n from 'i18next'
 import '../lib/i18n'
 
 import { UserProvider, useSettings } from '../context/userContext'
@@ -109,6 +111,7 @@ function GamepadControllerShell({ children }: { children: React.ReactNode }) {
                 />
             ) : null}
             <AskDialogHost />
+            <MainNotices hold={isStreaming || !router.isReady} />
             {!isStreaming ? <OnScreenKeyboardHost mode={settings.ui_onscreen_keyboard} /> : null}
         </React.Fragment>
     )
@@ -199,11 +202,11 @@ export default function MyApp({ Component, pageProps }) {
 
         const errorHandler = function(event) {
             console.error('Unhandled rejection (promise: ', event.promise, ', reason: ', event.reason, ').')
-            if(event.reason && event.reason.status){
-                alert('HTTP Status: ' + event.reason.status + '\nPath:' + event.reason.url + '\n' + event.reason.body)
-            } else {
-                alert(event.reason)
-            }
+            void showNotice({
+                message: i18n.t('errors.unexpected'),
+                detail: formatEndDetails(event.reason),
+                closeLabel: i18n.t('updater.closeBtn'),
+            })
         }
         window.addEventListener('unhandledrejection', errorHandler)
 

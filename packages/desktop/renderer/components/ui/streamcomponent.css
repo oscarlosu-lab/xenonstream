@@ -136,6 +136,24 @@ div#component_streamcomponent_mousehint.hidden {
     opacity: 0;
 }
 
+/* Cloud play time left: with the toolbar, and for a moment on its own when it is about to run out */
+div.component_cloudtimeleft {
+    position: fixed;
+    inset-inline-start: 20px;
+    bottom: 20px;
+    z-index: 99;
+    padding: 8px 14px;
+    border-radius: 14px;
+    background: rgba(0, 0, 0, 0.6);
+    color: #fff;
+    font-size: 15px;
+    pointer-events: none;
+}
+
+div.component_cloudtimeleft_low {
+    background: rgba(150, 70, 0, 0.9);
+}
+
 div#component_streamcomponent_gamebar.hidden {
     opacity: 0;
     transform: translateY(-100%);
@@ -321,6 +339,12 @@ div#component_streamcomponent_loader {
     right: 0px;
     bottom: 0px;
     text-align: center;
+}
+
+/* Connected, but the server is still changing the picture to the chosen resolution: cover it. */
+div#component_streamcomponent_loader.preparing {
+    top: 0px;
+    background: #060a0d;
 }
 
 div#component_streamcomponent_loader.hidden {

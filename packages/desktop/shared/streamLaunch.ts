@@ -100,6 +100,33 @@ export function nextStatePollDelayMs(state: string | undefined, elapsedMs: numbe
     return SLOW_STATE_POLL_MS
 }
 
+// How long a launch may stay in one state before it counts as stuck. Far above anything seen on a working
+// launch, because a console that has to wake up also goes through here.
+export const PROVISIONING_STUCK_MS = 180_000
+export const LAUNCH_STUCK_MS = 60_000
+
+/**
+ * True when a launch has been in the same state (or failing to answer, state 'error') for too long.
+ * Waiting in the queue is never a fault: it can take as long as it takes.
+ */
+export function isLaunchStuck(state: string | undefined, inStateMs: number): boolean {
+    if (state === 'WaitingForResources') {
+        return false
+    }
+    return inStateMs >= (state === 'Provisioning' ? PROVISIONING_STUCK_MS : LAUNCH_STUCK_MS)
+}
+
+// ---- First picture ---------------------------------------------------------------------------
+
+// Cloud servers start at 1440p and restart the picture (about 3 s) when a lower resolution is asked for.
+const CLOUD_START_HEIGHT = 1440
+export const PICTURE_WAIT_LIMIT_MS = 6000
+
+/** True when the loading screen should stay up until the picture arrives in the resolution the user chose. */
+export function waitsForChosenPicture(streamType: string, height: number): boolean {
+    return streamType === 'cloud' && height > 0 && height < CLOUD_START_HEIGHT
+}
+
 // Delay before re-asking for an SDP/ICE answer that came back 204 (not ready yet).
 export function exchangeRetryDelayMs(attempt: number): number {
     return attempt < 4 ? 250 : 750

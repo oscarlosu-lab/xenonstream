@@ -22,6 +22,8 @@ import { applyRemoteOfferErrorHandling, applySystemUiSupport, clearSystemUiOverl
 import { applyLowLatencyReceivers, filterIceCandidates, followConsolePicture, logIceList, logSelectedIcePath, logStreamPath, waitForIceToSend } from '../../lib/streamPath'
 import { beginLaunch, earlyIceAllowed, legacyLaunchEnabled, markLaunch, recordEarlyIceFailure, reportLaunch, setMainLaunchMarks, watchFirstVideoFrame } from '../../lib/launchTiming'
 import { configureStreamResolution } from '../../lib/streamresolution'
+import { waitForPictureHeight } from '../../lib/pictureReady'
+import { waitsForChosenPicture } from '../../../shared/streamLaunch'
 import { CLARITY_SVG_FILTER_ID, getClaritySharpenKernel, getClarityVideoFilter } from '../../../lib/clarityBoost'
 import { clampSharpness, normalizeUpscalerMode, VideoSizeMode, WebGLVideoUpscaler } from '../../../lib/videoUpscaler'
 import { normalizeFramePacingMode, VideoFramePacer } from '../../../lib/framePacer'
@@ -261,6 +263,8 @@ function Stream() {
         let keepaliveInterval: ReturnType<typeof setInterval> | undefined
         let pathLogInterval: ReturnType<typeof setInterval> | undefined
         let stopFollowingPicture: (() => void) | undefined
+        let stopPictureWait: (() => void) | undefined
+        let pictureShown = false
         // Cloud play time counts from the first picture (queue and pre-roll ads are left out) until the stream ends.
         let stopCloudPlaytime: (() => void) | undefined
 
@@ -408,7 +412,7 @@ function Stream() {
                 xPlayer.setRemoteOffer(sdpResult.sdp)
 
                 // Send candidates once a usable set exists (full gathering after an early-ICE failure); prefer UDP with TCP fallback
-                waitForIceToSend(peer, () => xPlayer.getIceCandidates(), gatheringStartedAt, allowEarlyIce, iceSignal).then((iceSend) => {
+                return waitForIceToSend(peer, () => xPlayer.getIceCandidates(), gatheringStartedAt, allowEarlyIce, iceSignal).then((iceSend) => {
                     if(isUnmounting){
                         return
                     }
@@ -457,6 +461,8 @@ function Stream() {
                 return
             }
             console.log('CreateOffer error:', error)
+            endWith('startFailed', error)
+            xPlayer.close()
         })
 
         const connectionStateHandler = (event) => {
@@ -471,7 +477,19 @@ function Stream() {
                     markLaunch('connected')
                     connStatus.innerText = t('streamWindow.clientHasBeenDisconnected')
                     const loader = document.getElementById('component_streamcomponent_loader')
-                    if(loader !== null){
+                    const readVideo = () => xPlayer._videoComponent?._videoRender ?? document.querySelector<HTMLVideoElement>('#streamComponent video')
+                    if(loader !== null && !pictureShown && settings.video_enabled !== false && waitsForChosenPicture(streamType, settings.stream_resolution)){
+                        // The server restarts the picture to change its resolution: show that as loading, not as a frozen game.
+                        loader.className = 'preparing'
+                        connStatus.innerText = t('streamWindow.preparingPicture')
+                        stopPictureWait?.()
+                        stopPictureWait = waitForPictureHeight(readVideo, settings.stream_resolution, () => {
+                            stopPictureWait = undefined
+                            pictureShown = true
+                            loader.className = 'hidden'
+                            markLaunch('picture-ready')
+                        })
+                    } else if(loader !== null){
                         loader.className = 'hidden'
                     }
 
@@ -540,6 +558,8 @@ function Stream() {
                     connStatus.innerText = t('streamWindow.connectingToConsole')
 
                 } else if(event.state === 'closed') {
+                    stopPictureWait?.()
+                    stopPictureWait = undefined
                     // Client has been disconnected. Clean up timers and end the session on the server before returning home.
                     if(keepaliveInterval !== undefined){
                         clearInterval(keepaliveInterval)
@@ -574,6 +594,7 @@ function Stream() {
         return () => {
             isUnmounting = true
             iceSignal.cancelled = true
+            stopPictureWait?.()
             stopFrameWatch()
             peer?.removeEventListener?.('connectionstatechange', peerStateHandler)
             clearRecoveryTimer()

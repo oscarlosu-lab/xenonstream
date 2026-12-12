@@ -1,4 +1,4 @@
-import { app as ElectronApp, BrowserWindow, dialog, ipcMain, shell } from 'electron'
+import { app as ElectronApp, BrowserWindow, ipcMain, shell } from 'electron'
 import Store from 'electron-store'
 import { randomUUID } from 'crypto'
 import Debug from 'debug'
@@ -9,9 +9,12 @@ import { ensureMinimumVisibleSize } from './helpers/create-window'
 import { parseDevServerPort } from './helpers/devServerUrl'
 import { parseSafeExternalUrl } from './helpers/externalUrl'
 import { registerGyroHidPermissions } from './helpers/hidPermissions'
-import { formatInstanceWindowTitle, parseStartupFlags, resolveInstanceUserDataPath, StartupFlags } from './helpers/instanceProfile'
+import { formatInstanceWindowTitle, mergeFeatures, parseStartupFlags, resolveInstanceUserDataPath, StartupFlags } from './helpers/instanceProfile'
 import { setMainLanguage } from './helpers/i18n'
 import { serveAppDirectory } from './helpers/appProtocol'
+import { showAppNotice } from './helpers/notice'
+import { keepTvZoom } from './helpers/tvDisplay'
+import { formatEndDetails } from '../shared/streamEnd'
 import Authentication from './authentication'
 import Ipc from './ipc'
 import WebUI from './webui'
@@ -71,7 +74,8 @@ export default class Application {
             ElectronApp.commandLine.appendSwitch('disable-features', 'XboxUseGameControllerDataFetcherMac')
         }
         // Let WebRTC offer H.265 for receiving (and enable Linux VA-API/Wayland when on Linux)
-        ElectronApp.commandLine.appendSwitch('enable-features', enabledFeatures.join(','))
+        // appendSwitch replaces the value: what the user passes on the command line is kept
+        ElectronApp.commandLine.appendSwitch('enable-features', mergeFeatures(enabledFeatures, ElectronApp.commandLine.getSwitchValue('enable-features')))
         ElectronApp.commandLine.appendSwitch('enable-zero-copy')
 
         this.readStartupFlags()
@@ -311,12 +315,18 @@ export default class Application {
 
         }).catch((error) => {
             this.log('electron', __filename+'[authenticationCompleted()] Failed to retrieve user profile:', error)
-            dialog.showMessageBox({
-                message: this.t('errors.failedToRetrieveUserProfile') + JSON.stringify(error),
+            showAppNotice(this, {
                 type: 'error',
+                message: this.t('errors.failedToRetrieveUserProfile'),
+                detail: formatEndDetails(error),
+                closeLabel: this.t('updater.closeBtn'),
+            }).catch((failure) => {
+                this.log('electron', __filename+'[authenticationCompleted()] Could not show the message:', failure)
             })
         })
     }
+
+    _tvZoom: { refresh: () => void } | undefined
 
     openMainWindow(){
         this.log('electron', __filename+'[openMainWindow()] Creating new main window')
@@ -336,6 +346,7 @@ export default class Application {
             ...windowOptions,
         })
         registerGyroHidPermissions(this._mainWindow.webContents.session)
+        this._tvZoom = keepTvZoom(this._mainWindow, () => (this._store.get('settings', {}) as { ui_tv_mode?: boolean }).ui_tv_mode === true)
 
         // Prevent standalone Alt from opening/focusing the OS menu bar during gameplay
         this._mainWindow.setMenuBarVisibility(false)

@@ -38,6 +38,21 @@ export const GAMEPAD_FILTER_EVENT = 'xenonstream:gamepad-filter'
 export const GAMEPAD_SEARCH_SELECTOR = '[data-gamepad-search]'
 /** Pages ask the navigation hook to move the gamepad focus to an element (e.g. the first title after a filter change). */
 export const GAMEPAD_FOCUS_REQUEST_EVENT = 'xenonstream:gamepad-focus-request'
+/** Holding Y this long clears the search instead of opening it. */
+export const SEARCH_CLEAR_HOLD_MS = 600
+/** After clearing a search, how long to wait for the list to come back before giving up on moving the focus to it. */
+const GRID_RETURN_WAIT_MS = 3000
+
+export interface SearchHoldState { since: number, done: boolean }
+
+/** What a press of Y on a filled search box means so far: a tap on release, or a hold once (then nothing more). */
+export function readSearchHold(state: SearchHoldState, held: boolean, now: number): 'wait' | 'tap' | 'hold' | 'over' {
+    if (!held) return state.done ? 'over' : 'tap'
+    if (state.done || now - state.since < SEARCH_CLEAR_HOLD_MS) return 'wait'
+    state.done = true
+    return 'hold'
+}
+
 const TRIGGER_THRESHOLD = 0.5
 
 export interface GamepadNavigationOptions {
@@ -607,11 +622,38 @@ export default function useGamepadNavigation(
         }
 
         const menuTap: MenuTapState = { clean: false }
+        let searchHold: SearchHoldState | undefined
+        let gridWaitUntil = 0
+
+        function openSearch(searchBox: HTMLInputElement) {
+            focusElement(searchBox)
+            searchBox.select?.()
+            searchBox.dispatchEvent(new CustomEvent('xenonstream:gamepad-search-focus', { bubbles: true }))
+        }
+
+        // The list may not be there yet (a search without results): the focus waits for it instead of going elsewhere.
+        function clearSearch(searchBox: HTMLInputElement) {
+            clearSearchInput(searchBox)
+            gridWaitUntil = performance.now() + GRID_RETURN_WAIT_MS
+            returnToGrid()
+        }
+
+        function returnToGrid() {
+            if (gridWaitUntil === 0) return
+            const tile = findFocusableElements(document).find((el) => el.hasAttribute('data-gamepad-tile'))
+            if (tile) {
+                gridWaitUntil = 0
+                focusElement(tile)
+            } else if (performance.now() > gridWaitUntil) {
+                gridWaitUntil = 0
+            }
+        }
 
         function poll() {
             if (document.hidden || !document.hasFocus()) {
                 previous = undefined
                 menuTap.downAt = undefined
+                searchHold = undefined
                 return
             }
 
@@ -630,7 +672,8 @@ export default function useGamepadNavigation(
             }
 
             if (scroll) {
-                const container = findScrollContainer(document.activeElement)
+                // The text of a dialog is not where the focus is: it scrolls from any of its buttons
+                const container = getActiveModalScope(document)?.querySelector('[data-gamepad-scroll]') ?? findScrollContainer(document.activeElement)
                 container?.scrollBy({ left: scroll.dx, top: scroll.dy, behavior: 'auto' })
             }
 
@@ -648,7 +691,21 @@ export default function useGamepadNavigation(
 
             const firstPress = input !== previous
             previous = input
-            if (!input) return
+
+            if (searchHold) {
+                const searchBox = getActiveModalScope(document) ? null : document.querySelector<HTMLInputElement>(GAMEPAD_SEARCH_SELECTOR)
+                const action = readSearchHold(searchHold, input === 'details', now)
+                if (action !== 'wait' && action !== 'hold') searchHold = undefined
+                if (searchBox && action === 'hold') clearSearch(searchBox)
+                else if (searchBox && action === 'tap' && !input) openSearch(searchBox)
+                if (input === 'details') return
+            }
+
+            if (!input) {
+                returnToGrid()
+                return
+            }
+            if (firstPress) gridWaitUntil = 0
             userInteractedSinceRoute = true
 
             const singleShot = isSingleShot(input)
@@ -663,10 +720,7 @@ export default function useGamepadNavigation(
 
             if (input === 'back') {
                 if (current && current.matches(GAMEPAD_SEARCH_SELECTOR)) {
-                    clearSearchInput(current as HTMLInputElement)
-                    current.blur()
-                    const gridTarget = items.find((el) => el.hasAttribute('data-gamepad-tile')) ?? items.find((el) => el !== current)
-                    if (gridTarget) focusElement(gridTarget)
+                    clearSearch(current as HTMLInputElement)
                     return
                 }
                 if (current && isTextEntryElement(current)) {
@@ -698,11 +752,9 @@ export default function useGamepadNavigation(
             if (input === 'details') {
                 const searchBox = modalScope ? null : document.querySelector<HTMLInputElement>(GAMEPAD_SEARCH_SELECTOR)
                 if (searchBox && !searchBox.matches(':disabled')) {
-                    if (current !== searchBox) {
-                        focusElement(searchBox)
-                        searchBox.select?.()
-                        searchBox.dispatchEvent(new CustomEvent('xenonstream:gamepad-search-focus', { bubbles: true }))
-                    }
+                    // With a text in it, holding Y clears it: wait to see which of the two this press is.
+                    if (searchBox.value !== '') searchHold = { since: now, done: false }
+                    else openSearch(searchBox)
                     return
                 }
                 const card = current?.closest('.component_gametitle')

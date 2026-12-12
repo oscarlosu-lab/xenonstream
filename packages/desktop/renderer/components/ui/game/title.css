@@ -155,4 +155,5 @@ div.component_gametitle div.component_gametitle_infopage a {
 .component_titlebadge_owned { background: rgba(16, 124, 16, 0.92); border-color: rgba(134, 239, 172, 0.7); }
 .component_titlebadge_gamepass { background: rgba(14, 122, 13, 0.85); border-color: rgba(255, 255, 255, 0.35); }
 .component_titlebadge_free { background: rgba(8, 145, 178, 0.9); border-color: rgba(165, 243, 252, 0.7); }
-.component_titlebadge_series { background: rgba(0, 0, 0, 0.82); }
+.component_titlebadge_series,
+.component_titlebadge_one { background: rgba(0, 0, 0, 0.82); }

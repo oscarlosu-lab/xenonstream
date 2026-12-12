@@ -3,18 +3,30 @@ import { useTranslation } from 'react-i18next'
 import Button from './button'
 import { ASK_DIALOG_EVENT, registerAskHost, type AskRequest } from '../../lib/confirm'
 
-/** Shows the questions asked with `askConfirm` / `askText`. Works with the pad (A / B), the keyboard and the mouse. */
+// More than this at once is the same problem repeating
+const MAX_WAITING_NOTICES = 5
+
+/** Shows the questions asked with `askConfirm` / `askText` and the messages of `showNotice`. Works with the pad (A / B), the keyboard and the mouse. */
 function AskDialogHost() {
     const { t } = useTranslation()
     const [request, setRequest] = React.useState<AskRequest | undefined>(undefined)
     const [text, setText] = React.useState('')
     const pending = React.useRef<AskRequest | undefined>(undefined)
+    const waiting = React.useRef<AskRequest[]>([])
     const opener = React.useRef<HTMLElement | null>(null)
     const dialog = React.useRef<HTMLDivElement | null>(null)
 
     const finish = React.useCallback((answer: string | null) => {
         const current = pending.current
         if (!current) return
+        const following = waiting.current.shift()
+        if (following) {
+            pending.current = following
+            setText('')
+            setRequest(following)
+            current.resolve(answer)
+            return
+        }
         pending.current = undefined
         setRequest(undefined)
         const back = opener.current
@@ -25,8 +37,13 @@ function AskDialogHost() {
 
     React.useEffect(() => {
         const unregister = registerAskHost((next) => {
-            // One question at a time: a second one while the first is up counts as backing out.
+            // One at a time: a notice waits for its turn, a second question counts as backing out.
             if (pending.current) {
+                const repeated = [pending.current, ...waiting.current].some((entry) => entry.message === next.message && entry.detail === next.detail)
+                if (next.notice && !repeated && waiting.current.length < MAX_WAITING_NOTICES) {
+                    waiting.current.push(next)
+                    return
+                }
                 next.resolve(null)
                 return
             }
@@ -39,6 +56,7 @@ function AskDialogHost() {
             unregister()
             pending.current?.resolve(null)
             pending.current = undefined
+            waiting.current.splice(0).forEach((entry) => entry.resolve(null))
         }
     }, [])
 
@@ -46,8 +64,6 @@ function AskDialogHost() {
     React.useEffect(() => {
         if (!open) return undefined
         window.dispatchEvent(new CustomEvent(ASK_DIALOG_EVENT, { detail: true }))
-        dialog.current?.querySelector<HTMLElement>('[data-gamepad-initial-focus]')?.focus()
-
         // Captured on window so the stream behind never receives these keys. The browser still handles them here.
         const onKeyDown = (event: KeyboardEvent) => {
             const dialogs = document.querySelectorAll('[role="dialog"][aria-modal="true"]')
@@ -65,9 +81,17 @@ function AskDialogHost() {
         }
     }, [open, finish])
 
+    // Also when one notice follows another
+    React.useEffect(() => {
+        if (request) dialog.current?.querySelector<HTMLElement>('[data-gamepad-initial-focus]')?.focus()
+    }, [request])
+
     if (!request) return null
 
     const asksText = request.text !== undefined
+    const cancelLabel = request.cancelLabel ?? (request.notice ? undefined : t('osk.cancel'))
+    // A notice can appear while the user is pressing A: that press must not start anything.
+    const startsOnCancel = request.notice === true && cancelLabel !== undefined
     return (
         <div
             ref={ dialog }
@@ -80,6 +104,10 @@ function AskDialogHost() {
             <div className="component_titleoptions_panel">
                 <form onSubmit={ (event) => { event.preventDefault(); finish(text) } }>
                     <h2 id="component_askdialog_message">{ request.message }</h2>
+                    { request.detail ? (
+                        // The right stick scrolls it
+                        <div className="component_askdialog_detail" data-gamepad-scroll={ true }>{ request.detail }</div>
+                    ) : null }
                     { asksText ? (
                         <input
                             type="text"
@@ -93,15 +121,19 @@ function AskDialogHost() {
                     <Button
                         label={ request.confirmLabel }
                         className="btn-primary"
-                        initialFocus={ true }
+                        initialFocus={ !startsOnCancel }
+                        dataGamepadCancel={ cancelLabel === undefined }
                         onClick={ () => finish(text) }
                     />
-                    <Button
-                        label={ t('osk.cancel') }
-                        className="btn"
-                        dataGamepadCancel={ true }
-                        onClick={ () => finish(null) }
-                    />
+                    { cancelLabel !== undefined ? (
+                        <Button
+                            label={ cancelLabel }
+                            className="btn"
+                            initialFocus={ startsOnCancel }
+                            dataGamepadCancel={ true }
+                            onClick={ () => finish(null) }
+                        />
+                    ) : null }
                 </form>
             </div>
         </div>

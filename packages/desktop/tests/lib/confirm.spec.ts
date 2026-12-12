@@ -1,4 +1,4 @@
-import { askConfirm, askText, registerAskHost, type AskRequest } from '../../renderer/lib/confirm'
+import { askConfirm, askText, registerAskHost, showNotice, type AskRequest } from '../../renderer/lib/confirm'
 
 describe('in-app questions', () => {
     const asked: AskRequest[] = []
@@ -29,6 +29,20 @@ describe('in-app questions', () => {
         asked[1].resolve(null)
         await expect(named).resolves.toBe('New')
         await expect(left).resolves.toBeNull()
+    })
+
+    it('a notice with one button never confirms; with two it tells which', async () => {
+        const plain = showNotice({ message: 'Error', detail: 'HTTP 500', closeLabel: 'Close' })
+        const offer = showNotice({ message: 'New version', closeLabel: 'Later', confirmLabel: 'Install' })
+        const left = showNotice({ message: 'New version', closeLabel: 'Later', confirmLabel: 'Install' })
+        expect(asked[0]).toMatchObject({ notice: true, detail: 'HTTP 500', confirmLabel: 'Close', cancelLabel: undefined })
+        expect(asked[1]).toMatchObject({ notice: true, confirmLabel: 'Install', cancelLabel: 'Later' })
+        asked[0].resolve('')
+        asked[1].resolve('')
+        asked[2].resolve(null)
+        await expect(plain).resolves.toBe(false)
+        await expect(offer).resolves.toBe(true)
+        await expect(left).resolves.toBe(false)
     })
 
     it('an old dialog going away does not take the new one with it', async () => {

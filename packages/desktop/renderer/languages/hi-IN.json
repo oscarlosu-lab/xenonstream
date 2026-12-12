@@ -498,6 +498,7 @@
             "allFriendsOffline": "आपके सभी मित्र ऑफ़लाइन हैं"
         },
         "streamWindow": {
+            "preparingPicture": "आपके चुने हुए रिज़ॉल्यूशन में चित्र तैयार हो रहा है…",
             "pageTitle": "Streaming",
             "endStreamConfirmMessage": "क्या आप वाकई अपनी स्ट्रीम समाप्त करना चाहते हैं?",
             "mouseHint": "माउस को मुक्त करने और बार दिखाने के लिए Cmd+Esc दबाएँ",
@@ -568,6 +569,8 @@
             "installerReadyLinux": "सत्यापित इंस्टॉलर तैयार है:"
         },
         "errors": {
+            "unexpected": "कुछ गड़बड़ हो गई",
+            "microphoneFailed": "माइक्रोफ़ोन का उपयोग नहीं किया जा सका",
             "failedToRetrieveUserProfile": "त्रुटि: उपयोगकर्ता प्रोफ़ाइल प्राप्त नहीं हो सकी:",
             "repositoryNotFound": "package.json फ़ाइल में रिपॉज़िटरी URL नहीं मिला।",
             "failedToRetrieveStreamingTokens": "त्रुटि: स्ट्रीमिंग टोकन प्राप्त नहीं हो सके:",
@@ -621,6 +624,13 @@
             "noGamesMatch": "कोई गेम मेल नहीं खाता",
             "clearFilters": "फ़िल्टर साफ़ करें",
             "sortNewest": "नवीनतम पहले",
+            "sortName": "A–Z",
+            "sortLabel": "क्रम",
+            "console": {
+                "label": "कंसोल",
+                "series": "Series X|S",
+                "one": "Xbox One"
+            },
             "ownership": {
                 "label": "दिखाएँ",
                 "all": "सभी गेम",
@@ -669,6 +679,7 @@
             "kbmLong": "माउस और कीबोर्ड समर्थित"
         },
         "hints": {
+            "clearSearch": "खोज मिटाएँ",
             "select": "चुनें",
             "back": "वापस",
             "search": "खोजें",
@@ -698,6 +709,9 @@
             "details": "गेम विवरण",
             "pin": "होम पर पिन करें",
             "unpin": "होम से अनपिन करें",
+            "shortcut": "डेस्कटॉप शॉर्टकट बनाएं",
+            "shortcutDone": "शॉर्टकट बन गया",
+            "shortcutFailed": "शॉर्टकट नहीं बन सका",
             "copyLaunch": "लॉन्च कमांड कॉपी करें",
             "copied": "कॉपी हो गया",
             "copyFailed": "कॉपी नहीं हो सका",
@@ -727,6 +741,9 @@
             "title": "क्लाउड पर खेलने का समय",
             "used": "इस महीने {{hours}} घं {{minutes}} मि",
             "usedOfLimit": "इस महीने {{limit}} घं में से {{hours}} घं {{minutes}} मि",
+            "left": "क्लाउड समय शेष: {{hours}} घं {{minutes}} मि",
+            "leftLastMinute": "क्लाउड समय एक मिनट से कम शेष",
+            "leftAccount": "Xbox के अनुसार {{hours}} घं {{minutes}} मि शेष ({{date}})",
             "warn": "मासिक सीमा के करीब",
             "over": "मासिक सीमा पूरी हो गई",
             "description": "इस डिवाइस पर गेम की तस्वीर दिखने के समय से गिना जाता है, इसलिए कतार और गेम से पहले के विज्ञापन शामिल नहीं होते। यह एक अनुमान है: Xbox अपनी गिनती रखता है, और वही लागू होती है। आपके अपने कंसोल से स्ट्रीमिंग नहीं गिनी जाती।",

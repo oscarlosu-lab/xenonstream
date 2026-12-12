@@ -8,6 +8,8 @@ import gh from 'github-url-to-object'
 import pkg from '../../package.json'
 import i18n from 'i18next'
 import { parseSafeExternalUrl } from './externalUrl'
+import { showAppNotice } from './notice'
+import { plainReleaseNotes } from '../../shared/releaseNotes'
 import {
     findSha256SumsAsset,
     getLocalInstallerFileName,
@@ -91,7 +93,7 @@ export async function checkForUpdates(
         logger.log('updater', __filename + '[checkForUpdates()] Error while checking for updates:', error)
 
         if (!silent) {
-            showDialog(t('updater.unableToCheckForUpdates'), 'error')
+            showDialog(logger, t('updater.unableToCheckForUpdates'), 'error')
         }
     }
 
@@ -103,7 +105,7 @@ export async function checkForUpdates(
     } else {
         logger.log('updater', __filename + '[checkForUpdates()] Application is newest version. Current version:', electron.app.getVersion(), 'Newest version:', latestRelease.tag_name)
         if (!silent) {
-            showDialog(t('updater.alreadyOnLatestVersion') + electron.app.getVersion() + '. ' + t('updater.newestVersion') + ' ' + latestRelease.tag_name)
+            showDialog(logger, t('updater.alreadyOnLatestVersion') + electron.app.getVersion() + '. ' + t('updater.newestVersion') + ' ' + latestRelease.tag_name)
         }
     }
 }
@@ -132,16 +134,14 @@ async function downloadVerifyAndInstall(release: GithubReleaseObject, logger): P
 
     if (!asset || !sumsAsset) {
         const safeReleaseUrl = parseSafeExternalUrl(release.html_url)
-        const { response } = await electron.dialog.showMessageBox({
-            title: electron.app.getName(),
+        const download = await showAppNotice(logger, {
             type: 'warning',
             message: t('updater.newReleaseAvailable'),
             detail: `${release.tag_name}\n${t('updater.unableToCheckForUpdates')}`,
-            buttons: safeReleaseUrl ? [t('updater.downloadBtn'), t('updater.laterBtn')] : [t('updater.closeBtn')],
-            defaultId: 0,
-            cancelId: safeReleaseUrl ? 1 : 0,
+            confirmLabel: safeReleaseUrl ? t('updater.downloadBtn') : undefined,
+            closeLabel: safeReleaseUrl ? t('updater.laterBtn') : t('updater.closeBtn'),
         })
-        if (response === 0 && safeReleaseUrl) {
+        if (download && safeReleaseUrl) {
             await electron.shell.openExternal(safeReleaseUrl)
         }
         return
@@ -166,6 +166,7 @@ async function downloadVerifyAndInstall(release: GithubReleaseObject, logger): P
             await fs.promises.rm(tempDir, { recursive: true, force: true }).catch(() => {})
             logger?.log?.('updater', 'SHA-256 verification failed:', verification)
             showDialog(
+                logger,
                 `${t('updater.integrityFailed')}\nExpected: ${verification.expected ?? 'missing'}\nActual: ${verification.actual}`,
                 'error',
             )
@@ -184,39 +185,34 @@ async function downloadVerifyAndInstall(release: GithubReleaseObject, logger): P
                 await fs.promises.chmod(installerPath, 0o755)
             }
             electron.shell.showItemInFolder(installerPath)
-            showDialog(`${t('updater.installerReadyLinux')}\n${installerPath}\nSHA-256: ${verification.actual}`)
+            showDialog(logger, `${t('updater.installerReadyLinux')}\n${installerPath}\nSHA-256: ${verification.actual}`)
         }
     } catch (error) {
         await fs.promises.rm(tempDir, { recursive: true, force: true }).catch(() => {})
         logger?.log?.('updater', 'Update download/install failed:', error)
-        showDialog(t('updater.unableToCheckForUpdates'), 'error')
+        showDialog(logger, t('updater.unableToCheckForUpdates'), 'error')
     }
 }
 
 export async function showUpdateDialog(release: GithubReleaseObject, logger?: any) {
-    const { response } = await electron.dialog.showMessageBox({
-        title: electron.app.getName(),
-        type: 'info',
+    const install = await showAppNotice(logger, {
         message: t('updater.newReleaseAvailable'),
-        detail: `${t('updater.installedVersion')} ${electron.app.getVersion()}\n${t('updater.latestVersion')} ${release.tag_name}\n\n${release.body || ''}`.trim(),
-        buttons: [t('updater.installNowBtn'), t('updater.laterBtn')],
-        defaultId: 0,
-        cancelId: 1,
+        detail: `${t('updater.installedVersion')} ${electron.app.getVersion()}\n${t('updater.latestVersion')} ${release.tag_name}\n\n${plainReleaseNotes(release.body || '')}`.trim(),
+        confirmLabel: t('updater.installNowBtn'),
+        closeLabel: t('updater.laterBtn'),
     })
 
-    if (response === 0) {
+    if (install) {
         await downloadVerifyAndInstall(release, logger)
     }
 }
 
-const showDialog = (detail: string, type: 'none' | 'info' | 'error' | 'question' | 'warning' = 'info') => {
-    void electron.dialog.showMessageBox({
-        title: electron.app.getName(),
-        message: t('updater.updateChecker'),
-        buttons: [t('updater.closeBtn')],
-        defaultId: 0,
-        cancelId: 0,
+// `logger` is the application, which owns the window that shows the message.
+function showDialog(logger: unknown, detail: string, type: 'info' | 'error' = 'info') {
+    showAppNotice(logger, {
         type,
+        message: t('updater.updateChecker'),
         detail,
-    })
+        closeLabel: t('updater.closeBtn'),
+    }).catch((error) => console.error(error))
 }

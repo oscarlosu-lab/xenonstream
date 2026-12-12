@@ -498,6 +498,7 @@
             "allFriendsOffline": "Tous vos amis sont hors ligne"
         },
         "streamWindow": {
+            "preparingPicture": "Préparation de l’image dans la résolution choisie…",
             "pageTitle": "Streaming",
             "endStreamConfirmMessage": "Voulez-vous vraiment mettre fin au streaming ?",
             "mouseHint": "Appuyez sur Cmd+Échap pour libérer la souris et afficher la barre",
@@ -568,6 +569,8 @@
             "installerReadyLinux": "L'installateur vérifié est prêt :"
         },
         "errors": {
+            "unexpected": "Une erreur s’est produite",
+            "microphoneFailed": "Impossible d’utiliser le microphone",
             "failedToRetrieveUserProfile": "Erreur : impossible de récupérer le profil utilisateur :",
             "repositoryNotFound": "URL du dépôt introuvable dans le fichier package.json.",
             "failedToRetrieveStreamingTokens": "Erreur : impossible de récupérer les jetons de streaming :",
@@ -621,6 +624,13 @@
             "noGamesMatch": "Aucun jeu ne correspond",
             "clearFilters": "Effacer les filtres",
             "sortNewest": "Plus récents d’abord",
+            "sortName": "A–Z",
+            "sortLabel": "Trier",
+            "console": {
+                "label": "Console",
+                "series": "Series X|S",
+                "one": "Xbox One"
+            },
             "ownership": {
                 "label": "Afficher",
                 "all": "Tous les jeux",
@@ -669,6 +679,7 @@
             "kbmLong": "Compatible souris et clavier"
         },
         "hints": {
+            "clearSearch": "Effacer la recherche",
             "select": "Sélectionner",
             "back": "Retour",
             "search": "Rechercher",
@@ -698,6 +709,9 @@
             "details": "Détails du jeu",
             "pin": "Épingler à l'accueil",
             "unpin": "Retirer de l'accueil",
+            "shortcut": "Créer un raccourci sur le bureau",
+            "shortcutDone": "Raccourci créé",
+            "shortcutFailed": "Impossible de créer le raccourci",
             "copyLaunch": "Copier la commande de lancement",
             "copied": "Copié",
             "copyFailed": "Échec de la copie",
@@ -727,6 +741,9 @@
             "title": "Temps de jeu dans le cloud",
             "used": "{{hours}} h {{minutes}} min ce mois-ci",
             "usedOfLimit": "{{hours}} h {{minutes}} min sur {{limit}} h ce mois-ci",
+            "left": "Temps de cloud restant : {{hours}} h {{minutes}} min",
+            "leftLastMinute": "Moins d’une minute de cloud restante",
+            "leftAccount": "{{hours}} h {{minutes}} min restantes selon Xbox ({{date}})",
             "warn": "Proche de votre limite mensuelle",
             "over": "Limite mensuelle atteinte",
             "description": "Compté sur cet appareil dès que l'image du jeu apparaît : la file d'attente et les publicités avant le jeu ne sont donc pas incluses. C'est une estimation : Xbox tient son propre décompte, et c'est celui-ci qui s'applique. Le streaming depuis vos propres consoles n'est pas compté.",

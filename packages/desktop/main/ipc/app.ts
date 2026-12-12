@@ -2,7 +2,9 @@ import IpcBase from './base'
 import { BrowserWindow, session } from 'electron'
 import electron from 'electron'
 import { isSteamSession, STEAM_KEYBOARD_URL } from '../helpers/onScreenKeyboard'
-import { buildLaunchCommand } from '../helpers/instanceProfile'
+import { buildLaunchCommand, LaunchEnvironment } from '../helpers/instanceProfile'
+import { canCreateShortcut, createDesktopShortcut } from '../helpers/desktopShortcut'
+import { noticeAnswered, noticeReceived } from '../helpers/notice'
 
 interface setForceRegionIpArgs {
     ip:string;
@@ -46,6 +48,16 @@ export default class IpcApp extends IpcBase {
         })
         win.loadURL(url)
         return true
+    }
+
+    noticeReceived(args:{ id:string }){
+        noticeReceived(args?.id)
+        return Promise.resolve(true)
+    }
+
+    noticeAnswered(args:{ id:string, confirmed:boolean }){
+        noticeAnswered(args?.id, args?.confirmed)
+        return Promise.resolve(true)
     }
 
     openGpuInfo(){
@@ -205,13 +217,30 @@ export default class IpcApp extends IpcBase {
         })
     }
 
-    copyLaunchCommand({ titleId }: { titleId?: string } = {}){
-        const command = buildLaunchCommand(titleId, {
+    launchEnvironment(): LaunchEnvironment {
+        return {
             platform: process.platform,
             execPath: process.execPath,
             env: process.env,
             profile: this._application.getStartupFlags().profile,
-        })
+        }
+    }
+
+    canCreateShortcut(){
+        return Promise.resolve(canCreateShortcut(process.platform, process.env))
+    }
+
+    createShortcut({ titleId, name }: { titleId?: string; name?: string } = {}){
+        try {
+            return Promise.resolve(createDesktopShortcut(titleId, name, this.launchEnvironment()))
+        } catch(error) {
+            this._application.log('Ipc:App', 'Could not create the desktop shortcut:', error)
+            return Promise.resolve(false)
+        }
+    }
+
+    copyLaunchCommand({ titleId }: { titleId?: string } = {}){
+        const command = buildLaunchCommand(titleId, this.launchEnvironment())
         if(command !== ''){
             electron.clipboard.writeText(command)
         }
