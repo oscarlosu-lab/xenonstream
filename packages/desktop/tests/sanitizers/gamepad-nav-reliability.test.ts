@@ -1,5 +1,6 @@
 import {
     INITIAL_FOCUS_RETRY_WINDOW_MS,
+    ignoresCarriedInput,
     isTextEntryElement,
     readScrollStick,
     shouldRetryInitialFocus,
@@ -60,5 +61,19 @@ describe('Gamepad navigation reliability helpers', () => {
         expect(shouldRetryInitialFocus(100, 5, false, false)).toBe(false)
         expect(shouldRetryInitialFocus(100, 0, true, false)).toBe(false)
         expect(shouldRetryInitialFocus(100, 0, false, true)).toBe(false)
+    })
+})
+
+describe('input still held from the previous screen', () => {
+    it('never lets a held button act on the new screen', () => {
+        expect(ignoresCarriedInput('activate', false)).toBe(true)
+        expect(ignoresCarriedInput('back', false)).toBe(true)
+        expect(ignoresCarriedInput('page_next', true)).toBe(true)
+    })
+
+    it('keeps a held direction moving, except over a game', () => {
+        expect(ignoresCarriedInput('down', false)).toBe(false)
+        expect(ignoresCarriedInput('down', true)).toBe(true)
+        expect(ignoresCarriedInput(undefined, true)).toBe(false)
     })
 })

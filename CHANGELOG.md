@@ -25,8 +25,9 @@
 - **In-App Questions (`lib/confirm.ts`, `components/ui/askdialog.tsx`)**: End stream, quit, log out, power off and reset now ask inside the app instead of in a desktop dialog, so a controller can answer (`A` / `B`). `B` also offers to leave while a stream is still loading or queued. Renaming a keyboard preset works again.
 - **Stream Toolbar**: Stays on one line at 1280 px wide (Steam Deck) instead of wrapping over the game.
 - **Native HDR**: The picture is no longer almost black; the HDR canvas now gets gamma-encoded values, as it expects.
+- **Held Buttons**: A button still held when the screen changes no longer acts on the new one. Confirming "End stream" with `A` could start the first game on Home.
 - **Page Reload**: Reloading a page (`F5`) no longer leaves the window blank.
-- **Fixes**: Long labels in Settings wrap instead of overflowing in narrow windows (Arabic included); remaining English strings translated; new strings in all 16 languages. Electron `45.6.1` (**379 automated tests**: 53 Jest suites / 372 tests + 7 xCloud tests).
+- **Fixes**: Long labels in Settings wrap instead of overflowing in narrow windows (Arabic included); remaining English strings translated; new strings in all 16 languages. Electron `45.6.1` (**381 automated tests**: 53 Jest suites / 374 tests + 7 xCloud tests).
 
 ## v1.3.0 (2026-12-10) — Library Categories, Playable Filter & Name Search
 - **Category Filter (`shared/catalogFilters.ts`, `components/xcloud/catalogFilterBar.tsx`)**: The xCloud library now shows an "All" chip plus the catalog's own categories, sorted by title count, with empty ones hidden. Cycle them with `LT` / `RT` on a gamepad. The strip scrolls without a visible scrollbar, fades at its end edge (mirrored in RTL) and wraps onto its own line in narrow windows.

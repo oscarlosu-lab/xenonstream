@@ -45,8 +45,20 @@ export interface GamepadNavigationOptions {
     onBack?: () => void
     menuShortcutPreset?: GamepadMenuShortcutPreset
     suppressAutoFocus?: boolean
-    /** Buttons already down when navigation turns on do nothing until they are let go. */
+    /** Directions already held when navigation turns on do nothing until they are let go. Buttons never do. */
     ignoreHeldInput?: boolean
+}
+
+function isSingleShot(input: NavigationInput): boolean {
+    return input !== 'up' && input !== 'down' && input !== 'left' && input !== 'right'
+}
+
+/**
+ * True while an input that was already down when navigation (re)started must be ignored. The press that
+ * opened a screen is often still held when the next one appears: it must not act there too.
+ */
+export function ignoresCarriedInput(input: NavigationInput | undefined, ignoreDirections: boolean): boolean {
+    return input !== undefined && (ignoreDirections || isSingleShot(input))
 }
 
 const FOCUSABLE_SELECTOR = 'a[href], button, input, select, textarea, [tabindex]'
@@ -458,7 +470,7 @@ export default function useGamepadNavigation(
         }
 
         let previous: NavigationInput | undefined
-        let waitForRelease = ignoreHeldInput
+        let waitForRelease = true
         let nextRepeat = 0
         let marked: HTMLElement | undefined
         let pendingRaf = 0
@@ -630,7 +642,7 @@ export default function useGamepadNavigation(
             }
 
             if (waitForRelease) {
-                if (input) return
+                if (ignoresCarriedInput(input, ignoreHeldInput)) return
                 waitForRelease = false
             }
 
@@ -639,7 +651,7 @@ export default function useGamepadNavigation(
             if (!input) return
             userInteractedSinceRoute = true
 
-            const singleShot = input === 'activate' || input === 'back' || input === 'details' || input === 'page_prev' || input === 'page_next' || input === 'filter_prev' || input === 'filter_next'
+            const singleShot = isSingleShot(input)
             if (!firstPress && (singleShot || now < nextRepeat)) {
                 return
             }
