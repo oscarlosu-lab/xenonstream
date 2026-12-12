@@ -1,3 +1,4 @@
+import InputChannel from 'xbox-xcloud-player/dist/Channel/Input'
 import CompactGamepadDriver, { clampVibrationStrength } from '../../renderer/lib/gamepaddriver'
 import { applyButtonRemap, sanitizeButtonRemap } from '../../shared/gamepadRemap'
 
@@ -11,7 +12,7 @@ describe('CompactGamepadDriver sanitizers', () => {
         jest.restoreAllMocks()
     })
 
-    test('stop() cancels the 60Hz run loop and active-gamepad polling interval leaving 0 timers', () => {
+    test('stop() cancels the active-gamepad polling interval leaving 0 timers', () => {
         const origWindow = (global as any).window
         const origNavigator = (global as any).navigator
         const addListener = jest.fn()
@@ -29,6 +30,7 @@ describe('CompactGamepadDriver sanitizers', () => {
         driver.setApplication({
             getChannelProcessor: () => ({
                 _inputFps: { count: jest.fn() },
+                getGamepadQueue: jest.fn(() => []),
                 queueGamepadStates: jest.fn(),
                 sendGamepadAdded: jest.fn(),
                 sendGamepadRemoved: jest.fn(),
@@ -45,6 +47,50 @@ describe('CompactGamepadDriver sanitizers', () => {
         expect(removeListener).toHaveBeenCalledWith('keydown', expect.any(Function))
         expect(removeListener).toHaveBeenCalledWith('keyup', expect.any(Function))
 
+        Object.defineProperty(global, 'window', { configurable: true, value: origWindow })
+        Object.defineProperty(global, 'navigator', { configurable: true, value: origNavigator })
+    })
+
+    test('run() reads the controller when the channel is about to send, once per packet, until stop()', () => {
+        const origWindow = (global as any).window
+        const origNavigator = (global as any).navigator
+        const buttons = Array.from({ length: 17 }, () => ({ pressed: false, value: 0 }))
+        Object.defineProperty(global, 'window', { configurable: true, value: { addEventListener: jest.fn(), removeEventListener: jest.fn() } })
+        Object.defineProperty(global, 'navigator', {
+            configurable: true,
+            value: { getGamepads: jest.fn(() => [{ id: 'Pad', connected: true, mapping: 'standard', buttons, axes: [0, 0, 0, 0] }]) },
+        })
+
+        // The real channel: the test must notice if a library update stops calling getGamepadQueue()
+        const sent: any[][] = []
+        const driver = new CompactGamepadDriver()
+        const client: any = { _config: { input_legacykeyboard: false, input_touch: false }, _inputDriver: driver }
+        const input: any = new InputChannel('input', client)
+        input.send = jest.fn()
+        driver.setApplication({ getChannelProcessor: () => input } as any)
+        input.start()
+        const takeQueue = input.getGamepadQueue
+        input.getGamepadQueue = (size?: number) => {
+            const frames = takeQueue(size)
+            sent.push([...frames])
+            return frames
+        }
+
+        jest.advanceTimersByTime(16)
+        buttons[0].value = 1
+        jest.advanceTimersByTime(16)
+        expect(sent.map((frames) => frames.map((frame) => frame.A))).toEqual([[0], [1]])
+
+        // A second start of the same channel must not read twice per packet
+        driver.run()
+        jest.advanceTimersByTime(16)
+        expect(sent[2]).toHaveLength(1)
+
+        driver.stop()
+        jest.advanceTimersByTime(16)
+        expect(sent[3]).toHaveLength(0)
+
+        clearInterval(input._inputInterval)
         Object.defineProperty(global, 'window', { configurable: true, value: origWindow })
         Object.defineProperty(global, 'navigator', { configurable: true, value: origNavigator })
     })

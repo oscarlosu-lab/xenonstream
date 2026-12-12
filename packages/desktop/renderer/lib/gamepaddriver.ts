@@ -51,7 +51,7 @@ export async function testGamepadVibration(strength: number): Promise<boolean> {
 export default class CompactGamepadDriver extends GamepadDriver {
 
     _vibrationIntervals = {}
-    _runTimeout: ReturnType<typeof setTimeout>
+    _stopped = false
     localCoopEnabled = false
     _buttonRemap: GamepadButtonMap = {}
     _vibrationStrength = 100
@@ -125,6 +125,7 @@ export default class CompactGamepadDriver extends GamepadDriver {
 
     start(){
         this._running = true
+        this._stopped = false
         if (this._gyroConfig.mode !== 'off') {
             if (!this._gyroService) {
                 this._gyroService = new GyroInputService()
@@ -161,26 +162,38 @@ export default class CompactGamepadDriver extends GamepadDriver {
         window.addEventListener('keyup', this._upFunc)
     }
 
-    // Same as the library run(), but keeps the timer so that stop() can end the loop. The library
-    // version reschedules itself forever, so every closed stream left a loop running.
+    // The library reads the controller on a timer of its own (about 60 Hz) and the input channel sends what was
+    // read on another (16 ms). They are never in step, so a button waited twice: 17 ms on average, up to 34.
+    // Read when the channel is about to send instead: 8 ms on average, with the same number of packets.
     run(){
-        const states = this.requestStates()
-        if(states[0] !== undefined && this._nexusOverrideN === true){
-            states[0].Nexus = 1
-        }
+        this._stopped = false
         const input = this._application?.getChannelProcessor('input')
-        input?._inputFps.count()
-        input?.queueGamepadStates(states)
-        this._runTimeout = setTimeout(() => this.run(), 1000 / 60)
+        if(input === undefined || input._readsOnSend === true){
+            return
+        }
+        input._readsOnSend = true
+
+        const takeQueue = input.getGamepadQueue.bind(input)
+        input.getGamepadQueue = (size?: number) => {
+            if(this._stopped === false){
+                const states = this.requestStates()
+                if(states[0] !== undefined && this._nexusOverrideN === true){
+                    states[0].Nexus = 1
+                }
+                input._inputFps.count()
+                input.queueGamepadStates(states)
+            }
+            return takeQueue(size)
+        }
     }
 
     stop(){
         this._running = false
+        this._stopped = true
         this._gyroService?.stop()
         this._gyroService = null
         this._gyroProcessor.reset()
         super.stop()
-        clearTimeout(this._runTimeout)
         for(const index in this._vibrationIntervals){
             clearInterval(this._vibrationIntervals[index])
         }
