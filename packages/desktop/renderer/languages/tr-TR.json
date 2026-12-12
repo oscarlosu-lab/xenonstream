@@ -698,6 +698,9 @@
             "details": "Oyun ayrıntıları",
             "pin": "Ana sayfaya sabitle",
             "unpin": "Ana sayfadan kaldır",
+            "copyLaunch": "Başlatma komutunu kopyala",
+            "copied": "Kopyalandı",
+            "copyFailed": "Kopyalanamadı",
             "close": "Kapat"
         },
         "profile": {
@@ -748,7 +751,10 @@
             "jitter": "Dalgalanma",
             "loss": "Paket kaybı",
             "bitrate": "Bit hızı",
-            "audioDelay": "Ses gecikmesi"
+            "audioDelay": "Ses gecikmesi",
+            "gpuDecoding": "Ekran kartıyla video kod çözme",
+            "available": "Kullanılabilir",
+            "unavailable": "Kullanılamıyor"
         }
     }
 }

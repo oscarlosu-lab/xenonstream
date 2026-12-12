@@ -175,8 +175,16 @@ export function setupBrowserEnv(): BrowserEnvHandle {
         }),
     }
 
+    const rootClasses = new Set<string>()
     const mockDocument: any = {
         body: { requestFullscreen: jest.fn(() => Promise.resolve()) },
+        documentElement: {
+            classList: {
+                names: rootClasses,
+                toggle: (name: string, on: boolean) => { if (on) rootClasses.add(name); else rootClasses.delete(name) },
+                remove: (name: string) => { rootClasses.delete(name) },
+            },
+        },
         createElement: jest.fn((tagName: string) => {
             const el = createMockElement('', tagName, elementsById)
             if (tagName === 'video') {

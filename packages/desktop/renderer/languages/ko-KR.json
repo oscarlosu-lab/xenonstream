@@ -698,6 +698,9 @@
             "details": "게임 정보",
             "pin": "홈에 고정",
             "unpin": "홈에서 고정 해제",
+            "copyLaunch": "실행 명령 복사",
+            "copied": "복사됨",
+            "copyFailed": "복사하지 못했습니다",
             "close": "닫기"
         },
         "profile": {
@@ -748,7 +751,10 @@
             "jitter": "지터",
             "loss": "패킷 손실",
             "bitrate": "비트 전송률",
-            "audioDelay": "오디오 지연"
+            "audioDelay": "오디오 지연",
+            "gpuDecoding": "그래픽 카드 비디오 디코딩",
+            "available": "사용 가능",
+            "unavailable": "사용 불가"
         }
     }
 }

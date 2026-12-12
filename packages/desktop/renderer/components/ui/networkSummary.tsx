@@ -1,6 +1,7 @@
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 import type { SharedStreamStatsSnapshot } from '../../lib/streamStats'
+import { gpuVideoDecoding } from '../../lib/decoderInfo'
 import { averageNetwork, NetworkRating, NetworkSample, rateNetwork } from '../../../shared/networkTest'
 
 export const RATING_COLOR: Record<NetworkRating, string> = { good: '#4ade80', fair: '#ff9f1a', poor: '#ff6b6b' }
@@ -27,6 +28,19 @@ function NetworkSummary({ snapshot }: { snapshot?: SharedStreamStatsSnapshot }) 
         }].slice(-HISTORY))
     }, [snapshot])
 
+    const [gpuDecoding, setGpuDecoding] = React.useState<boolean | null>(null)
+    const codec = snapshot?.hud.codec ?? ''
+    const width = snapshot?.hud.width ?? 0
+    const height = snapshot?.hud.height ?? 0
+    const reported = (snapshot?.video as { powerEfficientDecoder?: boolean } | undefined)?.powerEfficientDecoder
+    React.useEffect(() => {
+        let current = true
+        gpuVideoDecoding({ powerEfficientDecoder: reported }, codec, width, height).then((result) => {
+            if (current) setGpuDecoding(result)
+        })
+        return () => { current = false }
+    }, [reported, codec, width, height])
+
     const average = averageNetwork(samples)
     const rating = rateNetwork(average)
     const show = (value: number | null, digits: number, unit: string) => value === null ? '--' : value.toFixed(digits) + unit
@@ -43,6 +57,7 @@ function NetworkSummary({ snapshot }: { snapshot?: SharedStreamStatsSnapshot }) 
                 <span>{ t('networkTest.loss') } <bdi>{ show(average.lossPercent, 1, ' %') }</bdi></span>
                 <span>{ t('networkTest.bitrate') } <bdi>{ show(average.bitrateMbps, 1, ' Mbps') }</bdi></span>
                 <span>{ t('networkTest.audioDelay') } <bdi>{ show(average.audioDelayMs, 0, ' ms') }</bdi></span>
+                <span>{ t('networkTest.gpuDecoding') } <bdi>{ gpuDecoding === null ? '--' : t(gpuDecoding ? 'networkTest.available' : 'networkTest.unavailable') }</bdi></span>
             </div>
         </div>
     )

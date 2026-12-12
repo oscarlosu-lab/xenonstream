@@ -698,6 +698,9 @@
             "details": "Détails du jeu",
             "pin": "Épingler à l'accueil",
             "unpin": "Retirer de l'accueil",
+            "copyLaunch": "Copier la commande de lancement",
+            "copied": "Copié",
+            "copyFailed": "Échec de la copie",
             "close": "Fermer"
         },
         "profile": {
@@ -748,7 +751,10 @@
             "jitter": "Gigue",
             "loss": "Perte de paquets",
             "bitrate": "Débit",
-            "audioDelay": "Retard du son"
+            "audioDelay": "Retard du son",
+            "gpuDecoding": "Décodage vidéo par la carte graphique",
+            "available": "Disponible",
+            "unavailable": "Non disponible"
         }
     }
 }

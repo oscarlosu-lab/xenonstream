@@ -698,6 +698,9 @@
             "details": "Dettagli del gioco",
             "pin": "Aggiungi alla Home",
             "unpin": "Rimuovi dalla Home",
+            "copyLaunch": "Copia comando di avvio",
+            "copied": "Copiato",
+            "copyFailed": "Copia non riuscita",
             "close": "Chiudi"
         },
         "profile": {
@@ -748,7 +751,10 @@
             "jitter": "Jitter",
             "loss": "Perdita di pacchetti",
             "bitrate": "Bitrate",
-            "audioDelay": "Ritardo dell’audio"
+            "audioDelay": "Ritardo dell’audio",
+            "gpuDecoding": "Decodifica video con la scheda grafica",
+            "available": "Disponibile",
+            "unavailable": "Non disponibile"
         }
     }
 }

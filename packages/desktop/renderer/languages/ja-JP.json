@@ -698,6 +698,9 @@
             "details": "ゲームの詳細",
             "pin": "ホームにピン留め",
             "unpin": "ホームからピン留めを外す",
+            "copyLaunch": "起動コマンドをコピー",
+            "copied": "コピーしました",
+            "copyFailed": "コピーできませんでした",
             "close": "閉じる"
         },
         "profile": {
@@ -748,7 +751,10 @@
             "jitter": "ジッター",
             "loss": "パケット損失",
             "bitrate": "ビットレート",
-            "audioDelay": "音声の遅延"
+            "audioDelay": "音声の遅延",
+            "gpuDecoding": "グラフィックカードでの映像デコード",
+            "available": "利用可能",
+            "unavailable": "利用不可"
         }
     }
 }

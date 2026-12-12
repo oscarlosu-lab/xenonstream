@@ -698,6 +698,9 @@
             "details": "Detalles del juego",
             "pin": "Fijar en Inicio",
             "unpin": "Quitar de Inicio",
+            "copyLaunch": "Copiar comando de inicio",
+            "copied": "Copiado",
+            "copyFailed": "No se pudo copiar",
             "close": "Cerrar"
         },
         "profile": {
@@ -748,7 +751,10 @@
             "jitter": "Variación",
             "loss": "Pérdida de paquetes",
             "bitrate": "Tasa de bits",
-            "audioDelay": "Retraso del audio"
+            "audioDelay": "Retraso del audio",
+            "gpuDecoding": "Decodificación de vídeo en la gráfica",
+            "available": "Disponible",
+            "unavailable": "No disponible"
         }
     }
 }

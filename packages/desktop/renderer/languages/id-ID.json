@@ -698,6 +698,9 @@
             "details": "Detail game",
             "pin": "Sematkan ke Beranda",
             "unpin": "Lepas dari Beranda",
+            "copyLaunch": "Salin perintah peluncuran",
+            "copied": "Disalin",
+            "copyFailed": "Gagal menyalin",
             "close": "Tutup"
         },
         "profile": {
@@ -748,7 +751,10 @@
             "jitter": "Jitter",
             "loss": "Kehilangan paket",
             "bitrate": "Bitrate",
-            "audioDelay": "Keterlambatan audio"
+            "audioDelay": "Keterlambatan audio",
+            "gpuDecoding": "Dekode video dengan kartu grafis",
+            "available": "Tersedia",
+            "unavailable": "Tidak tersedia"
         }
     }
 }

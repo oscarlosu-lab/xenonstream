@@ -51,8 +51,13 @@ export default class xboxWorker {
     updateFriends(){
         return new Promise((resolve, reject) => {
             withTokenRefresh(this._application, () => this._application._webApi.providers.people.getFriends()).then((friends) => {
-                for(const friend in friends.data.people){
-                    this._friends[friends.data.people[friend].xuid] = friends.data.people[friend]
+                // Start from an empty list, so people who are no longer friends go away.
+                if(Array.isArray(friends.data?.people)){
+                    const current = {}
+                    for(const friend of friends.data.people){
+                        current[friend.xuid] = friend
+                    }
+                    this._friends = current
                 }
 
                 resolve(this._friends)

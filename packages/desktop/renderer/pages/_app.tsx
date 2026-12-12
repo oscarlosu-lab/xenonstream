@@ -220,6 +220,24 @@ export default function MyApp({ Component, pageProps }) {
         }
     }, [])
 
+    // Shortcut to a game opened while the app was already running. A running game is never interrupted.
+    const isStreamPage = router.pathname.startsWith('/stream')
+    React.useEffect(() => {
+        if(! loggedIn){
+            return
+        }
+        const listener = Ipc.onAction('app', 'onShortcut', () => {
+            Ipc.send('app', 'onUiShown').then((result) => {
+                if(result.autoStream !== '' && ! isStreamPage){
+                    router.push('/stream/'+encodeURIComponent(result.autoStream))
+                }
+            }).catch(() => {
+                // Nothing to open
+            })
+        })
+        return () => Ipc.removeListener('app', listener)
+    }, [loggedIn, isStreamPage, router])
+
     // Cloud gaming did not answer while signing in: show it as soon as the app gets it
     React.useEffect(() => {
         if(! loggedIn || prevUserState.recovering !== true){

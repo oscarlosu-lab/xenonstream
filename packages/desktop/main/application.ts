@@ -86,7 +86,7 @@ export default class Application {
             return
         }
 
-        ElectronApp.on('second-instance', () => {
+        ElectronApp.on('second-instance', (_event, argv) => {
             if (this._mainWindow) {
                 if (this._mainWindow.isMinimized()) {
                     this._mainWindow.restore()
@@ -94,6 +94,12 @@ export default class Application {
                 ensureMinimumVisibleSize(this._mainWindow, 1280, 800)
                 this._mainWindow.show()
                 this._mainWindow.focus()
+            }
+            // A game shortcut used while the app is open: the interface picks the game up like at startup.
+            const target = parseStartupFlags(argv).autoStream
+            if (target !== '') {
+                this._startupFlags.autoStream = target
+                this._ipc?._channels.app.send('app', { action: 'onShortcut', id: 0, data: {} })
             }
         })
 

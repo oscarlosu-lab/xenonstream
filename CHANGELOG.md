@@ -29,7 +29,10 @@
 - **Page Reload**: Reloading a page (`F5`) no longer leaves the window blank.
 - **Sign-In Resilience (`main/helpers/streamingTokens.ts`)**: Remote Play and cloud gaming sign in separately. If one does not answer, the app opens with the other, and missing cloud gaming appears on its own when the service is back, without a restart.
 - **Safer Debug Logs (`shared/redactLog.ts`)**: Sign-in keys are no longer written to the debug log, so it can be shared to ask for help.
-- **Fixes**: Long labels in Settings wrap instead of overflowing in narrow windows (Arabic included); remaining English strings translated; new strings in all 16 languages. Electron `45.6.1` (**381 automated tests**: 53 Jest suites / 374 tests + 7 xCloud tests).
+- **Start a Game from a Shortcut**: The `☰` menu of a cloud game has **Copy launch command**, to paste in a desktop shortcut or a Steam entry. It also works while the app is already open; a game in progress is never interrupted.
+- **While Playing**: A mouse pointer that has not moved for two seconds is hidden, except in Mouse & Keyboard mode or with a menu open. The connection summary in the system menu says whether the graphics card can decode the video of the current game.
+- **Friends**: People removed from the friends list no longer stay in the sidebar until the app restarts.
+- **Fixes**: Long labels in Settings wrap instead of overflowing in narrow windows (Arabic included); remaining English strings translated; new strings in all 16 languages. Electron `45.6.1` (**404 automated tests**: 56 Jest suites / 397 tests + 7 xCloud tests).
 
 ## v1.3.0 (2026-12-10) — Library Categories, Playable Filter & Name Search
 - **Category Filter (`shared/catalogFilters.ts`, `components/xcloud/catalogFilterBar.tsx`)**: The xCloud library now shows an "All" chip plus the catalog's own categories, sorted by title count, with empty ones hidden. Cycle them with `LT` / `RT` on a gamepad. The strip scrolls without a visible scrollbar, fades at its end edge (mirrored in RTL) and wraps onto its own line in narrow windows.

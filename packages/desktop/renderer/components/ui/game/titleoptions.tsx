@@ -27,6 +27,7 @@ function TitleOptions({ disabled }: { disabled?: boolean }) {
     const router = useRouter()
     const { settings, setSettings } = useSettings()
     const [titleId, setTitleId] = useState<string | undefined>(undefined)
+    const [copyState, setCopyState] = useState<'copyLaunch' | 'copied' | 'copyFailed'>('copyLaunch')
     const opener = useRef<HTMLElement | null>(null)
 
     // Same query key as the tile, so the menu reuses its data with no extra request.
@@ -43,6 +44,7 @@ function TitleOptions({ disabled }: { disabled?: boolean }) {
             if (!tile || !id) return
             event.preventDefault()
             opener.current = tile.querySelector<HTMLElement>('[data-gamepad-tile]') ?? tile
+            setCopyState('copyLaunch')
             setTitleId(id)
         }
         window.addEventListener(GAMEPAD_OPTIONS_EVENT, open)
@@ -108,6 +110,17 @@ function TitleOptions({ disabled }: { disabled?: boolean }) {
                         close()
                     } }
                 />
+                { playable ? (
+                    <Button
+                        label={ <span role="status"><i className="fa-solid fa-link"></i>&nbsp; { t('tileOptions.'+copyState) }</span> }
+                        className="btn"
+                        onClick={ () => {
+                            Ipc.send('app', 'copyLaunchCommand', { titleId })
+                                .then((copied) => setCopyState(copied === true ? 'copied' : 'copyFailed'))
+                                .catch(() => setCopyState('copyFailed'))
+                        } }
+                    />
+                ) : null }
                 <Button
                     label={ t('tileOptions.close') }
                     className="btn-cancel"

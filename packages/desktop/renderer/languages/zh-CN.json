@@ -698,6 +698,9 @@
             "details": "游戏详情",
             "pin": "固定到主页",
             "unpin": "从主页取消固定",
+            "copyLaunch": "复制启动命令",
+            "copied": "已复制",
+            "copyFailed": "无法复制",
             "close": "关闭"
         },
         "profile": {
@@ -748,7 +751,10 @@
             "jitter": "抖动",
             "loss": "丢包率",
             "bitrate": "比特率",
-            "audioDelay": "音频延迟"
+            "audioDelay": "音频延迟",
+            "gpuDecoding": "显卡视频解码",
+            "available": "可用",
+            "unavailable": "不可用"
         }
     }
 }

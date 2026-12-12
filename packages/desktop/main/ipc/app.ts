@@ -2,6 +2,7 @@ import IpcBase from './base'
 import { BrowserWindow, session } from 'electron'
 import electron from 'electron'
 import { isSteamSession, STEAM_KEYBOARD_URL } from '../helpers/onScreenKeyboard'
+import { buildLaunchCommand } from '../helpers/instanceProfile'
 
 interface setForceRegionIpArgs {
     ip:string;
@@ -202,6 +203,19 @@ export default class IpcApp extends IpcBase {
                 reject(error)
             })
         })
+    }
+
+    copyLaunchCommand({ titleId }: { titleId?: string } = {}){
+        const command = buildLaunchCommand(titleId, {
+            platform: process.platform,
+            execPath: process.execPath,
+            env: process.env,
+            profile: this._application.getStartupFlags().profile,
+        })
+        if(command !== ''){
+            electron.clipboard.writeText(command)
+        }
+        return Promise.resolve(command !== '')
     }
 
     getOnlineFriends(){

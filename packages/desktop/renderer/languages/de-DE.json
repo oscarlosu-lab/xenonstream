@@ -698,6 +698,9 @@
             "details": "Spieldetails",
             "pin": "An Startseite anheften",
             "unpin": "Von Startseite lösen",
+            "copyLaunch": "Startbefehl kopieren",
+            "copied": "Kopiert",
+            "copyFailed": "Kopieren fehlgeschlagen",
             "close": "Schließen"
         },
         "profile": {
@@ -748,7 +751,10 @@
             "jitter": "Jitter",
             "loss": "Paketverlust",
             "bitrate": "Bitrate",
-            "audioDelay": "Tonverzögerung"
+            "audioDelay": "Tonverzögerung",
+            "gpuDecoding": "Videodekodierung per Grafikkarte",
+            "available": "Verfügbar",
+            "unavailable": "Nicht verfügbar"
         }
     }
 }

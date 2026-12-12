@@ -22,6 +22,7 @@ import { clampSharpness, normalizeUpscalerMode } from '../../../lib/videoUpscale
 import { normalizeFramePacingMode } from '../../../lib/framePacer'
 import { normalizeHdrMode } from '../../../lib/videoHdr'
 import { useTranslation } from 'react-i18next'
+import { POINTER_IDLE_MS, shouldHidePointer } from '../../../shared/pointerVisibility'
 import { askConfirm, ASK_DIALOG_EVENT } from '../../lib/confirm'
 
 // Top centre of the picture where the hint tells how to free the mouse (the bar was there): the middle 40% of the
@@ -92,6 +93,8 @@ function StreamComponent({
 
     // A question on top of the stream takes the pad, like the system menu does
     const [askOpen, setAskOpen] = React.useState(false)
+    const overlayOpenRef = React.useRef(false)
+    overlayOpenRef.current = streamMenuOpen || askOpen || debugVisible
     React.useEffect(() => {
         const onAsk = (event: Event) => setAskOpen((event as CustomEvent<boolean>).detail === true)
         window.addEventListener(ASK_DIALOG_EVENT, onAsk)
@@ -202,8 +205,14 @@ function StreamComponent({
                 setPointerLocked(isPointerLocked)
             }
 
-            const autoShow = audioMenuOpenRef.current || upscalerMenuOpenRef.current || (mouseKeyboard ? document.pointerLockElement === null : (Date.now() - lastMovementRef.current) < 2000)
+            const autoShow = audioMenuOpenRef.current || upscalerMenuOpenRef.current || (mouseKeyboard ? document.pointerLockElement === null : (Date.now() - lastMovementRef.current) < POINTER_IDLE_MS)
             const showBar = !barManuallyHiddenRef.current && autoShow
+
+            document.documentElement.classList.toggle('xs-pointer-hidden', shouldHidePointer({
+                idleMs: Date.now() - lastMovementRef.current,
+                mouseKeyboard,
+                uiOpen: showBar || overlayOpenRef.current,
+            }))
 
             if (!showBar) {
                 if (!gamebarElement.className.includes('hidden')) {
@@ -274,6 +283,7 @@ function StreamComponent({
             window.removeEventListener('keypress', keyboardPressEvent)
             window.removeEventListener('keydown', escapeEvent)
             clearInterval(mouseInterval)
+            document.documentElement.classList.remove('xs-pointer-hidden')
             Ipc.removeListener('streaming', onQueueListener)
 
             if (waitingIntervalRef.current !== undefined) {

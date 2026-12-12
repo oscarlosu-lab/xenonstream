@@ -698,6 +698,9 @@
             "details": "Game details",
             "pin": "Pin to Home",
             "unpin": "Unpin from Home",
+            "copyLaunch": "Copy launch command",
+            "copied": "Copied",
+            "copyFailed": "Could not copy",
             "close": "Close"
         },
         "profile": {
@@ -748,7 +751,10 @@
             "jitter": "Jitter",
             "loss": "Packet loss",
             "bitrate": "Bitrate",
-            "audioDelay": "Audio delay"
+            "audioDelay": "Audio delay",
+            "gpuDecoding": "Video decoding on the graphics card",
+            "available": "Available",
+            "unavailable": "Not available"
         }
     }
 }

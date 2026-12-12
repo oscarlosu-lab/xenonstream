@@ -685,4 +685,37 @@ describe('Stream integration sanitizers', () => {
         mounted.unmount()
         expect(jest.getTimerCount()).toBe(0)
     })
+
+    it('StreamComponent hides a still pointer with a controller, and never in Mouse & Keyboard mode', async () => {
+        const previous = currentSettings
+        for (const mouseKeyboard of [false, true]) {
+            currentSettings = { ...previous, input_mousekeyboard: mouseKeyboard }
+            env.registerElement('component_streamcomponent_gamebar')
+            const player: any = {
+                close: jest.fn(),
+                getChannelProcessor: jest.fn(() => ({ stopMic: jest.fn() })),
+                _webrtcClient: { getStats: jest.fn(() => Promise.resolve(new Map())) },
+            }
+            const mounted = harness.mount(StreamComponent, { xPlayer: player })
+            await flushMicrotasks()
+            const rootClasses = (document.documentElement.classList as any).names
+            const hidden = () => rootClasses.has('xs-pointer-hidden')
+
+            jest.advanceTimersByTime(1500)
+            expect(hidden()).toBe(false)
+            jest.advanceTimersByTime(1000)
+            expect(hidden()).toBe(!mouseKeyboard)
+            env.dispatchWindowEvent('mousemove', {})
+            jest.advanceTimersByTime(100)
+            expect(hidden()).toBe(false)
+            jest.advanceTimersByTime(2500)
+            expect(hidden()).toBe(!mouseKeyboard)
+
+            // Never left hidden on the next page
+            mounted.unmount()
+            expect(hidden()).toBe(false)
+        }
+        currentSettings = previous
+        expect(jest.getTimerCount()).toBe(0)
+    })
 })

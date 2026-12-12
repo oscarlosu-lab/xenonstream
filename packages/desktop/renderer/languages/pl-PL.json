@@ -698,6 +698,9 @@
             "details": "Szczegóły gry",
             "pin": "Przypnij do ekranu głównego",
             "unpin": "Odepnij od ekranu głównego",
+            "copyLaunch": "Kopiuj polecenie uruchamiania",
+            "copied": "Skopiowano",
+            "copyFailed": "Nie udało się skopiować",
             "close": "Zamknij"
         },
         "profile": {
@@ -748,7 +751,10 @@
             "jitter": "Wahania",
             "loss": "Utrata pakietów",
             "bitrate": "Przepływność",
-            "audioDelay": "Opóźnienie dźwięku"
+            "audioDelay": "Opóźnienie dźwięku",
+            "gpuDecoding": "Dekodowanie wideo na karcie graficznej",
+            "available": "Dostępne",
+            "unavailable": "Niedostępne"
         }
     }
 }
