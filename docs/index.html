@@ -443,6 +443,7 @@ button:disabled, input:disabled, select:disabled { opacity: 0.45; cursor: not-al
       </a>
       <nav aria-label="Primary Navigation">
         <a href="#downloads" data-i18n="nav_downloads">Downloads</a>
+        <a href="#rc" data-i18n="nav_rc">Release candidate</a>
         <a href="#features" data-i18n="nav_features">Features</a>
         <a href="#comparison" data-i18n="nav_compare">Comparison</a>
         <a href="#faq" data-i18n="nav_faq">FAQ</a>
@@ -541,7 +542,7 @@ button:disabled, input:disabled, select:disabled { opacity: 0.45; cursor: not-al
           <li class="dl-row">
             <div>
               <h3 data-i18n="dl_rc_t">Release candidate v1.4.0-rc.1</h3>
-              <p data-i18n="dl_rc"><strong>Steam Deck testers wanted.</strong> v1.4.0-rc.1 is a pre-release with a console-style Home, a new library and an on-screen keyboard. It has not been tested on a real Steam Deck. v1.3.0 is still the stable version.</p>
+              <p data-i18n="dl_rc"><strong>Steam Deck testers wanted.</strong> v1.4.0-rc.1 is a pre-release with a console-style Home, a new library and an on-screen keyboard. It has not been tested on a real Steam Deck. v1.3.0 is still the stable version. <a href="#rc">What is new and what was tested</a>.</p>
             </div>
             <div class="os-formats">
               <span data-i18n="dl_rc_tag">Pre-release</span>
@@ -549,6 +550,53 @@ button:disabled, input:disabled, select:disabled { opacity: 0.45; cursor: not-al
             <a class="btn" href="https://github.com/oscarlosu-lab/xenonstream/releases/tag/1.4.0-rc.1" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg><span data-i18n="dl_btn_rc">Test it</span></a>
           </li>
         </ul>
+      </div>
+    </section>
+
+    <section id="rc">
+      <div class="container">
+        <div class="section-head">
+          <h2 data-i18n="rc_title">New in v1.4.0-rc.1, waiting for testers</h2>
+          <p data-i18n="rc_sub">A pre-release with a console-style experience. v1.3.0 stays the stable version until the release candidate has been tried on more devices, above all a real Steam Deck.</p>
+        </div>
+        <div class="feat-grid">
+          <article class="feat">
+            <h3 data-i18n="r1_t">Console-style Home and pins</h3>
+            <p data-i18n="r1_d">One Home of rows: Jump back in, Pinned, My consoles, Recently added to Game Pass and Optimized for Xbox Series X|S. Pin any game from its &#9776; menu. A Classic layout setting brings back the v1.3.0 screens.</p>
+          </article>
+          <article class="feat">
+            <h3 data-i18n="r2_t">A library like the console store</h3>
+            <p data-i18n="r2_d">Categories are tabs switched with LB / RB, the list scrolls without pages and LT / RT jump one screen. Tiles show Game Pass, Free, Owned, Series X|S, Xbox One and keyboard &amp; mouse badges.</p>
+          </article>
+          <article class="feat">
+            <h3 data-i18n="r3_t">Made for a controller</h3>
+            <p data-i18n="r3_d">Every page starts with a focused item, a hints bar shows the buttons, an on-screen keyboard types with the pad (the Steam keyboard is kept inside Steam), and questions are answered with A / B instead of desktop dialogs.</p>
+          </article>
+          <article class="feat">
+            <h3 data-i18n="r4_t">Faster cloud launch, less delay</h3>
+            <p data-i18n="r4_d">Cloud games start sooner, the controller wait inside the app drops from 17 ms to 8 ms on average, frame pacing no longer drops frames on uneven networks, and a dropped session explains why with Try again.</p>
+          </article>
+          <article class="feat">
+            <h3 data-i18n="r5_t">Profiles, network test and time left</h3>
+            <p data-i18n="r5_d">Streaming profiles in one step, a test of every cloud region, a connection summary in the system menu, a monthly cloud play counter and the cloud time Xbox says you have left, with reminders.</p>
+          </article>
+          <article class="feat">
+            <h3 data-i18n="r6_t">Fixes</h3>
+            <p data-i18n="r6_d">Native HDR is no longer almost black, the Arabic layout is fixed, the stream toolbar fits at 1280 px, sign-in keys are kept out of the debug log, and NVIDIA cards on Linux can decode the video.</p>
+          </article>
+          <article class="feat">
+            <h3 data-i18n="t1_t">What we checked</h3>
+            <p data-i18n="t1_d">447 automated tests pass. CI built every package. The Windows portable build opens on Windows 11. The AppImage, the .deb and the Flatpak start at 1280x800, the Steam Deck screen size, on a Linux PC.</p>
+          </article>
+          <article class="feat">
+            <h3 data-i18n="t2_t">What we could not check</h3>
+            <p data-i18n="t2_d">A real Steam Deck (Game Mode, Steam Input, the Steam keyboard, sleep), macOS, upgrading v1.3.0 with the Windows installer, HDR screens and controllers with gyro or vibration. The packages were only checked to start, not to play a game.</p>
+          </article>
+          <article class="feat">
+            <h3 data-i18n="t3_t">How to help</h3>
+            <p data-i18n="t3_d">Try it and <a href="https://github.com/oscarlosu-lab/xenonstream/issues/new?template=1-bug.yml&amp;title=%5B1.4.0-rc.1%5D%20" target="_blank" rel="noopener">open an issue</a> with your device, system, package and what happened. Good results help too. The <a href="https://github.com/oscarlosu-lab/xenonstream/releases/tag/1.4.0-rc.1" target="_blank" rel="noopener">release page</a> lists what to try.</p>
+          </article>
+        </div>
       </div>
     </section>
 
@@ -768,12 +816,33 @@ button:disabled, input:disabled, select:disabled { opacity: 0.45; cursor: not-al
         dl_linux: 'Decodificación por hardware VA-API y soporte nativo de Wayland en AppImage, paquete DEB y Flatpak para Steam Deck.',
         dl_mac: 'DMG Universal para Apple Silicon e Intel con permisos de micrófono y cifrado de tokens en Keychain.',
         dl_rc_t: 'Versión candidata v1.4.0-rc.1',
-        dl_rc: '<strong>Buscamos probadores con Steam Deck.</strong> La v1.4.0-rc.1 es una versión preliminar con un Inicio al estilo de la consola, biblioteca nueva y teclado en pantalla. No se ha probado en una Steam Deck real. La v1.3.0 sigue siendo la versión estable.',
+        dl_rc: '<strong>Buscamos probadores con Steam Deck.</strong> La v1.4.0-rc.1 es una versión preliminar con un Inicio al estilo de la consola, biblioteca nueva y teclado en pantalla. No se ha probado en una Steam Deck real. La v1.3.0 sigue siendo la versión estable. <a href="#rc">Qué trae y qué se ha probado</a>.',
         dl_rc_tag: 'Preliminar',
         dl_btn_rc: 'Probarla',
         dl_btn: 'Versión para Windows',
         dl_btn_linux: 'Versión Linux / Deck',
         dl_btn_mac: 'Versión para macOS',
+        rc_title: 'Novedades de la v1.4.0-rc.1, a la espera de probadores',
+        rc_sub: 'Una versión preliminar con una experiencia al estilo de la consola. La v1.3.0 sigue siendo la estable hasta que la candidata se pruebe en más dispositivos, sobre todo en una Steam Deck real.',
+        r1_t: 'Inicio al estilo de la consola y anclados',
+        r1_d: 'Un único Inicio por filas: Volver a jugar, Anclados, Mis consolas, Recién llegados a Game Pass y Optimizados para Xbox Series X|S. Ancla cualquier juego desde su menú &#9776;. El ajuste Diseño clásico recupera las pantallas de la v1.3.0.',
+        r2_t: 'Una biblioteca como la tienda de la consola',
+        r2_d: 'Las categorías son pestañas que se cambian con LB / RB, la lista se desplaza sin páginas y LT / RT saltan una pantalla. Las fichas muestran insignias de Game Pass, Gratis, Comprado, Series X|S, Xbox One y teclado y ratón.',
+        r3_t: 'Pensada para el mando',
+        r3_d: 'Cada página empieza con un elemento enfocado, una barra muestra los botones, un teclado en pantalla escribe con el mando (dentro de Steam se mantiene el teclado de Steam) y las preguntas se responden con A / B en vez de con diálogos de escritorio.',
+        r4_t: 'Arranque en la nube más rápido y menos retardo',
+        r4_d: 'Los juegos en la nube arrancan antes, la espera del mando dentro de la app baja de 17 ms a 8 ms de media, el ritmo de fotogramas ya no los descarta con redes irregulares y una sesión cortada explica el motivo con Reintentar.',
+        r5_t: 'Perfiles, prueba de red y tiempo restante',
+        r5_d: 'Perfiles de streaming en un paso, una prueba de cada región de la nube, un resumen de conexión en el menú del sistema, un contador mensual de juego en la nube y el tiempo que Xbox dice que te queda, con avisos.',
+        r6_t: 'Correcciones',
+        r6_d: 'El HDR nativo ya no se ve casi negro, se corrige el diseño en árabe, la barra del stream cabe a 1280 px, las claves de inicio de sesión no van al registro de depuración y las gráficas NVIDIA en Linux pueden decodificar el vídeo.',
+        t1_t: 'Lo que hemos comprobado',
+        t1_d: 'Pasan 447 tests automáticos. CI generó todos los paquetes. La versión portable de Windows se abre en Windows 11. El AppImage, el .deb y el Flatpak arrancan a 1280x800, la resolución de la Steam Deck, en un PC con Linux.',
+        t2_t: 'Lo que no hemos podido comprobar',
+        t2_d: 'Una Steam Deck real (modo Juego, Steam Input, el teclado de Steam, suspensión), macOS, actualizar la v1.3.0 con el instalador de Windows, pantallas HDR y mandos con giroscopio o vibración. Los paquetes solo se comprobaron al arrancar, no jugando.',
+        t3_t: 'Cómo ayudar',
+        t3_d: 'Pruébala y <a href="https://github.com/oscarlosu-lab/xenonstream/issues/new?template=1-bug.yml&amp;title=%5B1.4.0-rc.1%5D%20" target="_blank" rel="noopener">abre una incidencia</a> con tu dispositivo, sistema, paquete y lo que pasó. Los buenos resultados también ayudan. La <a href="https://github.com/oscarlosu-lab/xenonstream/releases/tag/1.4.0-rc.1" target="_blank" rel="noopener">página de la versión</a> dice qué probar.',
+        nav_rc: 'Versión candidata',
         feat_title: 'Lo que hace y las apps de serie no',
         feat_sub: 'Vídeo más nítido, menos latencia en tu propia red y controles del stream que no estorban.',
         f1_t: '1440p, HEVC / AV1 y FSR 1.0 / CAS',
