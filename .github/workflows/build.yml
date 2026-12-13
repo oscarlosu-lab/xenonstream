@@ -219,7 +219,7 @@ jobs:
 
       - name: Release flatpak
         uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: startsWith(github.ref, 'refs/tags/v') && !github.event.repository.private
         with:
           files: xenonstream.flatpak
           draft: true
@@ -268,7 +268,9 @@ jobs:
         with:
           package_root: packages/desktop
           github_token: ${{ secrets.github_token }}
-          release: ${{ startsWith(github.ref, 'refs/tags/v') }}
+          release: ${{ startsWith(github.ref, 'refs/tags/v') && !github.event.repository.private }}
+          # A private copy must never publish: electron-builder would otherwise publish on a tag by itself
+          args: ${{ github.event.repository.private && '--publish never' || '' }}
 
       - name: Upload Linux AppImage
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
