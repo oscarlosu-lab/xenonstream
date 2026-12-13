@@ -1,42 +1,44 @@
 # Changelog
 
-## v1.4.0 (2026-12-11) — Console-Style Experience
-- **Console-Style Home (`pages/home.tsx`, `components/ui/row.tsx`, `shared/homeRows.ts`)**: A single Home made of horizontal rows: Jump back in, Pinned, My consoles, Recently added to Game Pass and Optimized for Xbox Series X|S, plus a Library tile. `/xcloud/home` now opens Home. Users without xCloud see only their consoles and pins. A **Classic layout** setting brings back the v1.3.0 home and library.
+## v1.4.0-rc.1 (2026-12-13) — Console-Style Experience (release candidate)
+> Pre-release for testing. It has **not been tested on a real Steam Deck**. v1.3.0 is still the stable version. [Downloads and what to test](https://github.com/oscarlosu-lab/xenonstream/releases/tag/1.4.0-rc.1).
+
+- **Console-Style Home**: A single Home made of horizontal rows: Jump back in, Pinned, My consoles, Recently added to Game Pass and Optimized for Xbox Series X|S, plus a Library tile. `/xcloud/home` now opens Home. Users without xCloud see only their consoles and pins. A **Classic layout** setting brings back the v1.3.0 home and library.
 - **Pin to Home**: Press `☰` on any tile for an options menu (Play, Details, Pin/Unpin), or use the Pin button on the game page. Up to 30 pins, kept in pin order.
-- **Library Like the Console Store (`pages/xcloud/library.tsx`)**: Categories are tabs switched with `LB` / `RB`, the list scrolls continuously instead of paging, and `LT` / `RT` jump one screen. Ownership filters (All, Playable, Game Pass, Free to play) sit above the tabs. A one-time tip explains the new buttons to users coming from earlier versions.
-- **Tile Badges (`shared/titleBadges.ts`)**: Game Pass, Free, Owned (approximate), Optimized for Series X|S, Xbox One and keyboard & mouse, read from the catalog. Free-to-play games are no longer counted as entitled.
+- **Library Like the Console Store**: Categories are tabs switched with `LB` / `RB`, the list scrolls continuously instead of paging, and `LT` / `RT` jump one screen. Ownership filters (All, Playable, Game Pass, Free to play) sit above the tabs. A one-time tip explains the new buttons to users coming from earlier versions.
+- **Tile Badges**: Game Pass, Free, Owned (approximate), Optimized for Series X|S, Xbox One and keyboard & mouse, read from the catalog. Free-to-play games are no longer counted as entitled.
 - **Game Page**: Hero art, publisher and release date, badges, a screenshots row, a big Start Stream button, Pin to Home and **View in Store**.
-- **Gamepad Reliability (`lib/use-gamepad-navigation.ts`)**: Every page gets an initial focus, retried while content loads; `B` on a text field clears or leaves it instead of going back; the right stick scrolls; the window takes focus on the first pad press. A button hints bar shows the buttons for each screen and the system menu combo.
-- **On-Screen Keyboard (`components/ui/osk/*`, `shared/oskLayout.ts`)**: A gamepad keyboard for text fields (`A` types, `X` deletes, `Y` space, `LT` / `RT` move the cursor, `☰` confirms, `B` closes). Inside a Steam session (Steam Deck, Big Picture) the Steam keyboard is still used. Settings > Input: Auto, Steam only or Off.
-- **Faster xCloud Launch (`main/helpers/streammanager.ts`, `lib/streamPath.ts`, `lib/launchTiming.ts`)**: Faster session polling during start-up, state pushed to the page instead of polled, and network candidates sent as soon as they are ready, falling back to the previous behaviour if the connection fails. A per-phase launch timing breakdown is logged for diagnostics.
-- **Mouse on a Stick & Keyboard Presets (`shared/virtualPad.ts`)**: Keyboard to Gamepad can drive a stick with the mouse (pointer lock), genre presets and physical key codes, import/export of presets, and per-title native keyboard & mouse where the game supports it.
+- **Gamepad Reliability**: Every page gets an initial focus, retried while content loads; `B` on a text field clears or leaves it instead of going back; the right stick scrolls; the window takes focus on the first pad press. A button hints bar shows the buttons for each screen and the system menu combo.
+- **On-Screen Keyboard**: A gamepad keyboard for text fields (`A` types, `X` deletes, `Y` space, `LT` / `RT` move the cursor, `☰` confirms, `B` closes). Inside a Steam session (Steam Deck, Big Picture) the Steam keyboard is still used. Settings > Input: Auto, Steam only or Off.
+- **Faster xCloud Launch**: Faster session polling during start-up, state pushed to the page instead of polled, and network candidates sent as soon as they are ready, falling back to the previous behaviour if the connection fails. A per-phase launch timing breakdown is logged for diagnostics.
+- **Mouse on a Stick & Keyboard Presets**: Keyboard to Gamepad can drive a stick with the mouse (pointer lock), genre presets and physical key codes, import/export of presets, and per-title native keyboard & mouse where the game supports it.
 - **TV Mode**: Optional setting that starts XenonStream fullscreen and can be toggled live.
-- **Streaming Profiles (`shared/streamProfiles.ts`)**: Balanced, Data saver, Low latency and Best quality set bitrate, resolution and frame pacing in one step. A cloud game can have its own profile, used only while it streams.
+- **Streaming Profiles**: Balanced, Data saver, Low latency and Best quality set bitrate, resolution and frame pacing in one step. A cloud game can have its own profile, used only while it streams.
 - **Cloud Play Time Counter**: Counts this month's xCloud play time on your device, with an optional monthly limit and warnings at 80 % and 100 %.
-- **Network Test & Connection Summary (`shared/networkTest.ts`)**: Settings > Streaming can measure how fast each cloud region of the account answers. The in-game system menu shows latency, jitter, packet loss, bitrate and audio delay, with a good / fair / poor verdict.
+- **Network Test & Connection Summary**: Settings > Streaming can measure how fast each cloud region of the account answers. The in-game system menu shows latency, jitter, packet loss, bitrate and audio delay, with a good / fair / poor verdict.
 - **Keep Audio in Sync**: Optional setting (off by default, needs an app restart) that makes the sound catch up sooner after a pause in the network, at the cost of a short gap.
-- **Session Drop Notice (`shared/streamEnd.ts`)**: When a stream ends on its own, an in-app notice shows the reason with Try again / Back buttons. Short network drops show a "trying to recover" banner, and refused requests show the server's reason instead of an internal address.
+- **Session Drop Notice**: When a stream ends on its own, an in-app notice shows the reason with Try again / Back buttons. Short network drops show a "trying to recover" banner, and refused requests show the server's reason instead of an internal address.
 - **Newest Release Sort**: The library can be sorted by release date.
-- **Lower Controller Delay (`lib/gamepaddriver.ts`)**: The controller is read right when its data is sent instead of on a separate timer. The wait inside the app drops from 17 ms to 8 ms on average (34 ms to 16 ms at worst).
+- **Lower Controller Delay**: The controller is read right when its data is sent instead of on a separate timer. The wait inside the app drops from 17 ms to 8 ms on average (34 ms to 16 ms at worst).
 - **Frame Pacing**: No longer drops most frames when the network is uneven.
 - **Endless Loading Screen**: If the server closes the session while it is still waiting, the launch now ends with the notice instead of loading forever.
 - **Settings Tabs on Gamepad**: `LB` / `RB` change the Settings section and keep the focus in the page.
 - **Right-to-Left Layout**: In Arabic, the friends list no longer covers Settings, the Settings tabs are visible again, and margins and game art are on the correct side.
-- **In-App Questions (`lib/confirm.ts`, `components/ui/askdialog.tsx`)**: End stream, quit, log out, power off and reset now ask inside the app instead of in a desktop dialog, so a controller can answer (`A` / `B`). `B` also offers to leave while a stream is still loading or queued. Renaming a keyboard preset works again.
+- **In-App Questions**: End stream, quit, log out, power off and reset now ask inside the app instead of in a desktop dialog, so a controller can answer (`A` / `B`). `B` also offers to leave while a stream is still loading or queued. Renaming a keyboard preset works again.
 - **Stream Toolbar**: Stays on one line at 1280 px wide (Steam Deck) instead of wrapping over the game.
 - **Native HDR**: The picture is no longer almost black; the HDR canvas now gets gamma-encoded values, as it expects.
 - **Held Buttons**: A button still held when the screen changes no longer acts on the new one. Confirming "End stream" with `A` could start the first game on Home.
 - **Page Reload**: Reloading a page (`F5`) no longer leaves the window blank.
-- **Sign-In Resilience (`main/helpers/streamingTokens.ts`)**: Remote Play and cloud gaming sign in separately. If one does not answer, the app opens with the other, and missing cloud gaming appears on its own when the service is back, without a restart. A momentary failure of the subscription service no longer leaves the account with the free-to-play games only.
-- **Safer Debug Logs (`shared/redactLog.ts`)**: Sign-in keys are no longer written to the debug log, so it can be shared to ask for help.
+- **Sign-In Resilience**: Remote Play and cloud gaming sign in separately. If one does not answer, the app opens with the other, and missing cloud gaming appears on its own when the service is back, without a restart. A momentary failure of the subscription service no longer leaves the account with the free-to-play games only.
+- **Safer Debug Logs**: Sign-in keys are no longer written to the debug log, so it can be shared to ask for help.
 - **Start a Game from a Shortcut**: The `☰` menu of a cloud game has **Copy launch command**, to paste in a desktop shortcut or a Steam entry. It also works while the app is already open; a game in progress is never interrupted.
 - **While Playing**: A mouse pointer that has not moved for two seconds is hidden, except in Mouse & Keyboard mode or with a menu open. The connection summary in the system menu says whether the graphics card can decode the video of the current game.
-- **Cloud Time Left (`shared/cloudTimeLeft.ts`)**: While you play in the cloud, the stream toolbar shows the time Xbox says you have left, with a reminder at 10 and 5 minutes and during the last minute. Home and Settings keep the last value with its date.
+- **Cloud Time Left**: While you play in the cloud, the stream toolbar shows the time Xbox says you have left, with a reminder at 10 and 5 minutes and during the last minute. Home and Settings keep the last value with its date.
 - **Desktop Shortcut**: The `☰` menu of a cloud game can create its desktop shortcut on Windows and Linux.
 - **Console Filter and A–Z Order**: The library can show only Xbox Series X|S or Xbox One games and be sorted by name. Every tile keeps its console badge.
 - **Clear Notices**: Failed sign-ins, streams and settings say what happened and what to do, and a launch that gets stuck offers Try again / Back. Release notes are shown as plain text. A game your account does not include says so, and an unusable answer from the server ends the launch instead of loading forever.
 - **TV Mode on a 4K TV (Linux)**: The interface is enlarged to a readable size.
-- **NVIDIA on Linux**: `--enable-features` on the command line is respected, so video can be decoded on an NVIDIA graphics card (see the README).
+- **NVIDIA on Linux**: `--enable-features` on the command line is respected, so video can be decoded on an NVIDIA graphics card (install `nvidia-vaapi-driver` and start it with `--use-angle=gl-egl --enable-features=VaapiOnNvidiaGPUs`).
 - **Friends**: People removed from the friends list no longer stay in the sidebar until the app restarts.
 - **Fixes**: Long labels in Settings wrap instead of overflowing in narrow windows (Arabic included); remaining English strings translated; new strings in all 16 languages. Electron `45.6.1` (**447 automated tests**: 64 Jest suites / 440 tests + 7 xCloud tests).
 
