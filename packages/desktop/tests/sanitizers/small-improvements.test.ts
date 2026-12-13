@@ -62,6 +62,9 @@ describe('pointer while playing', () => {
 
 describe('video decoding on the graphics card', () => {
     const ask = (decodingInfo: any) => Object.defineProperty(globalThis.navigator, 'mediaCapabilities', { configurable: true, value: { decodingInfo } })
+    afterAll(() => {
+        delete (globalThis.navigator as any).mediaCapabilities
+    })
 
     test('trusts the running decoder first, then asks for the same codec and size', async () => {
         const decodingInfo = jest.fn(() => Promise.resolve({ supported: true, powerEfficient: false }))

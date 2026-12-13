@@ -31,6 +31,11 @@ function readContext(): any {
 }
 
 describe('Settings context with a game profile', () => {
+    beforeEach(() => {
+        route.pathname = '/stream/[serverid]'
+        route.query = { serverid: 'xcloud_HALO' }
+    })
+
     test('the stream of that game sees the profile, and saving another setting keeps the general values', () => {
         const { settings, setSettings } = readContext()
         expect(settings).toMatchObject({ xcloud_bitrate: 5120, stream_resolution: 720 })
