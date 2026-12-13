@@ -1,4 +1,5 @@
 import React from 'react'
+import { waitingTimeLine } from '../../../shared/waitingTime'
 import Loader from './loader'
 import Card from './card'
 import Button from './button'
@@ -27,10 +28,13 @@ function StreamPreload({
         let remainingSeconds = waitingTime
         setWaitingSeconds(remainingSeconds)
 
-        const formattedWaitingTime = formatWaitingTime(remainingSeconds)
         const waitingContainer = document.getElementById('component_streamcomponent_waitingtimes')
         if (waitingContainer !== null) {
-            waitingContainer.innerHTML = '<div>' + t("streamWindow.estimatedWaitingTimeMessage") + ' ' + '<span id="component_streamcomponent_waitingtimes_seconds">' + formattedWaitingTime + '</span></div>'
+            waitingContainer.innerHTML = '<div id="component_streamcomponent_waitingtimes_seconds"></div>'
+            const line = document.getElementById('component_streamcomponent_waitingtimes_seconds')
+            if (line !== null) {
+                line.innerText = waitingTimeLine(remainingSeconds, t)
+            }
         }
 
         const secondsInterval = setInterval(() => {
@@ -39,7 +43,7 @@ function StreamPreload({
 
             const secondsEl = document.getElementById('component_streamcomponent_waitingtimes_seconds')
             if (secondsEl !== null) {
-                secondsEl.innerText = formatWaitingTime(remainingSeconds)
+                secondsEl.innerText = waitingTimeLine(remainingSeconds, t)
             } else {
                 clearInterval(secondsInterval)
             }
@@ -84,32 +88,6 @@ function StreamPreload({
         }, 32)
         return () => clearInterval(timer)
     }, [])
-
-    function formatWaitingTime(rawSeconds: number): string {
-        let formattedText = ''
-
-        const hours = Math.floor(rawSeconds / 3600)
-        const minutes = Math.floor((rawSeconds % 3600) / 60)
-        const seconds = (rawSeconds % 3600) % 60
-
-        if (hours > 0) {
-            formattedText += hours + ' ' + t("streamWindow.timeHours") + ', '
-        }
-
-        if (minutes > 0) {
-            formattedText += minutes + ' ' + t("streamWindow.timeMinutes") + ', '
-        }
-
-        if (seconds >= 0) {
-            formattedText += seconds + ' ' + t("streamWindow.timeSeconds") + '.'
-        }
-
-        if(seconds === 0){
-            formattedText += t('streamWindow.itsTakingALittleLonger')
-        }
-
-        return formattedText
-    }
 
     return (
         <React.Fragment>

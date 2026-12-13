@@ -4,13 +4,14 @@ import {
     actionOnClosed,
     canRetry,
     causeFromServerReason,
+    causeFromStartError,
     formatEndDetails,
     streamEndMessageKey,
     STREAM_RECOVERY_TIMEOUT_MS,
     type StreamEndCause,
 } from '../../shared/streamEnd'
 
-const CAUSES: StreamEndCause[] = ['outOfTime', 'newSession', 'idle', 'serverEnded', 'connectionLost', 'startFailed', 'consoleOffline']
+const CAUSES: StreamEndCause[] = ['outOfTime', 'newSession', 'idle', 'serverEnded', 'connectionLost', 'startFailed', 'notIncluded', 'consoleOffline']
 
 describe('stream end: what the user is told', () => {
     test('server kick reasons map to their own message', () => {
@@ -20,9 +21,16 @@ describe('stream end: what the user is told', () => {
         expect(causeFromServerReason('Unknown')).toBe('serverEnded')
     })
 
-    test('retry is offered unless the cloud time has run out', () => {
+    test('a game outside the account has its own message', () => {
+        expect(causeFromStartError({ name: 'NoEntitlement', message: 'x' })).toBe('notIncluded')
+        expect(causeFromStartError({ status: 500 })).toBe('startFailed')
+        expect(causeFromStartError(undefined)).toBe('startFailed')
+    })
+
+    test('retry is offered unless it cannot help', () => {
         expect(canRetry('outOfTime')).toBe(false)
-        for (const cause of CAUSES.filter((c) => c !== 'outOfTime')) {
+        expect(canRetry('notIncluded')).toBe(false)
+        for (const cause of CAUSES.filter((c) => c !== 'outOfTime' && c !== 'notIncluded')) {
             expect(canRetry(cause)).toBe(true)
         }
     })

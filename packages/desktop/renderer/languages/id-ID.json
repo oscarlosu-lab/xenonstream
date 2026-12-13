@@ -699,6 +699,7 @@
             "serverEnded": "Server Xbox mengakhiri sesi.",
             "connectionLost": "Koneksi ke stream terputus.",
             "startFailed": "Stream tidak dapat dimulai.",
+            "notIncluded": "Akun Anda saat ini tidak mencakup game ini di cloud. Periksa langganan Game Pass Anda atau pilih game gratis.",
             "recovering": "Koneksi terputus. Mencoba memulihkan…",
             "retry": "Coba lagi",
             "back": "Kembali"

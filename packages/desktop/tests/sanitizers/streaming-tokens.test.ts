@@ -33,7 +33,7 @@ describe('requestStreamingTokens', () => {
 
     it('returns both tokens when both services answer', async () => {
         const { value, asked } = source({ xhome: ok('home'), xgpuweb: ok('cloud') })
-        await expect(requestStreamingTokens(value, OPTIONS)).resolves.toEqual({ xHomeToken: 'home', xCloudToken: 'cloud', retryLater: false })
+        await expect(requestStreamingTokens(value, OPTIONS)).resolves.toEqual({ xHomeToken: 'home', xCloudToken: 'cloud', cloudIsFree: false, retryLater: false })
         expect(asked).toEqual(['xhome', 'xgpuweb'])
         expect(jest.getTimerCount()).toBe(0)
     })
@@ -42,7 +42,7 @@ describe('requestStreamingTokens', () => {
         const { value } = source({ xhome: ok('home'), xgpuweb: never })
         const result = requestStreamingTokens(value, OPTIONS)
         await jest.advanceTimersByTimeAsync(20_000)
-        await expect(result).resolves.toEqual({ xHomeToken: 'home', xCloudToken: undefined, retryLater: true })
+        await expect(result).resolves.toEqual({ xHomeToken: 'home', xCloudToken: undefined, cloudIsFree: false, retryLater: true })
         expect(jest.getTimerCount()).toBe(0)
     })
 
@@ -50,7 +50,7 @@ describe('requestStreamingTokens', () => {
         const { value } = source({ xhome: never, xgpuweb: ok('cloud') })
         const result = requestStreamingTokens(value, OPTIONS)
         await jest.advanceTimersByTimeAsync(60_000)
-        await expect(result).resolves.toEqual({ xHomeToken: undefined, xCloudToken: 'cloud', retryLater: true })
+        await expect(result).resolves.toEqual({ xHomeToken: undefined, xCloudToken: 'cloud', cloudIsFree: false, retryLater: true })
     })
 
     it('recovers when the cloud answers the second request', async () => {
@@ -63,7 +63,19 @@ describe('requestStreamingTokens', () => {
 
     it('uses the free-to-play offering without a subscription', async () => {
         const { value } = source({ xhome: ok('home'), xgpuweb: fails(403), xgpuwebf2p: ok('free') })
-        await expect(requestStreamingTokens(value, OPTIONS)).resolves.toMatchObject({ xCloudToken: 'free', retryLater: false })
+        await expect(requestStreamingTokens(value, OPTIONS)).resolves.toMatchObject({ xCloudToken: 'free', cloudIsFree: true, retryLater: false })
+    })
+
+    it('keeps the subscription when its server fails once', async () => {
+        let calls = 0
+        const { value, asked } = source({ xhome: ok('home'), xgpuweb: () => ++calls === 1 ? Promise.reject(httpError(503)) : Promise.resolve('cloud'), xgpuwebf2p: ok('free') })
+        await expect(requestStreamingTokens(value, OPTIONS)).resolves.toMatchObject({ xCloudToken: 'cloud', cloudIsFree: false, retryLater: false })
+        expect(asked).not.toContain('xgpuwebf2p')
+    })
+
+    it('opens with the free-to-play games and asks again when the server keeps failing', async () => {
+        const { value } = source({ xhome: ok('home'), xgpuweb: fails(503), xgpuwebf2p: ok('free') })
+        await expect(requestStreamingTokens(value, OPTIONS)).resolves.toMatchObject({ xCloudToken: 'free', cloudIsFree: true, retryLater: true })
     })
 
     it('does not ask again when the cloud is refused, but does after a server error', async () => {

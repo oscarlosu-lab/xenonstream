@@ -9,6 +9,8 @@ export interface StreamTokenSource<T> {
 export interface StreamingTokensResult<T> {
     xHomeToken: T | undefined;
     xCloudToken: T | undefined;
+    // The cloud token only covers the free-to-play games
+    cloudIsFree: boolean;
     // A service without a token did not answer or had a server error: worth asking again later.
     // False when the server refused it, for example because the account or country has no cloud gaming.
     retryLater: boolean;
@@ -21,6 +23,7 @@ export interface StreamingTokensOptions {
     cloudAttempts: number;
     onRetry?: (label: string, attempt: number, error: unknown) => void;
     onFailed?: (service: 'home' | 'cloud', error: unknown) => void;
+    onFreeOffering?: (reason: unknown) => void;
 }
 
 // True when the same request may work later: no answer, no connection, rate limit or server error.
@@ -58,13 +61,19 @@ export async function requestStreamingTokens<T>(
     const userToken = gssvToken.data.Token
 
     // A refusal is an answer, so it is returned instead of thrown: only requests without an answer are repeated.
-    const cloudToken = async (): Promise<{ token: T } | { error: unknown }> => {
+    let cloudAttempt = 0
+    const cloudToken = async (): Promise<{ token: T; freeReason?: unknown } | { error: unknown }> => {
+        cloudAttempt++
         try {
             return { token: await source.getStreamToken(userToken, 'xgpuweb') }
         } catch (subscriptionError) {
+            // A server that fails for a moment must not leave a subscriber with the free-to-play games only
+            if (isTemporaryTokenError(subscriptionError) && cloudAttempt < options.cloudAttempts) {
+                throw subscriptionError
+            }
             try {
                 // Accounts without a subscription can only use the free-to-play offering
-                return { token: await source.getStreamToken(userToken, 'xgpuwebf2p') }
+                return { token: await source.getStreamToken(userToken, 'xgpuwebf2p'), freeReason: subscriptionError }
             } catch (freeError) {
                 return { error: isTemporaryTokenError(subscriptionError) ? subscriptionError : freeError }
             }
@@ -91,6 +100,11 @@ export async function requestStreamingTokens<T>(
         options.onFailed?.('cloud', cloud.error)
         retryLater = retryLater || isTemporaryTokenError(cloud.error)
     }
+    const freeReason = 'freeReason' in cloud ? cloud.freeReason : undefined
+    if (freeReason !== undefined) {
+        options.onFreeOffering?.(freeReason)
+        retryLater = retryLater || isTemporaryTokenError(freeReason)
+    }
     if ('error' in home && 'error' in cloud) {
         throw home.error
     }
@@ -98,6 +112,7 @@ export async function requestStreamingTokens<T>(
     return {
         xHomeToken: 'token' in home ? home.token : undefined,
         xCloudToken: 'token' in cloud ? cloud.token : undefined,
+        cloudIsFree: freeReason !== undefined,
         retryLater,
     }
 }

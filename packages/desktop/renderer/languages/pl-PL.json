@@ -699,6 +699,7 @@
             "serverEnded": "Serwery Xbox zakończyły sesję.",
             "connectionLost": "Utracono połączenie ze streamem.",
             "startFailed": "Nie udało się uruchomić streamu.",
+            "notIncluded": "Twoje konto nie obejmuje teraz tej gry w chmurze. Sprawdź subskrypcję Game Pass lub wybierz darmową grę.",
             "recovering": "Utracono połączenie. Próba przywrócenia…",
             "retry": "Spróbuj ponownie",
             "back": "Wstecz"

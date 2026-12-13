@@ -322,4 +322,17 @@ export function applyRemoteOfferErrorHandling() {
         }
         this.getEventBus?.().emit('connectionstate', { state: 'connecting' })
     }
+
+    // A candidate the browser rejects is not fatal: the others, or the failed connection, decide.
+    playerProto.setIceCandidates = function (iceDetails: any) {
+        for (const item of Object.values(iceDetails ?? {}) as any[]) {
+            void this._webrtcClient?.addIceCandidate({
+                candidate: item.candidate === 'a=end-of-candidates' ? '' : item.candidate,
+                sdpMid: item.sdpMid,
+                sdpMLineIndex: item.sdpMLineIndex,
+            })?.catch?.((error: unknown) => {
+                console.log('xCloudPlayer setIceCandidates() Candidate rejected:', error)
+            })
+        }
+    }
 }

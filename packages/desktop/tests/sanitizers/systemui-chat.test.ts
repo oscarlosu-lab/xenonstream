@@ -14,12 +14,14 @@ describe('systemUi in-game text entry, dialogs, and remote SDP error handling', 
     const origInputKeyDown = (InputChannel.prototype as any).onKeyDown
     const origInputKeyUp = (InputChannel.prototype as any).onKeyUp
     const origSetRemoteOffer = (xCloudPlayer.prototype as any).setRemoteOffer
+    const origSetIceCandidates = (xCloudPlayer.prototype as any).setIceCandidates
 
     afterAll(() => {
         ;(MessageChannel.prototype as any).onMessage = origMessageOnMessage
         ;(InputChannel.prototype as any).onKeyDown = origInputKeyDown
         ;(InputChannel.prototype as any).onKeyUp = origInputKeyUp
         ;(xCloudPlayer.prototype as any).setRemoteOffer = origSetRemoteOffer
+        ;(xCloudPlayer.prototype as any).setIceCandidates = origSetIceCandidates
     })
 
     function installMockDocument() {
@@ -204,5 +206,21 @@ describe('systemUi in-game text entry, dialogs, and remote SDP error handling', 
 
         expect(emit).toHaveBeenCalledWith('connectionstate', { state: 'connecting' })
         expect(emit).toHaveBeenCalledWith('connectionstate', { state: 'error', message: 'Invalid SDP answer' })
+    })
+
+    test('setIceCandidates passes every candidate on and survives a rejected one', async () => {
+        applyRemoteOfferErrorHandling()
+        const addIceCandidate = jest.fn(() => Promise.reject(new Error('no remote description')))
+        ;(xCloudPlayer.prototype as any).setIceCandidates.call({ _webrtcClient: { addIceCandidate } }, [
+            { candidate: 'a=candidate:1', sdpMid: '0', sdpMLineIndex: 0 },
+            { candidate: 'a=end-of-candidates', sdpMid: '0', sdpMLineIndex: 0 },
+        ])
+        await Promise.resolve()
+        expect(addIceCandidate.mock.calls).toEqual([
+            [{ candidate: 'a=candidate:1', sdpMid: '0', sdpMLineIndex: 0 }],
+            [{ candidate: '', sdpMid: '0', sdpMLineIndex: 0 }],
+        ])
+        ;(xCloudPlayer.prototype as any).setIceCandidates.call({ _webrtcClient: { addIceCandidate } }, undefined)
+        expect(addIceCandidate).toHaveBeenCalledTimes(2)
     })
 })

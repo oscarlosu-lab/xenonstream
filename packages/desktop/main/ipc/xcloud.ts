@@ -61,6 +61,13 @@ export default class IpcxCloud extends IpcBase {
         })
     }
 
+    /** The account went from the free-to-play games to the subscription, or the other way round. */
+    onOfferingChanged(){
+        void this.loadTitles(true).catch((error) => {
+            this._application.log('Ipc:xCloud', 'Could not reload titles:', error)
+        })
+    }
+
     async monitorCatalogRefresh(catalogRefresh:Promise<void>):Promise<void>{
         try {
             await catalogRefresh
@@ -109,7 +116,7 @@ export default class IpcxCloud extends IpcBase {
             this._titlesLastUpdate = Date.now()
             this._titlesAreLoaded = true
 
-            this._application.log('Ipc:xCloud', 'Titlemanager has loaded title records.')
+            this._application.log('Ipc:xCloud', `Titlemanager has loaded ${allTitles.length} title records, ${entitledTitles.length} playable with this account.`)
             void this.monitorCatalogRefresh(catalogRefresh)
         }).finally(() => {
             this._titlesLoadPromise = undefined

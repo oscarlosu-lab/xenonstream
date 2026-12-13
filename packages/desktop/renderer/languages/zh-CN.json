@@ -699,6 +699,7 @@
             "serverEnded": "Xbox 服务器结束了此会话。",
             "connectionLost": "与串流的连接已断开。",
             "startFailed": "无法启动串流。",
+            "notIncluded": "您的帐户目前不包含此云游戏。请检查您的 Game Pass 订阅，或选择免费游戏。",
             "recovering": "连接已断开，正在尝试恢复…",
             "retry": "重试",
             "back": "返回"

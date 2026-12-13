@@ -699,6 +699,7 @@
             "serverEnded": "Die Xbox-Server haben die Sitzung beendet.",
             "connectionLost": "Die Verbindung zum Stream wurde unterbrochen.",
             "startFailed": "Der Stream konnte nicht gestartet werden.",
+            "notIncluded": "Dein Konto enthält dieses Spiel derzeit nicht in der Cloud. Prüfe dein Game Pass-Abo oder wähle ein kostenloses Spiel.",
             "recovering": "Verbindung unterbrochen. Wiederherstellung läuft…",
             "retry": "Erneut versuchen",
             "back": "Zurück"

@@ -8,6 +8,7 @@ export type StreamEndCause =
     | 'serverEnded'
     | 'connectionLost'
     | 'startFailed'
+    | 'notIncluded'
     | 'consoleOffline'
 
 /** How long a dropped connection may try to recover before the session counts as lost. */
@@ -15,6 +16,11 @@ export const STREAM_RECOVERY_TIMEOUT_MS = 15000
 
 /** Window event the stream page sends when its end-of-session dialog opens or closes (detail: boolean). */
 export const STREAM_END_DIALOG_EVENT = 'xenonstream:stream-end-dialog'
+
+/** Why a stream could not start, from the error of the request. */
+export function causeFromStartError(error: unknown): StreamEndCause {
+    return (error as { name?: unknown } | null | undefined)?.name === 'NoEntitlement' ? 'notIncluded' : 'startFailed'
+}
 
 export function causeFromServerReason(reason: ServerDisconnectReason): StreamEndCause {
     switch (reason) {
@@ -25,9 +31,9 @@ export function causeFromServerReason(reason: ServerDisconnectReason): StreamEnd
     }
 }
 
-/** Trying again makes no sense when the account has run out of cloud time. */
+/** Trying again makes no sense when the account has run out of cloud time or does not include the game. */
 export function canRetry(cause: StreamEndCause): boolean {
-    return cause !== 'outOfTime'
+    return cause !== 'outOfTime' && cause !== 'notIncluded'
 }
 
 /** Translation key of the message shown for a cause. */

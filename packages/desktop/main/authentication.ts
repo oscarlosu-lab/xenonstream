@@ -37,6 +37,8 @@ export default class Authentication {
     _appLevel:number = 0
     // Remote Play or cloud gaming did not answer while signing in and is being asked again
     _isRecovering:boolean = false
+    // The cloud token in use only covers the free-to-play games
+    private _cloudIsFree = false
 
     _refreshPromise:Promise<void>|undefined
     _lastRefresh = 0
@@ -116,6 +118,7 @@ export default class Authentication {
             withTimeout(() => this._msal.getWebToken(), AUTH_REQUEST_TIMEOUT_MS, 'getWebToken').then((webToken) => {
                 this._application.log('authenticationV2', __filename+'[getTokens()] Web token received')
                 this._isRecovering = streamingTokens.retryLater
+                this._cloudIsFree = streamingTokens.cloudIsFree
                 this._application.authenticationCompleted(streamingTokens, webToken)
                 if(streamingTokens.retryLater){
                     this.recoverMissingService()
@@ -155,11 +158,31 @@ export default class Authentication {
 
         this._refreshPromise = this.getStreamingToken().then((streamingTokens) => {
             return withTimeout(() => this._msal.getWebToken(), AUTH_REQUEST_TIMEOUT_MS, 'getWebToken').then((webToken) => {
+                let offeringChanged = false
+                const channels = this._application._ipc._channels
+                if(this._application._xCloudApi === undefined){
+                    this._cloudIsFree = streamingTokens.cloudIsFree
+                } else if(streamingTokens.xCloudToken !== undefined && streamingTokens.cloudIsFree !== this._cloudIsFree){
+                    if(streamingTokens.cloudIsFree && streamingTokens.retryLater){
+                        // The server failed for a moment: keep what the subscription already gave
+                        streamingTokens.xCloudToken = undefined
+                    } else if(Object.keys(channels.streaming._streamManager._sessions).length === 0){
+                        // Each offering has its own server and its own games
+                        this._cloudIsFree = streamingTokens.cloudIsFree
+                        this._application._xCloudApi = undefined
+                        offeringChanged = true
+                    } else {
+                        streamingTokens.xCloudToken = undefined
+                        streamingTokens.retryLater = true
+                    }
+                }
                 this._application.setApiTokens(streamingTokens, webToken, true)
                 this._lastRefresh = Date.now()
                 if(streamingTokens.xCloudToken !== undefined && this._appLevel < 2){
                     this._appLevel = 2
-                    this._application._ipc._channels.xCloud.onUserLoaded()
+                    channels.xCloud.onUserLoaded()
+                } else if(offeringChanged){
+                    channels.xCloud.onOfferingChanged()
                 }
                 if(! streamingTokens.retryLater){
                     this._isRecovering = false
@@ -347,6 +370,9 @@ export default class Authentication {
             },
             onFailed: (service, error) => {
                 this._application.log('authenticationV2', `[getStreamingToken()] No ${service} token:`, error)
+            },
+            onFreeOffering: (reason) => {
+                this._application.log('authenticationV2', '[getStreamingToken()] Cloud gaming without a subscription, free-to-play games only:', reason)
             },
         })
         this._application.log('authenticationV2', `[getStreamingToken()] Tokens: home=${streamingTokens.xHomeToken !== undefined} cloud=${streamingTokens.xCloudToken !== undefined}`)

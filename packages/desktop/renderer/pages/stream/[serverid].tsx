@@ -10,7 +10,7 @@ import StreamEndDialog, { notifyStreamEndDialog, StreamRecoveringBanner } from '
 import Ipc from '../../lib/ipc'
 import { startCloudPlaytime } from '../../lib/cloudPlaytime'
 import { parseKeepaliveDisconnect } from '../../../shared/disconnectReason'
-import { actionOnClosed, causeFromServerReason, formatEndDetails, STREAM_RECOVERY_TIMEOUT_MS, type StreamEndCause } from '../../../shared/streamEnd'
+import { actionOnClosed, causeFromServerReason, causeFromStartError, formatEndDetails, STREAM_RECOVERY_TIMEOUT_MS, type StreamEndCause } from '../../../shared/streamEnd'
 import CompactGamepadDriver from '../../lib/gamepaddriver'
 import { normalizeMenuShortcutPreset } from '../../../shared/gamepadShortcut'
 import { sanitizeGyroConfig } from '../../../shared/gyroProcessor'
@@ -108,7 +108,8 @@ function Stream() {
                     return
                 }
                 console.log('Failed to start stream:', error)
-                endWith('startFailed', error)
+                const cause = causeFromStartError(error)
+                endWith(cause, cause === 'notIncluded' ? undefined : error)
             })
             return () => {
                 isMounted = false
@@ -470,6 +471,15 @@ function Stream() {
                 return
             }
             console.log('connectionstate changed:', event)
+
+            if(event.state === 'error'){
+                // The answer could not be used. Once playing, only the microphone asks for a new one: keep the game.
+                if(!peerConnected){
+                    endWith('startFailed', event.message)
+                    xPlayer.close()
+                }
+                return
+            }
 
             const connStatus = document.getElementById('component_streamcomponent_connectionstatus')
             if(connStatus !== null){

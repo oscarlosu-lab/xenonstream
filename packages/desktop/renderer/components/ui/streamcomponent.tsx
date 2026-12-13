@@ -1,4 +1,5 @@
 import React from 'react'
+import { waitingTimeLine } from '../../../shared/waitingTime'
 import Button from './button'
 import Slider from './slider'
 import xPlayer from 'xbox-xcloud-player'
@@ -511,12 +512,13 @@ function StreamComponent({
             let remainingSeconds = Math.max(0, Number(seconds) || 0)
             setWaitingSeconds(remainingSeconds)
 
-            const formattedWaitingTime = formatWaitingTime(remainingSeconds)
-            const html = '<div>' + t("streamWindow.estimatedWaitingTimeMessage") + ' ' + '<span id="component_streamcomponent_waitingtimes_seconds">' + formattedWaitingTime + '</span></div>'
-
             const waitingTimesElement = document.getElementById('component_streamcomponent_waitingtimes')
             if (waitingTimesElement !== null) {
-                waitingTimesElement.innerHTML = html
+                waitingTimesElement.innerHTML = '<div id="component_streamcomponent_waitingtimes_seconds"></div>'
+                const line = document.getElementById('component_streamcomponent_waitingtimes_seconds')
+                if (line !== null) {
+                    line.innerText = waitingTimeLine(remainingSeconds, t)
+                }
             }
 
             if (remainingSeconds <= 0) {
@@ -530,7 +532,7 @@ function StreamComponent({
                 const waitingContainer = document.getElementById('component_streamcomponent_waitingtimes')
                 const waitingSecondsEl = document.getElementById('component_streamcomponent_waitingtimes_seconds')
                 if (waitingContainer !== null && waitingSecondsEl !== null) {
-                    waitingSecondsEl.innerText = formatWaitingTime(remainingSeconds)
+                    waitingSecondsEl.innerText = waitingTimeLine(remainingSeconds, t)
                 } else {
                     clearInterval(secondsInterval)
                     if (waitingIntervalRef.current === secondsInterval) {
@@ -548,28 +550,6 @@ function StreamComponent({
 
             waitingIntervalRef.current = secondsInterval
         }
-    }
-
-    function formatWaitingTime(rawSeconds: number): string {
-        let formattedText = ''
-
-        const hours = Math.floor(rawSeconds / 3600)
-        const minutes = Math.floor((rawSeconds % 3600) / 60)
-        const seconds = (rawSeconds % 3600) % 60
-
-        if (hours > 0) {
-            formattedText += hours + ' ' + t("streamWindow.timeHours") + ', '
-        }
-
-        if (minutes > 0) {
-            formattedText += minutes + ' ' + t("streamWindow.timeMinutes") + ', '
-        }
-
-        if (seconds > 0) {
-            formattedText += seconds + ' ' + t("streamWindow.timeSeconds") + '.'
-        }
-
-        return formattedText
     }
 
     return (

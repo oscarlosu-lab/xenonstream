@@ -699,6 +699,7 @@
             "serverEnded": "Xbox sunucuları oturumu sonlandırdı.",
             "connectionLost": "Yayın bağlantısı kesildi.",
             "startFailed": "Yayın başlatılamadı.",
+            "notIncluded": "Hesabınız şu anda bu oyunu bulutta içermiyor. Game Pass aboneliğinizi kontrol edin veya ücretsiz bir oyun seçin.",
             "recovering": "Bağlantı kesildi. Yeniden kurulmaya çalışılıyor…",
             "retry": "Tekrar dene",
             "back": "Geri"

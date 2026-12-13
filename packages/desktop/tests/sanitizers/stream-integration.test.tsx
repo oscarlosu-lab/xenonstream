@@ -572,6 +572,50 @@ describe('Stream integration sanitizers', () => {
         logSpy.mockRestore()
     })
 
+    it('Stream ends the launch with a notice when the answer of the server cannot be used', async () => {
+        const logSpy = jest.spyOn(console, 'log').mockImplementation(() => {})
+        env.registerElement('streamComponentHolder')
+        env.registerElement('component_streamcomponent_connectionstatus')
+        env.registerElement('component_streamcomponent_loader')
+        const back = (global as any).window.history.back as jest.Mock
+        back.mockClear()
+
+        mockIpcSend.mockImplementation((_channel: string, action: string) => {
+            if (action === 'startStream') {
+                return Promise.resolve('sess-sdp-1')
+            }
+            if (action === 'getPlayerState') {
+                return Promise.resolve({ playerState: 'started', state: 'Provisioned' })
+            }
+            if (action === 'sendSdp') {
+                return Promise.resolve({ sdp: 'v=0\r\n' })
+            }
+            if (action === 'sendIce') {
+                return Promise.resolve([])
+            }
+            return Promise.resolve(true)
+        })
+
+        const mounted = harness.mount(Stream, {})
+        await flushMicrotasks()
+        jest.advanceTimersByTime(1000)
+        await flushMicrotasks()
+
+        const player = findElementByType(mounted.getOutput(), StreamComponent).props.xPlayer
+        player.getEventBus().emit('connectionstate', { state: 'error', message: 'Invalid SDP answer' })
+        await flushMicrotasks()
+
+        const dialog = findElementByType(mounted.getOutput(), StreamEndDialog)
+        expect(dialog).toBeDefined()
+        expect(dialog.props.cause).toBe('startFailed')
+        expect(dialog.props.details).toBe('Invalid SDP answer')
+        expect(back).not.toHaveBeenCalled()
+
+        mounted.unmount()
+        expect(jest.getTimerCount()).toBe(0)
+        logSpy.mockRestore()
+    })
+
     it('Stream shows a recovering banner on a network drop and ends with a notice if it does not come back', async () => {
         const logSpy = jest.spyOn(console, 'log').mockImplementation(() => {})
         env.registerElement('streamComponentHolder')
