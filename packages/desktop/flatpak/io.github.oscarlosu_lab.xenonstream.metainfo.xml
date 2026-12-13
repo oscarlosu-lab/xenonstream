@@ -4,8 +4,10 @@
   <launchable type="desktop-id">io.github.oscarlosu_lab.xenonstream.desktop</launchable>
   <name>XenonStream</name>
   <project_license>MIT</project_license>
-  <developer_name>oscarlosu-lab</developer_name>
-  <summary>XenonStream is an open-source cross-platform client for Xbox Remote Play and Xbox Cloud Gaming (xCloud)</summary>
+  <developer id="io.github.oscarlosu_lab">
+    <name>oscarlosu-lab</name>
+  </developer>
+  <summary>Stream your Xbox and Xbox Cloud Gaming</summary>
   <metadata_license>CC0-1.0</metadata_license>
   <url type="homepage">https://oscarlosu-lab.github.io/xenonstream/</url>
   <url type="help">https://github.com/oscarlosu-lab/xenonstream/issues</url>
@@ -16,12 +18,45 @@
   <screenshots>
     <screenshot type="default">
       <image type="source">https://raw.githubusercontent.com/oscarlosu-lab/xenonstream/main/images/main-nowindow.jpg</image>
+      <caption>Game library</caption>
     </screenshot>
     <screenshot>
       <image type="source">https://raw.githubusercontent.com/oscarlosu-lab/xenonstream/main/images/stream-nowindow.jpg</image>
+      <caption>A game streaming</caption>
     </screenshot>
   </screenshots>
   <releases>
+    <release version="1.4.0~rc.1" date="2026-12-13" type="development">
+      <description>
+        <p>Release candidate for testing. It has not been tested on a real Steam Deck.</p>
+        <ul>
+          <li>Console-style Home made of rows, pins, a library with tabs switched with LB / RB and continuous scrolling, badges and a new game page.</li>
+          <li>On-screen keyboard for the controller; inside a Steam session the Steam keyboard is still used.</li>
+          <li>Faster cloud launches, lower controller delay, streaming profiles, a network test and a connection summary.</li>
+        </ul>
+      </description>
+    </release>
+    <release version="1.3.0" date="2026-12-10">
+      <description>
+        <ul>
+          <li>Library categories, a Playable filter and name search that ignores case, accents and punctuation.</li>
+        </ul>
+      </description>
+    </release>
+    <release version="1.2.1" date="2026-12-10">
+      <description>
+        <ul>
+          <li>The Windows in-app updater can launch the downloaded installer again.</li>
+        </ul>
+      </description>
+    </release>
+    <release version="1.2.0" date="2026-12-10">
+      <description>
+        <ul>
+          <li>Gamepad system menu shortcut, gyroscope aiming and 16 languages, Arabic laid out right to left.</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.1.1" date="2026-12-08">
       <description>
         <ul>
