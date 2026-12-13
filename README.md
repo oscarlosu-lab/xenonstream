@@ -18,7 +18,9 @@ _DISCLAIMER: XenonStream is not affiliated with Microsoft, Xbox, or Moonlight. A
 
 ---
 
-## Key Features (`v1.4.0`)
+## Key Features (`v1.4.0-rc.1`)
+
+> These are the features of the release candidate. The stable version is still v1.3.0, which does not have the console-style Home, the new library, the on-screen keyboard, streaming profiles or the other items listed in the [changelog](CHANGELOG.md).
 
 | Area | Capabilities |
 |---|---|
@@ -34,15 +36,33 @@ See [CHANGELOG.md](CHANGELOG.md), [NOTICE](NOTICE), and [the project website](ht
 
 ---
 
+## Testing status of v1.4.0-rc.1
+
+We say plainly what was checked and what was not, so you know what to expect and where your help counts most.
+
+| Checked | Result |
+|---|---|
+| Automated tests | 447 pass (440 unit tests + 7 cloud gaming tests) |
+| Builds | Windows, Linux (AppImage, `.deb`, Flatpak) and macOS packages built by CI, checksums in `SHA256SUMS.txt` |
+| Windows 11 | The portable build opens |
+| Linux PC | The AppImage and the `.deb` start at 1280x800, the Steam Deck screen size, on a virtual display |
+| Flatpak | Installed and opened on a Linux PC at 1280x800: the window fills the screen and shows the sign-in page. Software centres list it as version 1.1.1 by mistake; the app inside is 1.4.0-rc.1 and the next build fixes the listing |
+
+**Not tested yet:** a real Steam Deck (Game Mode, Steam Input, the Steam keyboard, sleep and wake), macOS, upgrading an installed v1.3.0 with the Windows installer, HDR screens, and physical controllers with gyro or vibration. The packaged builds were only checked to start: playing a game with them still has to be confirmed.
+
+**How to help:** try it and [open an issue](https://github.com/oscarlosu-lab/xenonstream/issues/new?template=1-bug.yml&title=%5B1.4.0-rc.1%5D%20) with your device, system, package type and what happened. Good results are just as useful. The [release page](https://github.com/oscarlosu-lab/xenonstream/releases/tag/1.4.0-rc.1) has a checklist of what to try.
+
+---
+
 ## Install
 
 Download the latest release from [GitHub Releases](https://github.com/oscarlosu-lab/xenonstream/releases/latest):
 
-- **Windows**: `XenonStream-Setup-1.4.0.exe` (NSIS installer) or `XenonStream-1.4.0-win.zip` (portable).
+- **Windows**: `XenonStream-Setup-1.3.0.exe` (NSIS installer) or `XenonStream-1.3.0-win.zip` (portable).
 - **Linux / Steam Deck**: `.AppImage`, `.deb`, or `.flatpak` (`io.github.oscarlosu_lab.xenonstream`).
 - **macOS**: Universal `.dmg` (Apple Silicon + Intel).
-- **NVIDIA on Linux** (optional): video is decoded by the processor unless you install `nvidia-vaapi-driver` and start XenonStream with `--use-angle=gl-egl --enable-features=VaapiOnNvidiaGPUs`. *System menu → connection summary* says whether the graphics card can decode. If the picture fails, start it without them.
-- **Release candidate (pre-release, for testing)**: [v1.4.0-rc.1](https://github.com/oscarlosu-lab/xenonstream/releases/tag/1.4.0-rc.1).
+- **NVIDIA on Linux** (optional, v1.4.0-rc.1): video is decoded by the processor unless you install `nvidia-vaapi-driver` and start XenonStream with `--use-angle=gl-egl --enable-features=VaapiOnNvidiaGPUs`. *System menu → connection summary* says whether the graphics card can decode. If the picture fails, start it without them.
+- **Release candidate (pre-release, for testing)**: [v1.4.0-rc.1](https://github.com/oscarlosu-lab/xenonstream/releases/tag/1.4.0-rc.1): `XenonStream-Setup-1.4.0-rc.1.exe`, `XenonStream-1.4.0-rc.1-win.zip`, `XenonStream-1.4.0-rc.1.AppImage`, `xenonstream-desktop_1.4.0-rc.1_amd64.deb`, `xenonstream.flatpak` and `XenonStream-1.4.0-rc.1-universal.dmg`. Installed v1.3.0 copies are not offered it automatically.
 - **Compile from source**: see [Local Development](#local-development).
 
 ---
