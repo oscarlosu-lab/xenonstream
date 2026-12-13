@@ -11,6 +11,7 @@ files:
     filter:
       - package.json
       - app
+      - "!app/**/*.map"
 publish:
 - github
 
