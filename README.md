@@ -14,6 +14,8 @@
 
 _DISCLAIMER: XenonStream is not affiliated with Microsoft, Xbox, or Moonlight. All rights and trademarks belong to their respective owners._
 
+> **🧪 Steam Deck testers wanted: [v1.4.0-rc.1](https://github.com/oscarlosu-lab/xenonstream/releases/tag/1.4.0-rc.1)** is a release candidate with a console-style Home, a new library, an on-screen keyboard and faster cloud launches. It has **not been tested on a real Steam Deck**. If you have one, please try it and [tell us how it went](https://github.com/oscarlosu-lab/xenonstream/issues). The stable version is still **v1.3.0**.
+
 ---
 
 ## Key Features (`v1.3.0`)
@@ -38,6 +40,7 @@ Download the latest release from [GitHub Releases](https://github.com/oscarlosu-
 - **Windows**: `XenonStream-Setup-1.3.0.exe` (NSIS installer) or `XenonStream-1.3.0-win.zip` (portable).
 - **Linux / Steam Deck**: `.AppImage`, `.deb`, or `.flatpak` (`io.github.oscarlosu_lab.xenonstream`).
 - **macOS**: Universal `.dmg` (Apple Silicon + Intel).
+- **Release candidate (pre-release, for testing)**: [v1.4.0-rc.1](https://github.com/oscarlosu-lab/xenonstream/releases/tag/1.4.0-rc.1).
 - **Compile from source**: see [Local Development](#local-development).
 
 ---
