@@ -1,7 +1,6 @@
 # Changelog
 
-## v1.4.0-rc.1 (2026-12-13) — Console-Style Experience (release candidate)
-> Pre-release for testing. It has **not been tested on a real Steam Deck**. v1.3.0 is still the stable version. [Downloads and what to test](https://github.com/oscarlosu-lab/xenonstream/releases/tag/1.4.0-rc.1).
+## v1.4.0 (2026-12-15) — Console-Style Experience, On-Screen Keyboard, Profiles & Faster Launches
 
 - **Console-Style Home**: A single Home made of horizontal rows: Jump back in, Pinned, My consoles, Recently added to Game Pass and Optimized for Xbox Series X|S, plus a Library tile. `/xcloud/home` now opens Home. Users without xCloud see only their consoles and pins. A **Classic layout** setting brings back the v1.3.0 home and library.
 - **Pin to Home**: Press `☰` on any tile for an options menu (Play, Details, Pin/Unpin), or use the Pin button on the game page. Up to 30 pins, kept in pin order.
@@ -40,7 +39,7 @@
 - **TV Mode on a 4K TV (Linux)**: The interface is enlarged to a readable size.
 - **NVIDIA on Linux**: `--enable-features` on the command line is respected, so video can be decoded on an NVIDIA graphics card (install `nvidia-vaapi-driver` and start it with `--use-angle=gl-egl --enable-features=VaapiOnNvidiaGPUs`).
 - **Friends**: People removed from the friends list no longer stay in the sidebar until the app restarts.
-- **Fixes**: Long labels in Settings wrap instead of overflowing in narrow windows (Arabic included); remaining English strings translated; new strings in all 16 languages. Electron `45.6.1` (**447 automated tests**: 64 Jest suites / 440 tests + 7 xCloud tests).
+- **Stability & Fixes**: Long labels in Settings wrap instead of overflowing in narrow windows (Arabic included); remaining English strings translated; new strings in all 16 languages; synchronous vibration hook with null-actuator guard; per-title virtual KBM mode respected; main-process notice reload recovery; cleaned duplicate System Menu library link; prerelease (`-rc`/`-beta`) & draft updater channel fixes. Electron `45.6.1` (**454 automated tests**: 65 Jest suites / 447 tests + 7 xCloud tests).
 
 ## v1.3.0 (2026-12-10) — Library Categories, Playable Filter & Name Search
 - **Category Filter (`shared/catalogFilters.ts`, `components/xcloud/catalogFilterBar.tsx`)**: The xCloud library now shows an "All" chip plus the catalog's own categories, sorted by title count, with empty ones hidden. Cycle them with `LT` / `RT` on a gamepad. The strip scrolls without a visible scrollbar, fades at its end edge (mirrored in RTL) and wraps onto its own line in narrow windows.

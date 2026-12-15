@@ -14,13 +14,9 @@
 
 _AVISO: XenonStream no está afiliado con Microsoft, Xbox ni Moonlight. Todas las marcas pertenecen a sus respectivos propietarios._
 
-> **🧪 Buscamos probadores con Steam Deck: [v1.4.0-rc.1](https://github.com/oscarlosu-lab/xenonstream/releases/tag/1.4.0-rc.1)** es una versión candidata con un Inicio al estilo de la consola, biblioteca nueva, teclado en pantalla y arranque más rápido en la nube. **No se ha probado en una Steam Deck real**. Si tienes una, pruébala y [cuéntanos cómo ha ido](https://github.com/oscarlosu-lab/xenonstream/issues). La versión estable sigue siendo la **v1.3.0**.
-
 ---
 
-## Características principales (`v1.4.0-rc.1`)
-
-> Estas son las funciones de la versión candidata. La versión estable sigue siendo la v1.3.0, que no tiene el Inicio al estilo de la consola, la biblioteca nueva, el teclado en pantalla, los perfiles de streaming ni lo demás que aparece en el [registro de cambios](CHANGELOG.md).
+## Características principales (`v1.4.0`)
 
 | Área | Capacidades |
 |---|---|
@@ -36,33 +32,14 @@ Consulta [CHANGELOG.md](CHANGELOG.md), [NOTICE](NOTICE) y [la web del proyecto](
 
 ---
 
-## Estado de las pruebas de la v1.4.0-rc.1
-
-Contamos con claridad qué se ha comprobado y qué no, para que sepas qué esperar y dónde ayuda más tu prueba.
-
-| Comprobado | Resultado |
-|---|---|
-| Tests automáticos | 447 superados (440 unitarios + 7 de juego en la nube) |
-| Compilaciones | Paquetes de Windows, Linux (AppImage, `.deb`, Flatpak) y macOS generados por CI, con sumas en `SHA256SUMS.txt` |
-| Windows 11 | La versión portable se abre |
-| PC con Linux | El AppImage y el `.deb` arrancan a 1280x800, la resolución de la Steam Deck, en una pantalla virtual |
-| Flatpak | Instalado y abierto en un PC con Linux a 1280x800: la ventana ocupa la pantalla y muestra el inicio de sesión. Las tiendas de software lo muestran por error como versión 1.1.1; la app es la 1.4.0-rc.1 y la próxima compilación corrige la ficha |
-
-**Sin probar todavía:** una Steam Deck real (modo Juego, Steam Input, el teclado de Steam, suspender y reanudar), macOS, actualizar una v1.3.0 instalada con el instalador de Windows, pantallas HDR y mandos físicos con giroscopio o vibración. Los paquetes solo se han comprobado al arrancar: falta confirmar una partida con ellos.
-
-**Cómo ayudar:** pruébala y [abre una incidencia](https://github.com/oscarlosu-lab/xenonstream/issues/new?template=1-bug.yml&title=%5B1.4.0-rc.1%5D%20) con tu dispositivo, sistema, tipo de paquete y lo que pasó. Los buenos resultados también sirven. La [página de la versión](https://github.com/oscarlosu-lab/xenonstream/releases/tag/1.4.0-rc.1) tiene una lista de qué probar.
-
----
-
 ## Instalación
 
 Descarga la última versión desde [GitHub Releases](https://github.com/oscarlosu-lab/xenonstream/releases/latest):
 
-- **Windows**: `XenonStream-Setup-1.3.0.exe` (instalador NSIS) o `XenonStream-1.3.0-win.zip` (portable).
+- **Windows**: `XenonStream-Setup-1.4.0.exe` (instalador NSIS) o `XenonStream-1.4.0-win.zip` (portable).
 - **Linux / Steam Deck**: `.AppImage`, `.deb` o `.flatpak` (`io.github.oscarlosu_lab.xenonstream`).
 - **macOS**: `.dmg` Universal (Apple Silicon + Intel).
-- **NVIDIA en Linux** (opcional, v1.4.0-rc.1): el vídeo lo decodifica el procesador salvo que instales `nvidia-vaapi-driver` e inicies XenonStream con `--use-angle=gl-egl --enable-features=VaapiOnNvidiaGPUs`. *Menú del sistema → resumen de conexión* dice si la gráfica puede decodificar. Si la imagen falla, inícialo sin ellas.
-- **Versión candidata (preliminar, para pruebas)**: [v1.4.0-rc.1](https://github.com/oscarlosu-lab/xenonstream/releases/tag/1.4.0-rc.1): `XenonStream-Setup-1.4.0-rc.1.exe`, `XenonStream-1.4.0-rc.1-win.zip`, `XenonStream-1.4.0-rc.1.AppImage`, `xenonstream-desktop_1.4.0-rc.1_amd64.deb`, `xenonstream.flatpak` y `XenonStream-1.4.0-rc.1-universal.dmg`. Las copias instaladas de la v1.3.0 no la reciben automáticamente.
+- **NVIDIA en Linux** (opcional): el vídeo lo decodifica el procesador salvo que instales `nvidia-vaapi-driver` e inicies XenonStream con `--use-angle=gl-egl --enable-features=VaapiOnNvidiaGPUs`. *Menú del sistema → resumen de conexión* dice si la gráfica puede decodificar. Si la imagen falla, inícialo sin ellas.
 - **Compilar desde el código fuente**: consulta [Desarrollo local](#desarrollo-local).
 
 ---

@@ -26,9 +26,8 @@
     </screenshot>
   </screenshots>
   <releases>
-    <release version="1.4.0~rc.1" date="2026-12-13" type="development">
+    <release version="1.4.0" date="2026-12-15">
       <description>
-        <p>Release candidate for testing. It has not been tested on a real Steam Deck.</p>
         <ul>
           <li>Console-style Home made of rows, pins, a library with tabs switched with LB / RB and continuous scrolling, badges and a new game page.</li>
           <li>On-screen keyboard for the controller; inside a Steam session the Steam keyboard is still used.</li>
