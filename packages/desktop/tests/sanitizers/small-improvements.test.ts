@@ -15,7 +15,7 @@ describe('launch command of a cloud game', () => {
     test('Linux: package, AppImage and Flatpak', () => {
         const linux = { platform: 'linux', execPath: '/opt/a$b/app', env: {}, profile: '' }
         expect(buildLaunchCommand('HALO', linux)).toBe('"/opt/a\\$b/app" --connect=xcloud_HALO')
-        expect(buildLaunchCommand('HALO', { ...linux, env: { APPIMAGE: '/home/u/My Apps/x.AppImage' } })).toBe('"/home/u/My Apps/x.AppImage" --connect=xcloud_HALO')
+        expect(buildLaunchCommand('HALO', { ...linux, env: { APPIMAGE: '/opt/apps/My Apps/x.AppImage' } })).toBe('"/opt/apps/My Apps/x.AppImage" --connect=xcloud_HALO')
         expect(buildLaunchCommand('HALO', { ...linux, env: { FLATPAK_ID: 'a.b.c' } })).toBe('flatpak run a.b.c --connect=xcloud_HALO')
     })
 

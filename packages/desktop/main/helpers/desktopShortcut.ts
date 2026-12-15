@@ -81,9 +81,13 @@ export function createDesktopShortcut(titleId: unknown, gameName: unknown, envir
         })
     }
 
-    const file = path.join(desktop, `${name}.desktop`)
-    fs.writeFileSync(file, desktopEntry(name, target, shortcutIcon()), { mode: 0o755 })
-    // `mode` only applies to new files
-    fs.chmodSync(file, 0o755)
-    return true
+    try {
+        const file = path.join(desktop, `${name}.desktop`)
+        fs.writeFileSync(file, desktopEntry(name, target, shortcutIcon()), { mode: 0o755 })
+        // `mode` only applies to new files
+        fs.chmodSync(file, 0o755)
+        return true
+    } catch {
+        return false
+    }
 }

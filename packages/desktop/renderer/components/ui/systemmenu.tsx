@@ -166,9 +166,8 @@ export default function SystemMenuOverlay(props: SystemMenuOverlayProps) {
                         <div className="xs-sysmenu-section">
                             <h3>{t('systemMenu.quickNavTitle', 'Navigation')}</h3>
                             <div className="xs-sysmenu-grid">
-                                <Button label={t('header.myConsoles')} onClick={() => navigateTo('/home')} />
+                                <Button label={settings.ui_classic_layout === true ? t('header.myConsoles') : t('page.home.title')} onClick={() => navigateTo('/home')} />
                                 <Button label={t('header.xCloudLibrary')} onClick={() => navigateTo('/xcloud/library')} />
-                                <Button label={t('page.xCloud.viewLibraryBtn')} onClick={() => navigateTo('/xcloud/library')} />
                                 <Button label={t('settings.sidebar.about')} onClick={() => navigateTo('/settings/home')} />
                                 <Button label={t('settings.sidebar.streaming')} onClick={() => navigateTo('/settings/streaming')} />
                                 <Button label={t('settings.sidebar.input')} onClick={() => navigateTo('/settings/input')} />

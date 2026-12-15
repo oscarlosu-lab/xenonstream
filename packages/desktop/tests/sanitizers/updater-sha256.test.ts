@@ -7,9 +7,11 @@ import {
     computeFileSha256,
     findSha256SumsAsset,
     getLocalInstallerFileName,
+    isPrereleaseVersion,
     isTrustedReleaseDownloadUrl,
     parseSha256Sums,
     retryWhileLocked,
+    selectLatestRelease,
     selectReleaseAsset,
     verifyDownloadedAsset,
     writeStreamToFile,
@@ -140,5 +142,26 @@ invalid-line
         await expect(retryWhileLocked(async () => {
             throw new Error('The process cannot access the file because it is being used by another process')
         }, 2, 10, sleep)).rejects.toThrow('another process')
+    })
+
+    it('detects -rc/-beta/-alpha prerelease versions and selects latest non-draft release cleanly', () => {
+        expect(isPrereleaseVersion('1.4.0-rc.1')).toBe(true)
+        expect(isPrereleaseVersion('1.4.0-beta.2')).toBe(true)
+        expect(isPrereleaseVersion('1.4.0-alpha.1')).toBe(true)
+        expect(isPrereleaseVersion('1.4.0')).toBe(false)
+
+        const releases = [
+            { tag_name: 'v1.4.1-draft', body: '', html_url: '', prerelease: false, draft: true },
+            { tag_name: '1.4.0-rc.2', body: '', html_url: '', prerelease: true, draft: false },
+            { tag_name: 'v1.3.0', body: '', html_url: '', prerelease: false, draft: false },
+        ]
+        // Stable channel skips drafts and prereleases
+        expect(selectLatestRelease(releases, false)?.tag_name).toBe('v1.3.0')
+        // Prerelease channel skips drafts, accepts newer RC AND accepts newer stable release
+        expect(selectLatestRelease(releases, true)?.tag_name).toBe('1.4.0-rc.2')
+        expect(selectLatestRelease([
+            { tag_name: 'v1.4.0', body: '', html_url: '', prerelease: false, draft: false },
+            { tag_name: '1.4.0-rc.1', body: '', html_url: '', prerelease: true, draft: false },
+        ], true)?.tag_name).toBe('v1.4.0')
     })
 })

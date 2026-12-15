@@ -51,4 +51,56 @@ describe('messages of the main process', () => {
         await expect(showAppNotice({ _mainWindow: { ...owner._mainWindow, isDestroyed: () => true } }, question)).resolves.toBe(true)
         expect(send).not.toHaveBeenCalled()
     })
+
+    it('resolves to false and clears timers when the window closes before an answer', async () => {
+        const listeners: Record<string, Array<(...args: any[]) => void>> = {}
+        const emit = (ev: string, ...args: any[]) => (listeners[ev] || []).forEach((fn) => fn(...args))
+        const mockOwner = {
+            _mainWindow: {
+                isDestroyed: () => false,
+                on: (ev: string, fn: (...args: any[]) => void) => { (listeners[ev] ??= []).push(fn) },
+                removeListener: (ev: string, fn: (...args: any[]) => void) => {
+                    listeners[ev] = (listeners[ev] || []).filter((f) => f !== fn)
+                },
+                webContents: { send },
+            },
+        }
+        const answer = showAppNotice(mockOwner, question)
+        noticeReceived(sentId())
+        emit('closed')
+        await expect(answer).resolves.toBe(false)
+        expect(jest.getTimerCount()).toBe(0)
+        expect(showMessageBox).not.toHaveBeenCalled()
+    })
+
+    it('re-delivers an unanswered notice after a main-frame page reload', async () => {
+        const wcListeners: Record<string, Array<(...args: any[]) => void>> = {}
+        const emitWc = (ev: string, ...args: any[]) => (wcListeners[ev] || []).forEach((fn) => fn(...args))
+        const mockOwner = {
+            _mainWindow: {
+                isDestroyed: () => false,
+                webContents: {
+                    send,
+                    on: (ev: string, fn: (...args: any[]) => void) => { (wcListeners[ev] ??= []).push(fn) },
+                    removeListener: (ev: string, fn: (...args: any[]) => void) => {
+                        wcListeners[ev] = (wcListeners[ev] || []).filter((f) => f !== fn)
+                    },
+                },
+            },
+        }
+        const answer = showAppNotice(mockOwner, question)
+        const id = sentId()
+        noticeReceived(id)
+        expect(send).toHaveBeenCalledTimes(1)
+
+        // Simulate F5 / reload (main frame, non-in-place navigation)
+        emitWc('did-start-navigation', {}, 'app://./home.html', false, true)
+        jest.advanceTimersByTime(500)
+        expect(send).toHaveBeenCalledTimes(2)
+
+        noticeReceived(id)
+        noticeAnswered(id, true)
+        await expect(answer).resolves.toBe(true)
+        expect(jest.getTimerCount()).toBe(0)
+    })
 })

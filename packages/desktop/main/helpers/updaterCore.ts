@@ -13,7 +13,28 @@ export interface GithubReleaseObject {
     body: string;
     html_url: string;
     prerelease?: boolean;
+    draft?: boolean;
     assets?: GithubReleaseAsset[];
+}
+
+export function isPrereleaseVersion(version: string): boolean {
+    return /(?:^|[-.])(alpha|beta|rc)\b/i.test(String(version || ''))
+}
+
+export function selectLatestRelease(
+    releases: GithubReleaseObject[] = [],
+    includePrereleases = false,
+): GithubReleaseObject | null {
+    for (const release of releases) {
+        if (!release || release.draft === true) {
+            continue
+        }
+        if (!includePrereleases && release.prerelease === true) {
+            continue
+        }
+        return release
+    }
+    return null
 }
 
 const ALLOWED_DOWNLOAD_HOSTS = new Set([

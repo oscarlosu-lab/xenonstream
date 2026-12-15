@@ -15,6 +15,7 @@ import {
     getLocalInstallerFileName,
     GithubReleaseObject,
     retryWhileLocked,
+    selectLatestRelease,
     selectReleaseAsset,
     verifyDownloadedAsset,
     writeStreamToFile,
@@ -82,12 +83,7 @@ export async function checkForUpdates(
             headers: token ? { authorization: `token ${token}` } : {},
         })
 
-        for (const release in releases) {
-            if (releases[release].prerelease === prereleases) {
-                latestRelease = releases[release] as GithubReleaseObject
-                break
-            }
-        }
+        latestRelease = selectLatestRelease(releases, Boolean(prereleases))
     } catch (error) {
         console.error(error)
         logger.log('updater', __filename + '[checkForUpdates()] Error while checking for updates:', error)

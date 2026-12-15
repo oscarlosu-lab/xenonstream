@@ -1,4 +1,5 @@
 import { app as ElectronApp, BrowserWindow, ipcMain, shell } from 'electron'
+import { isPrereleaseVersion } from './helpers/updaterCore'
 import Store from 'electron-store'
 import { randomUUID } from 'crypto'
 import Debug from 'debug'
@@ -200,7 +201,7 @@ export default class Application {
             updater({
                 // debug: true,
                 silent: true,
-                prereleases: (ElectronApp.getVersion().includes('beta')) ? true : false,
+                prereleases: isPrereleaseVersion(ElectronApp.getVersion()),
             }, this)
 
             this.log('electron', __filename+'[loadApplicationDefaults()] Electron has been fully loaded. Ready to open windows')

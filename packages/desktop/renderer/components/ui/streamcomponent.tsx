@@ -54,7 +54,7 @@ function StreamComponent({
     const { t } = useTranslation()
     const { settings, setSettings } = useSettings()
     // The mode the player was started with: the global setting or the choice for this game
-    const mouseKeyboard = (xPlayer as any)?._config?.input_mousekeyboard === true || settings.input_mousekeyboard === true
+    const mouseKeyboard = (xPlayer as any)?._config !== undefined ? (xPlayer as any)._config.input_mousekeyboard === true : settings.input_mousekeyboard === true
     const hintUntil = React.useRef(0)
     const audioDevices = useAudioDevices()
 

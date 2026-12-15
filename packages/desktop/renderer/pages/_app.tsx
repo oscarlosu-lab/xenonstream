@@ -185,7 +185,7 @@ export default function MyApp({ Component, pageProps }) {
                             }
                             if(result.autoStream !== '')
                                 autoStreamTimeout = setTimeout(() => {
-                                    router.push('stream/'+result.autoStream)
+                                    router.push('/stream/' + encodeURIComponent(result.autoStream))
                                 }, 1000)
                         }).catch(() => {
                             // Ignore onUiShown errors

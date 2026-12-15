@@ -7,6 +7,19 @@ import { GyroInputService } from './gyroService'
 // Report type of vibration messages on the input channel (see Channel/Input in the library)
 const VIBRATION_REPORT = 128
 
+function actuatorEffectType(actuator: any): string {
+    if (typeof actuator?.type === 'string' && actuator.type !== '') {
+        return actuator.type
+    }
+    if (Array.isArray(actuator?.effects)) {
+        const first = actuator.effects.find((entry: unknown) => typeof entry === 'string' && entry !== '')
+        if (first) {
+            return first
+        }
+    }
+    return 'dual-rumble'
+}
+
 export function clampVibrationStrength(value: unknown): number {
     if (typeof value !== 'number' || !Number.isFinite(value)) {
         return 100
@@ -31,7 +44,7 @@ export async function testGamepadVibration(strength: number): Promise<boolean> {
             continue
         }
         try {
-            await actuator.playEffect(actuator.type, {
+            await actuator.playEffect(actuatorEffectType(actuator), {
                 startDelay: 0,
                 duration: 220,
                 strongMagnitude: Math.min(1, 0.7 * scale),
@@ -126,6 +139,7 @@ export default class CompactGamepadDriver extends GamepadDriver {
     start(){
         this._running = true
         this._stopped = false
+        this.handleVibration()
         if (this._gyroConfig.mode !== 'off') {
             if (!this._gyroService) {
                 this._gyroService = new GyroInputService()
@@ -167,6 +181,7 @@ export default class CompactGamepadDriver extends GamepadDriver {
     // Read when the channel is about to send instead: 8 ms on average, with the same number of packets.
     run(){
         this._stopped = false
+        this.handleVibration()
         const input = this._application?.getChannelProcessor('input')
         if(input === undefined || input._readsOnSend === true){
             return
@@ -227,6 +242,7 @@ export default class CompactGamepadDriver extends GamepadDriver {
     }
 
     requestStates(){
+        this.handleVibration()
         if (this._paused) {
             this._sentNeutralWhilePaused = true
             return [this.neutralState()]
@@ -324,12 +340,13 @@ export default class CompactGamepadDriver extends GamepadDriver {
 
         const play = () => {
             const actuator = this.connectedGamepads()[index]?.vibrationActuator as any
-            if(! actuator){
+            if(! actuator || typeof actuator.playEffect !== 'function'){
                 return
             }
 
+            const effectType = actuatorEffectType(actuator)
             const effect = { startDelay: 0, duration: duration, strongMagnitude: leftMotor, weakMagnitude: rightMotor, leftTrigger: leftTrigger, rightTrigger: rightTrigger }
-            if(actuator.type === 'dual-rumble'){
+            if(effectType === 'dual-rumble'){
                 // No trigger motors: blend the trigger rumble into the weak motor (same as the library)
                 const intensityRumble = rightMotor < .6 ? (.6 - rightMotor) / 2 : 0
                 const intensityTriggers = (leftTrigger + rightTrigger) / 4
@@ -337,10 +354,10 @@ export default class CompactGamepadDriver extends GamepadDriver {
                 effect.leftTrigger = 0
                 effect.rightTrigger = 0
             }
-            Promise.resolve(actuator.playEffect(actuator.type, effect)).catch(() => {
+            Promise.resolve(actuator.playEffect(effectType, effect)).catch(() => {
                 // Defensive fallback for actuators that reject trigger-rumble fields
                 if (effect.leftTrigger > 0 || effect.rightTrigger > 0) {
-                    Promise.resolve(actuator.playEffect(actuator.type, {
+                    Promise.resolve(actuator.playEffect(effectType, {
                         startDelay: 0,
                         duration,
                         strongMagnitude: leftMotor,

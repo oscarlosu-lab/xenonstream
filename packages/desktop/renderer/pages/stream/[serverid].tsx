@@ -193,9 +193,8 @@ function Stream() {
                 case 'queued': {
                     // Waiting in queue
                     const waitSeconds = session.queue?.waitSeconds ?? session.waitingTimes?.estimatedTotalWaitTimeInSeconds
-                    if(queueTime === 0 && typeof waitSeconds === 'number' && waitSeconds > 0){
-                        setQueueTime(waitSeconds)
-                        console.log('Setting queue to:', waitSeconds)
+                    if(typeof waitSeconds === 'number' && waitSeconds > 0){
+                        setQueueTime((current) => current === 0 ? waitSeconds : current)
                     }
                     if(typeof session.queue?.position === 'number' && session.queue.position > 0){
                         setQueuePosition(session.queue.position)
@@ -840,30 +839,6 @@ function Stream() {
             upscalerContextFlagsRef.current = null
         }
     }, [xPlayer])
-
-    React.useEffect(() => {
-        const driver = (xPlayer as any)?._inputDriver
-        if (driver && typeof driver.setVibrationStrength === 'function') {
-            driver.setVibrationStrength(settings.controller_vibration_strength)
-        }
-        if (driver && typeof driver.setMenuComboPreset === 'function') {
-            driver.setMenuComboPreset(normalizeMenuShortcutPreset(settings.input_menu_shortcut))
-        }
-        if (driver && typeof driver.setGyroConfig === 'function') {
-            driver.setGyroConfig(sanitizeGyroConfig(settings))
-        }
-    }, [
-        xPlayer,
-        settings.controller_vibration_strength,
-        settings.input_menu_shortcut,
-        settings.input_gyro_mode,
-        settings.input_gyro_activation,
-        settings.input_gyro_sensitivity,
-        settings.input_gyro_deadzone,
-        settings.input_gyro_smoothing,
-        settings.input_gyro_invert_x,
-        settings.input_gyro_invert_y,
-    ])
 
     function gamepadSend(button){
         console.log('Pressed button:', button)

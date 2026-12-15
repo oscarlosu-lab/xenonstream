@@ -280,4 +280,71 @@ describe('CompactGamepadDriver sanitizers', () => {
 
         Object.defineProperty(global, 'navigator', { configurable: true, value: origNavigator })
     })
+
+    test('hooks input.onMessage immediately on start/run and ignores null vibrationActuator or uses effects fallback', () => {
+        const origWindow = (global as any).window
+        const origNavigator = (global as any).navigator
+        const origOnMessage = jest.fn()
+        const playEffect = jest.fn(() => Promise.resolve())
+        let activePads: any[] = [{
+            connected: true,
+            mapping: 'standard',
+            buttons: Array(17).fill({ pressed: false, value: 0 }),
+            axes: [0, 0, 0, 0],
+            vibrationActuator: null,
+        }]
+
+        Object.defineProperty(global, 'window', {
+            configurable: true,
+            value: { addEventListener: jest.fn(), removeEventListener: jest.fn() },
+        })
+        Object.defineProperty(global, 'navigator', {
+            configurable: true,
+            value: { getGamepads: jest.fn(() => activePads) },
+        })
+
+        const inputChannel: any = {
+            _inputFps: { count: jest.fn() },
+            _rumbleEnabled: true,
+            getGamepadQueue: jest.fn(() => []),
+            queueGamepadStates: jest.fn(),
+            onMessage: origOnMessage,
+        }
+
+        const driver = new CompactGamepadDriver()
+        driver.setApplication({
+            getChannelProcessor: (name: string) => (name === 'input' ? inputChannel : undefined),
+        } as any)
+
+        // Hooked synchronously on start() before the 500 ms interval fires
+        driver.start()
+        expect(inputChannel._compactVibration).toBe(true)
+
+        const buf = new ArrayBuffer(13)
+        const view = new DataView(buf)
+        view.setUint8(0, 128)
+        view.setUint8(3, 0)
+        view.setUint8(4, 100)
+        view.setUint8(5, 50)
+        view.setUint16(8, 100, true)
+
+        // Does not throw or fall back to upstream InputChannel.onMessage when vibrationActuator is null
+        expect(() => inputChannel.onMessage({ data: buf } as MessageEvent)).not.toThrow()
+        expect(origOnMessage).not.toHaveBeenCalled()
+
+        // Falls back to actuator.effects[0] when actuator.type is absent
+        activePads = [{
+            connected: true,
+            mapping: 'standard',
+            buttons: Array(17).fill({ pressed: false, value: 0 }),
+            axes: [0, 0, 0, 0],
+            vibrationActuator: { effects: ['dual-rumble'], playEffect },
+        }]
+        inputChannel.onMessage({ data: buf } as MessageEvent)
+        expect(playEffect).toHaveBeenCalledWith('dual-rumble', expect.objectContaining({ strongMagnitude: 1 }))
+
+        driver.stop()
+        Object.defineProperty(global, 'window', { configurable: true, value: origWindow })
+        Object.defineProperty(global, 'navigator', { configurable: true, value: origNavigator })
+    })
 })

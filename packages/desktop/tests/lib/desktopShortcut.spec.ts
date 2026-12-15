@@ -49,11 +49,11 @@ describe('desktop shortcut', () => {
     test('Linux: writes the file with its icon and can repeat it', () => {
         fs.mkdirSync(path.join(mockPaths.app, 'app', 'images'), { recursive: true })
         fs.writeFileSync(path.join(mockPaths.app, 'app', 'images', 'logo.png'), 'png')
-        const environment = { platform: 'linux' as const, execPath: '/tmp/.mount/app', env: { APPIMAGE: '/home/u/X.AppImage' }, profile: '' }
+        const environment = { platform: 'linux' as const, execPath: '/tmp/.mount/app', env: { APPIMAGE: '/opt/apps/X.AppImage' }, profile: '' }
         expect(createDesktopShortcut('HALO', 'Halo', environment)).toBe(true)
         expect(createDesktopShortcut('HALO', 'Halo', environment)).toBe(true)
         const text = fs.readFileSync(path.join(mockPaths.desktop, 'Halo (XenonStream).desktop'), 'utf8')
-        expect(text).toContain('Exec="/home/u/X.AppImage" "--connect=xcloud_HALO"')
+        expect(text).toContain('Exec="/opt/apps/X.AppImage" "--connect=xcloud_HALO"')
         expect(fs.existsSync(path.join(mockPaths.userData, 'shortcut-icon.png'))).toBe(true)
     })
 
@@ -70,5 +70,9 @@ describe('desktop shortcut', () => {
         fs.rmSync(mockPaths.desktop, { recursive: true })
         expect(createDesktopShortcut('HALO', 'Halo', environment)).toBe(false)
         expect(mockWriteShortcut).not.toHaveBeenCalled()
+
+        // Returns false instead of throwing if writing the Linux .desktop entry fails
+        fs.writeFileSync(mockPaths.desktop, 'not-a-directory')
+        expect(createDesktopShortcut('HALO', 'Halo', { platform: 'linux', execPath: '/opt/app', env: {}, profile: '' })).toBe(false)
     })
 })

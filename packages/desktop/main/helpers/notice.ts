@@ -17,7 +17,13 @@ export interface AppNotice {
 interface NoticeOwner {
     _mainWindow?: {
         isDestroyed?(): boolean;
-        webContents?: { send(channel: string, args: unknown): void };
+        on?(event: string, listener: (...args: any[]) => void): void;
+        removeListener?(event: string, listener: (...args: any[]) => void): void;
+        webContents?: {
+            send(channel: string, args: unknown): void;
+            on?(event: string, listener: (...args: any[]) => void): void;
+            removeListener?(event: string, listener: (...args: any[]) => void): void;
+        };
     };
 }
 
@@ -46,8 +52,9 @@ async function showNative(notice: AppNotice): Promise<boolean> {
 
 /** Resolves to true when the user chose `confirmLabel`, false when they closed the message. */
 export function showAppNotice(owner: unknown, notice: AppNotice): Promise<boolean> {
+    const winRef = () => (owner as NoticeOwner | undefined)?._mainWindow
     const page = () => {
-        const win = (owner as NoticeOwner | undefined)?._mainWindow
+        const win = winRef()
         return win && win.isDestroyed?.() !== true ? win.webContents : undefined
     }
     if (page() === undefined) {
@@ -57,23 +64,65 @@ export function showAppNotice(owner: unknown, notice: AppNotice): Promise<boolea
     return new Promise((resolve, reject) => {
         // Only the app's own window gets the id, so nobody else can answer.
         const id = crypto.randomUUID()
-        const startedAt = Date.now()
+        let startedAt = Date.now()
+        let received = false
+        let settled = false
+        let timer: ReturnType<typeof setInterval> | undefined
+        const win = winRef()
+        const wc = page()
+
+        const stopTimer = () => {
+            if (timer !== undefined) {
+                clearInterval(timer)
+                timer = undefined
+            }
+        }
+        const cleanup = () => {
+            stopTimer()
+            pending.delete(id)
+            win?.removeListener?.('closed', onClosed)
+            wc?.removeListener?.('destroyed', onClosed)
+            wc?.removeListener?.('did-start-navigation', onNavigate)
+        }
         const send = () => {
+            if (settled) return
             const target = page()
             if (target === undefined || Date.now() - startedAt >= NOTICE_PAGE_TIMEOUT_MS) {
-                clearInterval(timer)
-                pending.delete(id)
+                settled = true
+                cleanup()
                 showNative(notice).then(resolve, reject)
                 return
             }
             target.send('app', { action: 'onNotice', id: 0, data: { id, ...notice } })
         }
-        const timer = setInterval(send, RESEND_MS)
+        const onClosed = () => {
+            if (settled) return
+            settled = true
+            cleanup()
+            resolve(false)
+        }
+        const onNavigate = (_event: unknown, _url: unknown, isInPlace?: boolean, isMainFrame?: boolean) => {
+            if (settled || !received || isInPlace === true || isMainFrame === false) return
+            received = false
+            startedAt = Date.now()
+            stopTimer()
+            timer = setInterval(send, RESEND_MS)
+        }
+
+        win?.on?.('closed', onClosed)
+        wc?.on?.('destroyed', onClosed)
+        wc?.on?.('did-start-navigation', onNavigate)
+
+        timer = setInterval(send, RESEND_MS)
         pending.set(id, {
-            received: () => clearInterval(timer),
+            received: () => {
+                received = true
+                stopTimer()
+            },
             resolve: (confirmed) => {
-                clearInterval(timer)
-                pending.delete(id)
+                if (settled) return
+                settled = true
+                cleanup()
                 resolve(confirmed)
             },
         })
