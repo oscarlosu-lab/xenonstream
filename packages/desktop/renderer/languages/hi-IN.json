@@ -629,7 +629,8 @@
             "console": {
                 "label": "कंसोल",
                 "series": "Series X|S",
-                "one": "Xbox One"
+                "one": "Xbox One",
+                "any": "सभी कंसोल"
             },
             "ownership": {
                 "label": "दिखाएँ",
@@ -662,7 +663,51 @@
                 "tools": "टूल्स"
             },
             "previousCategory": "पिछली श्रेणी",
-            "nextCategory": "अगली श्रेणी"
+            "nextCategory": "अगली श्रेणी",
+            "gameCount": "{{count}} गेम",
+            "gameCountOne": "1 गेम",
+            "sortDefault": "डिफ़ॉल्ट",
+            "sortRecentlyAdded": "हाल ही में जोड़े गए",
+            "sortNameDesc": "Z–A",
+            "sortRelease": "रिलीज़ तिथि",
+            "sortRecent": "अंतिम बार खेला",
+            "letters": {
+                "label": "अक्षर से फ़िल्टर",
+                "all": "सभी",
+                "filterBy": "अक्षर {{letter}}"
+            },
+            "filters": {
+                "button": "फ़िल्टर",
+                "close": "फ़िल्टर बंद करें",
+                "clear": "साफ़ करें"
+            },
+            "input": {
+                "label": "इनपुट",
+                "any": "कोई भी",
+                "controller": "कंट्रोलर",
+                "kbm": "माउस और कीबोर्ड"
+            },
+            "players": {
+                "label": "खिलाड़ियों की संख्या",
+                "single-player": "सिंगल प्लेयर",
+                "online-coop": "ऑनलाइन को-ऑप",
+                "local-coop": "लोकल को-ऑप",
+                "cross-platform-coop": "क्रॉस-प्लेटफ़ॉर्म को-ऑप",
+                "online-multiplayer": "ऑनलाइन मल्टीप्लेयर",
+                "local-multiplayer": "लोकल मल्टीप्लेयर",
+                "cross-platform-multiplayer": "क्रॉस-प्लेटफ़ॉर्म मल्टीप्लेयर",
+                "split-screen": "स्प्लिट स्क्रीन"
+            },
+            "features": {
+                "label": "सुविधाएँ",
+                "4k": "4K Ultra HD",
+                "fps60": "60 fps+",
+                "fps120": "120 fps",
+                "hdr": "HDR10",
+                "ray-tracing": "रे ट्रेसिंग",
+                "play-anywhere": "Xbox Play Anywhere",
+                "cloud-saves": "क्लाउड सेव"
+            }
         },
         "badges": {
             "owned": "खरीदा गया",

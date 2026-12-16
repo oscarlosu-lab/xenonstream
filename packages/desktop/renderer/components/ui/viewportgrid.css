@@ -18,3 +18,47 @@ div.component_scrollgrid_cell {
 div.component_scrollgrid_sentinel {
     height: 1px;
 }
+
+div.component_scrollgrid_group {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-top: 10px;
+    padding-bottom: 2px;
+}
+
+button.component_scrollgrid_groupbtn {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 8px;
+    padding: 2px 6px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+
+button.component_scrollgrid_groupbtn:hover {
+    background: rgba(74, 222, 128, 0.12);
+}
+
+span.component_scrollgrid_groupletter {
+    font-size: 18px;
+    font-weight: 700;
+    color: #4ade80;
+    line-height: 1.2;
+}
+
+span.component_scrollgrid_groupcount {
+    font-size: 12px;
+    font-weight: 600;
+    color: #94a3b8;
+}
+
+span.component_scrollgrid_groupline {
+    flex: 1 1 0;
+    height: 1px;
+    background: rgba(148, 163, 184, 0.18);
+}

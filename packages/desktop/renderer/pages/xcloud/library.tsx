@@ -3,7 +3,7 @@ import Head from 'next/head'
 import Ipc from '../../lib/ipc'
 import Link from 'next/link'
 import Loader from '../../components/ui/loader'
-import ScrollGrid from '../../components/ui/scrollgrid'
+import ScrollGrid, { ScrollGridGroupHeader } from '../../components/ui/scrollgrid'
 import GameTitleDynamic from '../../components/ui/game/titledynamic'
 import BreadcrumbBar from '../../components/ui/breadcrumbbar'
 import Button from '../../components/ui/button'
@@ -11,7 +11,28 @@ import CatalogFilterBar from '../../components/xcloud/catalogFilterBar'
 import LibraryButtonsTip from '../../components/xcloud/libraryButtonsTip'
 import { useQuery } from 'react-query'
 import { useTranslation } from 'react-i18next'
-import { CatalogGeneration, CatalogSort, catalogGridKey, CategoryCount, OwnershipFilter } from '../../../shared/catalogFilters'
+import {
+    activeAdvancedFilterCount,
+    CatalogFeature,
+    CatalogGeneration,
+    CatalogInputFilter,
+    CatalogLetter,
+    CatalogPlayerMode,
+    CatalogSort,
+    catalogGridKey,
+    CategoryCount,
+    LetterCount,
+    LetterGroup,
+    OwnershipFilter,
+} from '../../../shared/catalogFilters'
+
+interface LibraryQueryPayload {
+    titleIds: string[]
+    total: number
+    letters: LetterCount[]
+    letterGroups: LetterGroup[]
+    catalogRefreshing: boolean
+}
 import { SEARCH_FILLED_EVENT } from '../../../shared/buttonHints'
 import { useCatalogSessionState } from '../../lib/catalog-session'
 import { requestOnScreenKeyboard } from '../../components/ui/osk/host'
@@ -43,22 +64,54 @@ function xCloudLibrary() {
     }, [searchFilled])
 
     const trimmedSearch = filters.query.trim()
-    const filterActive = trimmedSearch !== '' || filters.category !== '' || filters.generation !== 'any'
+    const advancedCount = activeAdvancedFilterCount(filters)
+    const filterActive = trimmedSearch !== '' || filters.category !== '' || filters.letter !== '' || advancedCount > 0
 
-    const titlesQuery = useQuery(
-        ['xCloudTitles', trimmedSearch, filters.category, filters.ownership, filters.generation, filters.sort],
-        () => Ipc.send('xCloud', 'filterTitles', { name: trimmedSearch, category: filters.category, ownership: filters.ownership, generation: filters.generation, sort: filters.sort }),
-        // Names, categories and dates arrive in the background after the title list
-        { staleTime: 60 * 1000, keepPreviousData: true, refetchInterval: (filterActive || filters.sort !== 'default') ? 2000 : false }
+    const libraryQuery = useQuery<LibraryQueryPayload>(
+        ['xCloudLibrary', trimmedSearch, filters.category, filters.ownership, filters.generation, filters.sort, filters.letter, filters.input, filters.players.join(','), filters.features.join(',')],
+        () => Ipc.send('xCloud', 'queryLibrary', {
+            name: trimmedSearch,
+            category: filters.category,
+            ownership: filters.ownership,
+            generation: filters.generation,
+            sort: filters.sort,
+            letter: filters.letter,
+            input: filters.input,
+            players: filters.players,
+            features: filters.features,
+        }),
+        // Names, categories, attributes and dates arrive in the background after the title list
+        {
+            staleTime: 60 * 1000,
+            keepPreviousData: true,
+            refetchInterval: (data) => (data?.catalogRefreshing && (filterActive || filters.sort !== 'default')) ? 2000 : false,
+        },
     )
 
     const categoriesQuery = useQuery<CategoryCount[]>(
-        ['xCloudCategories', filters.ownership, filters.generation],
-        () => Ipc.send('xCloud', 'getCategories', { ownership: filters.ownership, generation: filters.generation }),
-        { staleTime: 60 * 1000, keepPreviousData: true, refetchInterval: (data) => (data && data.length > 0) ? 30 * 1000 : 3000 }
+        ['xCloudCategories', filters.ownership, filters.generation, filters.input, filters.players.join(','), filters.features.join(',')],
+        () => Ipc.send('xCloud', 'getCategories', {
+            ownership: filters.ownership,
+            generation: filters.generation,
+            input: filters.input,
+            players: filters.players,
+            features: filters.features,
+        }),
+        { staleTime: 60 * 1000, keepPreviousData: true, refetchInterval: (data) => (data && data.length > 0) ? 30 * 1000 : 3000 },
     )
 
-    const titles: string[] = titlesQuery.data || []
+    const titles: string[] = libraryQuery.data?.titleIds || []
+    const totalCount: number = libraryQuery.data?.total ?? titles.length
+    const letters: LetterCount[] = React.useMemo(() => libraryQuery.data?.letters || [], [libraryQuery.data?.letters])
+    const groupHeaders = React.useMemo(() => {
+        const groups = libraryQuery.data?.letterGroups
+        if (!Array.isArray(groups) || groups.length === 0) return undefined
+        const map = new Map<number, ScrollGridGroupHeader>()
+        for (const group of groups) {
+            map.set(group.startIndex, { letter: group.letter, count: group.count })
+        }
+        return map
+    }, [libraryQuery.data?.letterGroups])
     const categories: CategoryCount[] = React.useMemo(() => categoriesQuery.data || [], [categoriesQuery.data])
     const categoryNames = React.useMemo(() => categories.map((entry) => entry.name), [categories])
 
@@ -69,6 +122,16 @@ function xCloudLibrary() {
         }
     }, [categoryNames, filters.category, updateFilters])
 
+    // A letter that no longer has titles (e.g. after narrowing filters) falls back to "All".
+    React.useEffect(() => {
+        if (filters.letter === '' || letters.length === 0) return
+        if (!letters.some((entry) => entry.count > 0)) return
+        const match = letters.find((entry) => entry.letter === filters.letter)
+        if (!match || match.count === 0) {
+            updateFilters({ letter: '' })
+        }
+    }, [letters, filters.letter, updateFilters])
+
     // LB / RB switch the category tab (buttons in the filter bar); focus then returns to the first title.
     // LT / RT jump one screen inside the grid (ScrollGrid).
     const stepCategory = React.useCallback((category: string) => {
@@ -78,7 +141,7 @@ function xCloudLibrary() {
     }, [updateFilters])
 
     React.useEffect(() => {
-        if (!focusFirstTitleRef.current || titlesQuery.isFetching) {
+        if (!focusFirstTitleRef.current || libraryQuery.isFetching) {
             return
         }
         let frames = 0
@@ -98,7 +161,7 @@ function xCloudLibrary() {
         }
         raf = window.requestAnimationFrame(tryFocus)
         return () => window.cancelAnimationFrame(raf)
-    }, [titles, titlesQuery.isFetching])
+    }, [titles, libraryQuery.isFetching])
 
     // Y focuses the search box: open the on-screen keyboard chosen in Settings > Input.
     React.useEffect(() => {
@@ -113,11 +176,28 @@ function xCloudLibrary() {
 
     const clearFilters = React.useCallback(() => {
         setSearchTerm('')
-        updateFilters({ query: '', category: '', generation: 'any' })
+        updateFilters({
+            query: '',
+            category: '',
+            generation: 'any',
+            letter: '',
+            input: 'any',
+            players: [],
+            features: [],
+        })
+    }, [updateFilters])
+
+    const clearAdvancedFilters = React.useCallback(() => {
+        updateFilters({
+            generation: 'any',
+            input: 'any',
+            players: [],
+            features: [],
+        })
     }, [updateFilters])
 
     const renderContent = () => {
-        if (titlesQuery.isLoading && !titlesQuery.data) {
+        if (libraryQuery.isLoading && !libraryQuery.data) {
             return <Loader />
         }
 
@@ -133,7 +213,25 @@ function xCloudLibrary() {
         }
 
         return (
-            <ScrollGrid key={ catalogGridKey({ query: trimmedSearch, category: filters.category, ownership: filters.ownership, generation: filters.generation, sort: filters.sort }) } gamepadJump={ true }>
+            <ScrollGrid
+                key={ catalogGridKey({
+                    query: trimmedSearch,
+                    category: filters.category,
+                    ownership: filters.ownership,
+                    generation: filters.generation,
+                    sort: filters.sort,
+                    letter: filters.letter,
+                    input: filters.input,
+                    players: filters.players,
+                    features: filters.features,
+                }) }
+                gamepadJump={ true }
+                groupHeaders={ groupHeaders }
+                onGroupSelect={ (selected) => {
+                    updateFilters({ letter: selected as CatalogLetter })
+                    window.scrollTo({ top: 0 })
+                } }
+            >
                 { titles.map((item, index) => (
                     <GameTitleDynamic
                         titleId={ item }
@@ -193,6 +291,19 @@ function xCloudLibrary() {
                 onSortChange={ (sort: CatalogSort) => updateFilters({ sort }) }
                 generation={ filters.generation }
                 onGenerationChange={ (generation: CatalogGeneration) => updateFilters({ generation }) }
+                letter={ filters.letter }
+                letters={ letters }
+                onLetterChange={ (letter: CatalogLetter) => updateFilters({ letter }) }
+                input={ filters.input }
+                onInputChange={ (input: CatalogInputFilter) => updateFilters({ input }) }
+                players={ filters.players }
+                onPlayersChange={ (players: CatalogPlayerMode[]) => updateFilters({ players }) }
+                features={ filters.features }
+                onFeaturesChange={ (features: CatalogFeature[]) => updateFilters({ features }) }
+                totalCount={ totalCount }
+                hasActiveFilters={ filterActive }
+                onClearFilters={ clearFilters }
+                onClearAdvancedFilters={ clearAdvancedFilters }
             />
 
             { renderContent() }

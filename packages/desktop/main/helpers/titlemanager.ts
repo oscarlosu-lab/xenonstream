@@ -6,15 +6,29 @@ import { selectOptimizedTitles } from '../../shared/homeRows'
 import { consoleGeneration, isFreeToPlay, isInGamePass } from '../../shared/titleBadges'
 import {
     buildCategoryCounts,
+    buildLetterCounts,
+    buildLetterGroups,
+    CatalogFeature,
+    CatalogInputFilter,
+    CatalogLetter,
+    CatalogPlayerMode,
     CatalogTitleLike,
     CategoryCount,
+    extractAddedDate,
+    extractCatalogAttributes,
     filterCatalogTitles,
+    LetterCount,
+    LetterGroup,
     normalizeCategories,
     CatalogGeneration,
     CatalogSort,
     normalizeCatalogGeneration,
+    normalizeCatalogInput,
+    normalizeCatalogLetter,
     normalizeCatalogSort,
+    normalizeFeatures,
     normalizeOwnershipFilter,
+    normalizePlayerModes,
     OwnershipFilter,
 } from '../../shared/catalogFilters'
 
@@ -66,12 +80,33 @@ interface FilterArgs {
     ownership?: OwnershipFilter;
     sort?: CatalogSort;
     generation?: CatalogGeneration;
+    letter?: CatalogLetter;
+    input?: CatalogInputFilter;
+    players?: readonly CatalogPlayerMode[];
+    features?: readonly CatalogFeature[];
 }
 
 interface CategoryArgs {
     ownership?: OwnershipFilter;
     generation?: CatalogGeneration;
     onlyEntitled?: boolean;
+    input?: CatalogInputFilter;
+    players?: readonly CatalogPlayerMode[];
+    features?: readonly CatalogFeature[];
+}
+
+export interface CatalogExtraSignals {
+    recentlyAddedIds?: readonly string[];
+    recentIds?: readonly string[];
+    mkbProducts?: ReadonlySet<string>;
+}
+
+export interface LibraryQueryResult {
+    titleIds: string[];
+    total: number;
+    letters: LetterCount[];
+    letterGroups: LetterGroup[];
+    catalogRefreshing: boolean;
 }
 
 function resolveOwnership(filter: { ownership?: unknown; onlyEntitled?: boolean }): OwnershipFilter {
@@ -322,17 +357,49 @@ export default class TitleManager {
         return returnTitles
     }
 
-    toCatalogEntries():CatalogTitleLike[]{
-        return Object.values(this._xCloudTitles as Record<string, Title>).map((titleObj) => ({
-            titleId: titleObj.titleId,
-            hasEntitlement: titleObj.hasEntitlement === true,
-            categories: titleObj.categories,
-            name: titleObj.catalogDetails?.ProductTitle,
-            inGamePass: isInGamePass(titleObj),
-            isFreeInStore: isFreeToPlay(titleObj),
-            generation: consoleGeneration(titleObj),
-            releaseDate: titleObj.catalogDetails?.OriginalReleaseDate,
-        }))
+    toCatalogEntries(extra?:CatalogExtraSignals):CatalogTitleLike[]{
+        const recentlyAddedRank = new Map<string, number>()
+        if(Array.isArray(extra?.recentlyAddedIds)){
+            extra.recentlyAddedIds.forEach((id, idx) => {
+                if(typeof id === 'string' && !recentlyAddedRank.has(id)){
+                    recentlyAddedRank.set(id, idx)
+                }
+            })
+        }
+        const recentRank = new Map<string, number>()
+        if(Array.isArray(extra?.recentIds)){
+            extra.recentIds.forEach((id, idx) => {
+                if(typeof id === 'string' && !recentRank.has(id)){
+                    recentRank.set(id, idx)
+                }
+            })
+        }
+        const mkbProducts = extra?.mkbProducts
+
+        return Object.values(this._xCloudTitles as Record<string, Title>).map((titleObj) => {
+            const attributes = extractCatalogAttributes(titleObj.catalogDetails)
+            const supportsKbm = attributes.includes('ConsoleKeyboardMouse')
+                || Boolean(mkbProducts && (mkbProducts.has(titleObj.titleId) || (titleObj.productId && mkbProducts.has(titleObj.productId))))
+            const supportsController = Array.isArray(titleObj.supportedInputTypes) && titleObj.supportedInputTypes.length > 0
+                ? titleObj.supportedInputTypes.some((value: unknown) => typeof value === 'string' && value.toLowerCase().includes('controller'))
+                : true
+            return {
+                titleId: titleObj.titleId,
+                hasEntitlement: titleObj.hasEntitlement === true,
+                categories: titleObj.categories,
+                name: titleObj.catalogDetails?.ProductTitle,
+                inGamePass: isInGamePass(titleObj),
+                isFreeInStore: isFreeToPlay(titleObj),
+                generation: consoleGeneration(titleObj),
+                releaseDate: titleObj.catalogDetails?.OriginalReleaseDate,
+                addedDate: extractAddedDate(titleObj.catalogDetails),
+                recentlyAddedRank: recentlyAddedRank.get(titleObj.titleId),
+                recentRank: recentRank.get(titleObj.titleId),
+                attributes,
+                supportsKbm,
+                supportsController,
+            }
+        })
     }
 
     /** Playable titles optimized for Xbox Series X|S, newest first (Home row). */
@@ -345,20 +412,58 @@ export default class TitleManager {
         })), limit)
     }
 
-    filterTitles(filter:FilterArgs){
-        return filterCatalogTitles(this.toCatalogEntries(), {
+    filterTitles(filter:FilterArgs, extra?:CatalogExtraSignals){
+        return filterCatalogTitles(this.toCatalogEntries(extra), {
             category: typeof filter?.category === 'string' ? filter.category : undefined,
             ownership: resolveOwnership(filter || {}),
             query: typeof filter?.name === 'string' ? filter.name : '',
             sort: normalizeCatalogSort(filter?.sort),
             generation: normalizeCatalogGeneration(filter?.generation),
+            letter: normalizeCatalogLetter(filter?.letter),
+            input: normalizeCatalogInput(filter?.input),
+            players: normalizePlayerModes(filter?.players),
+            features: normalizeFeatures(filter?.features),
         }).map((entry) => entry.titleId)
     }
 
-    getCategories(args:CategoryArgs = {}):CategoryCount[]{
-        const entries = filterCatalogTitles(this.toCatalogEntries(), {
+    queryLibrary(filter:FilterArgs = {}, extra?:CatalogExtraSignals):LibraryQueryResult{
+        const sort = normalizeCatalogSort(filter?.sort)
+        const letter = normalizeCatalogLetter(filter?.letter)
+        const withoutLetter = filterCatalogTitles(this.toCatalogEntries(extra), {
+            category: typeof filter?.category === 'string' ? filter.category : undefined,
+            ownership: resolveOwnership(filter || {}),
+            query: typeof filter?.name === 'string' ? filter.name : '',
+            sort: 'default',
+            generation: normalizeCatalogGeneration(filter?.generation),
+            input: normalizeCatalogInput(filter?.input),
+            players: normalizePlayerModes(filter?.players),
+            features: normalizeFeatures(filter?.features),
+        })
+        const letters = buildLetterCounts(withoutLetter)
+        const sorted = filterCatalogTitles(withoutLetter, {
+            ownership: 'all',
+            letter,
+            sort,
+        })
+        const letterGroups = (sort === 'name' || sort === 'name_desc') && letter === ''
+            ? buildLetterGroups(sorted)
+            : []
+        return {
+            titleIds: sorted.map((entry) => entry.titleId),
+            total: sorted.length,
+            letters,
+            letterGroups,
+            catalogRefreshing: this._catalogIsRefreshing,
+        }
+    }
+
+    getCategories(args:CategoryArgs = {}, extra?:CatalogExtraSignals):CategoryCount[]{
+        const entries = filterCatalogTitles(this.toCatalogEntries(extra), {
             ownership: resolveOwnership(args || {}),
             generation: normalizeCatalogGeneration(args?.generation),
+            input: normalizeCatalogInput(args?.input),
+            players: normalizePlayerModes(args?.players),
+            features: normalizeFeatures(args?.features),
         })
         return buildCategoryCounts(entries)
     }

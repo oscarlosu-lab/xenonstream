@@ -629,7 +629,8 @@
             "console": {
                 "label": "Konsol",
                 "series": "Series X|S",
-                "one": "Xbox One"
+                "one": "Xbox One",
+                "any": "Semua konsol"
             },
             "ownership": {
                 "label": "Tampilkan",
@@ -662,7 +663,51 @@
                 "tools": "Alat"
             },
             "previousCategory": "Kategori sebelumnya",
-            "nextCategory": "Kategori berikutnya"
+            "nextCategory": "Kategori berikutnya",
+            "gameCount": "{{count}} game",
+            "gameCountOne": "1 game",
+            "sortDefault": "Default",
+            "sortRecentlyAdded": "Baru ditambahkan",
+            "sortNameDesc": "Z–A",
+            "sortRelease": "Tanggal rilis",
+            "sortRecent": "Terakhir dimainkan",
+            "letters": {
+                "label": "Filter menurut huruf",
+                "all": "Semua",
+                "filterBy": "Huruf {{letter}}"
+            },
+            "filters": {
+                "button": "Filter",
+                "close": "Tutup filter",
+                "clear": "Hapus"
+            },
+            "input": {
+                "label": "Input",
+                "any": "Apa saja",
+                "controller": "Kontroler",
+                "kbm": "Mouse & keyboard"
+            },
+            "players": {
+                "label": "Jumlah pemain",
+                "single-player": "Pemain tunggal",
+                "online-coop": "Ko-op online",
+                "local-coop": "Ko-op lokal",
+                "cross-platform-coop": "Ko-op lintas platform",
+                "online-multiplayer": "Multipemain online",
+                "local-multiplayer": "Multipemain lokal",
+                "cross-platform-multiplayer": "Multipemain lintas platform",
+                "split-screen": "Layar terbagi"
+            },
+            "features": {
+                "label": "Kemampuan",
+                "4k": "4K Ultra HD",
+                "fps60": "60 fps+",
+                "fps120": "120 fps",
+                "hdr": "HDR10",
+                "ray-tracing": "Ray Tracing",
+                "play-anywhere": "Xbox Play Anywhere",
+                "cloud-saves": "Simpanan cloud"
+            }
         },
         "badges": {
             "owned": "Dimiliki",

@@ -13,9 +13,17 @@ const BATCH = 60
 // Header (70 px) plus the button hints bar: what is left is one "screen" of rows for LT / RT.
 const CHROME_HEIGHT = 140
 
+export interface ScrollGridGroupHeader {
+    letter: string;
+    count: number;
+}
+
 interface ScrollGridProps {
     /** LT / RT jump one screen of rows (library). */
     gamepadJump?: boolean;
+    /** Optional Xbox Series letter section headers keyed by first tile index in the group. */
+    groupHeaders?: ReadonlyMap<number, ScrollGridGroupHeader>;
+    onGroupSelect?: (letter: string) => void;
     children: React.ReactNode;
 }
 
@@ -23,7 +31,7 @@ interface ScrollGridProps {
  * Console-style continuous grid: no pages, tiles are added as the end comes into view,
  * and LT / RT jump a screen at a time keeping the column.
  */
-function ScrollGrid({ gamepadJump = false, children }: ScrollGridProps) {
+function ScrollGrid({ gamepadJump = false, groupHeaders, onGroupSelect, children }: ScrollGridProps) {
     const items = React.Children.toArray(children)
     const total = items.length
     const [rendered, setRendered] = React.useState(() => renderCountFor(0, total, BATCH))
@@ -77,7 +85,7 @@ function ScrollGrid({ gamepadJump = false, children }: ScrollGridProps) {
             const grid = gridRef.current
             if (!grid || total === 0) return
             const step = (event as CustomEvent<{ step?: number }>).detail?.step === -1 ? -1 : 1
-            const cells = Array.from(grid.children) as HTMLElement[]
+            const cells = Array.from(grid.querySelectorAll<HTMLElement>('.component_scrollgrid_cell'))
             const tiles = Array.from(grid.querySelectorAll<HTMLElement>('[data-gamepad-tile]'))
             const active = document.activeElement
             const index = Math.max(0, tiles.findIndex((tile) => tile === active || tile.contains(active)))
@@ -97,25 +105,47 @@ function ScrollGrid({ gamepadJump = false, children }: ScrollGridProps) {
         return () => window.removeEventListener(GAMEPAD_FILTER_EVENT, onJump)
     }, [gamepadJump, total, shown, focusTile])
 
+    const hasGroups = Boolean(groupHeaders && groupHeaders.size > 0)
+
     return (
         <React.Fragment>
             <div ref={ gridRef } className="component_scrollgrid" style={{
                 display: 'grid',
                 gridTemplateColumns: `repeat(auto-fill, ${TILE_WIDTH}px)`,
-                gridAutoRows: `${TILE_HEIGHT}px`,
+                gridAutoRows: hasGroups ? 'auto' : `${TILE_HEIGHT}px`,
                 columnGap: COLUMN_GAP,
                 rowGap: ROW_GAP,
                 justifyContent: 'start',
                 alignContent: 'start',
                 paddingInline: INLINE_INSET,
-                marginTop: 25,
+                marginTop: 18,
                 paddingBottom: 24,
             }}>
-                { items.slice(0, shown).map((child, index) => (
-                    <div key={ React.isValidElement(child) && child.key !== null ? child.key : index } className="component_scrollgrid_cell">
-                        { child }
-                    </div>
-                )) }
+                { items.slice(0, shown).map((child, index) => {
+                    const group = groupHeaders?.get(index)
+                    return (
+                        <React.Fragment key={ React.isValidElement(child) && child.key !== null ? child.key : index }>
+                            { group ? (
+                                <div className="component_scrollgrid_group" role="heading" aria-level={ 3 }>
+                                    <button
+                                        type="button"
+                                        className="component_scrollgrid_groupbtn"
+                                        data-gamepad-skip=""
+                                        tabIndex={ -1 }
+                                        onClick={ () => onGroupSelect?.(group.letter) }
+                                    >
+                                        <span className="component_scrollgrid_groupletter">{ group.letter }</span>
+                                        <span className="component_scrollgrid_groupcount">{ group.count }</span>
+                                    </button>
+                                    <span className="component_scrollgrid_groupline" aria-hidden="true" />
+                                </div>
+                            ) : null }
+                            <div className="component_scrollgrid_cell">
+                                { child }
+                            </div>
+                        </React.Fragment>
+                    )
+                }) }
             </div>
             { shown < total ? <div ref={ sentinelRef } className="component_scrollgrid_sentinel" aria-hidden="true" /> : null }
         </React.Fragment>

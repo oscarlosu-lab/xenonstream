@@ -629,7 +629,8 @@
             "console": {
                 "label": "Konsol",
                 "series": "Series X|S",
-                "one": "Xbox One"
+                "one": "Xbox One",
+                "any": "Tüm konsollar"
             },
             "ownership": {
                 "label": "Göster",
@@ -662,7 +663,51 @@
                 "tools": "Araçlar"
             },
             "previousCategory": "Önceki kategori",
-            "nextCategory": "Sonraki kategori"
+            "nextCategory": "Sonraki kategori",
+            "gameCount": "{{count}} oyun",
+            "gameCountOne": "1 oyun",
+            "sortDefault": "Varsayılan",
+            "sortRecentlyAdded": "Son eklenenler",
+            "sortNameDesc": "Z–A",
+            "sortRelease": "Çıkış tarihi",
+            "sortRecent": "Son oynanan",
+            "letters": {
+                "label": "Harfe göre filtrele",
+                "all": "Tümü",
+                "filterBy": "{{letter}} harfi"
+            },
+            "filters": {
+                "button": "Filtreler",
+                "close": "Filtreleri kapat",
+                "clear": "Temizle"
+            },
+            "input": {
+                "label": "Giriş",
+                "any": "Tümü",
+                "controller": "Oyun kumandası",
+                "kbm": "Fare ve klavye"
+            },
+            "players": {
+                "label": "Oyuncu sayısı",
+                "single-player": "Tek oyunculu",
+                "online-coop": "Çevrimiçi eşli",
+                "local-coop": "Yerel eşli",
+                "cross-platform-coop": "Çapraz platform eşli",
+                "online-multiplayer": "Çevrimiçi çok oyunculu",
+                "local-multiplayer": "Yerel çok oyunculu",
+                "cross-platform-multiplayer": "Çapraz platform çok oyunculu",
+                "split-screen": "Bölünmüş ekran"
+            },
+            "features": {
+                "label": "Özellikler",
+                "4k": "4K Ultra HD",
+                "fps60": "60 fps+",
+                "fps120": "120 fps",
+                "hdr": "HDR10",
+                "ray-tracing": "Işın İzleme",
+                "play-anywhere": "Xbox Play Anywhere",
+                "cloud-saves": "Bulut kayıtları"
+            }
         },
         "badges": {
             "owned": "Satın alındı",

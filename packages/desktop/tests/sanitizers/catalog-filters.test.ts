@@ -308,11 +308,29 @@ describe('Catalog category slugs and i18n', () => {
                 expect(typeof catalog.category[slug]).toBe('string')
                 expect(catalog.category[slug].trim()).not.toBe('')
             }
-            for (const key of ['allCategories', 'noGamesMatch', 'clearFilters', 'previousCategory', 'nextCategory']) {
+            for (const key of ['allCategories', 'noGamesMatch', 'clearFilters', 'previousCategory', 'nextCategory', 'gameCount', 'gameCountOne', 'sortDefault', 'sortRecentlyAdded', 'sortNameDesc', 'sortRelease', 'sortRecent']) {
                 expect(catalog[key].trim()).not.toBe('')
             }
             for (const key of ['all', 'playable', 'gamepass', 'free', 'owned', 'label']) {
                 expect(catalog.ownership[key].trim()).not.toBe('')
+            }
+            for (const key of ['label', 'any', 'series', 'one']) {
+                expect(catalog.console[key].trim()).not.toBe('')
+            }
+            for (const key of ['label', 'all', 'filterBy']) {
+                expect(catalog.letters[key].trim()).not.toBe('')
+            }
+            for (const key of ['button', 'close', 'clear']) {
+                expect(catalog.filters[key].trim()).not.toBe('')
+            }
+            for (const key of ['label', 'any', 'controller', 'kbm']) {
+                expect(catalog.input[key].trim()).not.toBe('')
+            }
+            for (const key of ['label', 'single-player', 'online-coop', 'local-coop', 'cross-platform-coop', 'online-multiplayer', 'local-multiplayer', 'cross-platform-multiplayer', 'split-screen']) {
+                expect(catalog.players[key].trim()).not.toBe('')
+            }
+            for (const key of ['label', '4k', 'fps60', 'fps120', 'hdr', 'ray-tracing', 'play-anywhere', 'cloud-saves']) {
+                expect(catalog.features[key].trim()).not.toBe('')
             }
         }
     })
@@ -346,21 +364,46 @@ describe('Catalog gamepad and session behaviour', () => {
         expect(catalogGridKey({ query: 'halo', category: '', ownership: 'playable' })).not.toBe(base)
         expect(catalogGridKey({ query: '', category: '', ownership: 'all' })).not.toBe(base)
         expect(catalogGridKey({ query: '', category: '', ownership: 'playable', sort: 'newest' })).not.toBe(base)
+        expect(catalogGridKey({ query: '', category: '', ownership: 'playable', sort: 'recently_added' })).not.toBe(base)
         expect(catalogGridKey({ query: '', category: '', ownership: 'playable', generation: 'one' })).not.toBe(base)
+        expect(catalogGridKey({ query: '', category: '', ownership: 'playable', letter: 'H' })).not.toBe(base)
+        expect(catalogGridKey({ query: '', category: '', ownership: 'playable', input: 'kbm' })).not.toBe(base)
+        expect(catalogGridKey({ query: '', category: '', ownership: 'playable', players: ['online-coop'] })).not.toBe(base)
+        expect(catalogGridKey({ query: '', category: '', ownership: 'playable', features: ['4k'] })).not.toBe(base)
         expect(catalogGridKey({ query: '  ', category: '', ownership: 'playable' })).toBe(base)
     })
 
     test('filters persist for the session and default to Playable', () => {
         resetCatalogSessionState()
-        expect(getCatalogSessionState()).toEqual({ category: '', ownership: 'playable', query: '', sort: 'default', generation: 'any' })
-        updateCatalogSessionState({ category: 'Shooter', query: 'halo' })
-        expect(getCatalogSessionState()).toEqual({ category: 'Shooter', ownership: 'playable', query: 'halo', sort: 'default', generation: 'any' })
+        expect(getCatalogSessionState()).toEqual({
+            category: '',
+            ownership: 'playable',
+            query: '',
+            sort: 'default',
+            generation: 'any',
+            letter: '',
+            input: 'any',
+            players: [],
+            features: [],
+        })
+        updateCatalogSessionState({ category: 'Shooter', query: 'halo', letter: 'h' as any, input: 'kbm', players: ['online-coop'], features: ['4k'] })
+        expect(getCatalogSessionState()).toEqual({
+            category: 'Shooter',
+            ownership: 'playable',
+            query: 'halo',
+            sort: 'default',
+            generation: 'any',
+            letter: 'H',
+            input: 'kbm',
+            players: ['online-coop'],
+            features: ['4k'],
+        })
         updateCatalogSessionState({ ownership: 'owned' })
         expect(getCatalogSessionState().ownership).toBe('playable')
         updateCatalogSessionState({ ownership: 'all' })
-        expect(getCatalogSessionState()).toEqual({ category: 'Shooter', ownership: 'all', query: 'halo', sort: 'default', generation: 'any' })
-        updateCatalogSessionState({ sort: 'newest' })
-        expect(getCatalogSessionState().sort).toBe('newest')
+        expect(getCatalogSessionState().ownership).toBe('all')
+        updateCatalogSessionState({ sort: 'recently_added' })
+        expect(getCatalogSessionState().sort).toBe('recently_added')
         updateCatalogSessionState({ sort: 'bogus' as any })
         expect(getCatalogSessionState().sort).toBe('default')
         resetCatalogSessionState()

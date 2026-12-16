@@ -1,11 +1,18 @@
-/* Library filter row: ownership toggle + category chips */
+/* Xbox Series-style Library filter bars: Primary + Sort/Novedades + A-Z Letter bar + Categories */
 .component_catalogfilters {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    margin-top: 10px;
+    padding-inline: 20px;
+}
+
+.catalogfilters_primary {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px 12px;
-    margin-top: 10px;
-    padding-inline: 20px;
+    gap: 8px 10px;
 }
 
 .catalogfilters_group {
@@ -14,9 +21,181 @@
     gap: 6px;
 }
 
+.catalogfilters_wrap {
+    flex-wrap: wrap;
+}
+
 .catalogfilters_ownership {
     flex: 0 1 auto;
     flex-wrap: wrap;
+}
+
+.catalogfilters_meta {
+    margin-inline-start: auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.catalogfilters_count {
+    font-size: 13px;
+    font-weight: 600;
+    color: #94a3b8;
+    white-space: nowrap;
+}
+
+.catalogfilters_filterbtn {
+    gap: 6px;
+}
+
+.catalogfilters_badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    padding-inline: 5px;
+    border-radius: 999px;
+    background: rgba(6, 10, 13, 0.72);
+    color: #4ade80;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.catalogfilters_clearbtn {
+    gap: 6px;
+}
+
+/* Expandable Xbox-style Advanced Filter Panel */
+.catalogfilters_panel {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: rgba(15, 23, 32, 0.92);
+    border: 1px solid rgba(74, 222, 128, 0.22);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
+}
+
+.catalogfilters_panel_header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+.catalogfilters_panel_title {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #e2e8f0;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.catalogfilters_panel_actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.catalogfilters_panel_close {
+    min-width: 32px;
+    padding-inline: 8px;
+}
+
+.catalogfilters_panel_row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px 14px;
+    flex-wrap: wrap;
+}
+
+.catalogfilters_rowlabel {
+    flex: 0 0 150px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #94a3b8;
+    line-height: 32px;
+}
+
+/* Dedicated Sort & Novedades bar */
+.catalogfilters_sortbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+}
+
+.catalogfilters_barlabel {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #94a3b8;
+    white-space: nowrap;
+}
+
+.catalogfilters_sortgroup {
+    flex-wrap: wrap;
+}
+
+.catalogfilters_activepills {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-inline-start: auto;
+}
+
+.catalogfilters_activepill {
+    gap: 6px;
+    height: 28px;
+    font-size: 11px;
+}
+
+/* Dedicated A-Z Letter bar */
+.catalogfilters_letterbar {
+    width: 100%;
+    min-width: 0;
+}
+
+.catalogfilters_letterstrip {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 3px;
+    scrollbar-width: none;
+}
+
+.catalogfilters_letterstrip::-webkit-scrollbar {
+    display: none;
+}
+
+.catalogfilters_letterbtn {
+    min-width: 24px;
+    height: 26px;
+    padding-inline: 5px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.catalogfilters_letterall {
+    padding-inline: 8px;
+}
+
+.catalogfilters_letterbtn:disabled {
+    opacity: 0.32;
+    cursor: default;
+    pointer-events: none;
 }
 
 .catalogfilters_categories {
@@ -46,8 +225,10 @@
     flex: 0 0 auto;
     box-sizing: border-box;
     display: inline-flex;
+    flex-direction: row;
     align-items: center;
     justify-content: center;
+    gap: 6px;
     height: 32px;
     margin: 0;
     padding-block: 0;
@@ -55,16 +236,9 @@
     white-space: nowrap;
 }
 
-/* Narrow windows: the category strip gets its own full-width line */
-@media (max-width: 1280px) {
-    .catalogfilters_categories {
-        flex: 1 1 100%;
-    }
-}
-
 /* Category tabs with LB / RB at each end, like the console store */
 .catalogfilters_tabs {
-    flex: 1 1 0;
+    width: 100%;
     min-width: 0;
     display: flex;
     align-items: center;
@@ -88,10 +262,4 @@
 
 .catalogfilters_tabstep:hover {
     opacity: 1;
-}
-
-@media (max-width: 1280px) {
-    .catalogfilters_tabs {
-        flex: 1 1 100%;
-    }
 }

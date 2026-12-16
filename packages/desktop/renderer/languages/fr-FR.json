@@ -629,7 +629,8 @@
             "console": {
                 "label": "Console",
                 "series": "Series X|S",
-                "one": "Xbox One"
+                "one": "Xbox One",
+                "any": "Toutes"
             },
             "ownership": {
                 "label": "Afficher",
@@ -662,7 +663,51 @@
                 "tools": "Outils"
             },
             "previousCategory": "Catégorie précédente",
-            "nextCategory": "Catégorie suivante"
+            "nextCategory": "Catégorie suivante",
+            "gameCount": "{{count}} jeux",
+            "gameCountOne": "1 jeu",
+            "sortDefault": "Par défaut",
+            "sortRecentlyAdded": "Récemment ajoutés",
+            "sortNameDesc": "Z–A",
+            "sortRelease": "Date de sortie",
+            "sortRecent": "Dernière utilisation",
+            "letters": {
+                "label": "Filtrer par lettre",
+                "all": "Tout",
+                "filterBy": "Lettre {{letter}}"
+            },
+            "filters": {
+                "button": "Filtres",
+                "close": "Fermer les filtres",
+                "clear": "Effacer"
+            },
+            "input": {
+                "label": "Entrée",
+                "any": "Toutes",
+                "controller": "Manette",
+                "kbm": "Clavier et souris"
+            },
+            "players": {
+                "label": "Nombre de joueurs",
+                "single-player": "Un joueur",
+                "online-coop": "Coop en ligne",
+                "local-coop": "Coop locale",
+                "cross-platform-coop": "Coop multiplateforme",
+                "online-multiplayer": "Multijoueur en ligne",
+                "local-multiplayer": "Multijoueur local",
+                "cross-platform-multiplayer": "Multijoueur multiplateforme",
+                "split-screen": "Écran partagé"
+            },
+            "features": {
+                "label": "Fonctionnalités",
+                "4k": "4K Ultra HD",
+                "fps60": "60 ips+",
+                "fps120": "120 ips",
+                "hdr": "HDR10",
+                "ray-tracing": "Ray Tracing",
+                "play-anywhere": "Xbox Play Anywhere",
+                "cloud-saves": "Sauvegardes cloud"
+            }
         },
         "badges": {
             "owned": "Acheté",

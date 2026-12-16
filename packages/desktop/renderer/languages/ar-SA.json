@@ -629,7 +629,8 @@
             "console": {
                 "label": "وحدة التحكم",
                 "series": "Series X|S",
-                "one": "Xbox One"
+                "one": "Xbox One",
+                "any": "جميع الأجهزة"
             },
             "ownership": {
                 "label": "عرض",
@@ -662,7 +663,51 @@
                 "tools": "أدوات"
             },
             "previousCategory": "الفئة السابقة",
-            "nextCategory": "الفئة التالية"
+            "nextCategory": "الفئة التالية",
+            "gameCount": "{{count}} لعبة",
+            "gameCountOne": "لعبة واحدة",
+            "sortDefault": "الافتراضي",
+            "sortRecentlyAdded": "أُضيفت حديثًا",
+            "sortNameDesc": "Z–A",
+            "sortRelease": "تاريخ الإصدار",
+            "sortRecent": "آخر لعب",
+            "letters": {
+                "label": "تصفية حسب الحرف",
+                "all": "الكل",
+                "filterBy": "حرف {{letter}}"
+            },
+            "filters": {
+                "button": "عوامل التصفية",
+                "close": "إغلاق عوامل التصفية",
+                "clear": "مسح"
+            },
+            "input": {
+                "label": "الإدخال",
+                "any": "أي وسيلة",
+                "controller": "وحدة تحكم",
+                "kbm": "لوحة المفاتيح والفأرة"
+            },
+            "players": {
+                "label": "عدد اللاعبين",
+                "single-player": "لاعب واحد",
+                "online-coop": "تعاوني عبر الإنترنت",
+                "local-coop": "تعاوني محلي",
+                "cross-platform-coop": "تعاوني عبر المنصات",
+                "online-multiplayer": "لعب جماعي عبر الإنترنت",
+                "local-multiplayer": "لعب جماعي محلي",
+                "cross-platform-multiplayer": "لعب جماعي عبر المنصات",
+                "split-screen": "شاشة مقسمة"
+            },
+            "features": {
+                "label": "القدرات",
+                "4k": "4K Ultra HD",
+                "fps60": "60 إطار/ث+",
+                "fps120": "120 إطار/ث",
+                "hdr": "HDR10",
+                "ray-tracing": "تتبع الأشعة",
+                "play-anywhere": "Xbox Play Anywhere",
+                "cloud-saves": "الحفظ السحابي"
+            }
         },
         "badges": {
             "owned": "مملوكة",

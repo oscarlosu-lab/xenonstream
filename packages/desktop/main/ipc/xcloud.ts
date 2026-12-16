@@ -1,7 +1,7 @@
 import IpcBase from './base'
 import Application from '../application'
-import TitleManager from '../helpers/titlemanager'
-import { CatalogGeneration, CatalogSort, OwnershipFilter } from '../../shared/catalogFilters'
+import TitleManager, { CatalogExtraSignals } from '../helpers/titlemanager'
+import { CatalogFeature, CatalogGeneration, CatalogInputFilter, CatalogLetter, CatalogPlayerMode, CatalogSort, OwnershipFilter } from '../../shared/catalogFilters'
 import { testRegions } from '../helpers/networkTest'
 import type { RegionResult } from '../../shared/networkTest'
 import { addPlaySpan, CLOUD_USAGE_TICK_MS, monthKey, normalizeLedger, usedSecondsThisMonth } from '../../shared/cloudUsage'
@@ -177,20 +177,60 @@ export default class IpcxCloud extends IpcBase {
         return titles.filter((titleId) => !this._nonEntitledTitles.includes(titleId))
     }
 
-    async filterTitles(filter: { name?: string; onlyEntitled?: boolean; category?: string; ownership?: OwnershipFilter; generation?: CatalogGeneration; sort?: CatalogSort }){
-        if(!this._titlesAreLoaded){
-            await this.loadTitles()
+    private async resolveLibraryExtras(filter?: { sort?: unknown; input?: unknown }): Promise<CatalogExtraSignals>{
+        if(filter?.sort === 'recently_added' && this._newTitles.length === 0){
+            try {
+                await this.getNewTitles({ showNonEntitled: true })
+            } catch(error) {
+                this._application.log('Ipc:xCloud', 'Unable to preload new titles for library sort:', error)
+            }
         }
-
-        return this._titleManager.filterTitles(filter || {})
+        if(filter?.sort === 'recent' && this._recentTitles.length === 0){
+            try {
+                await this.getRecentTitles()
+            } catch(error) {
+                this._application.log('Ipc:xCloud', 'Unable to preload recent titles for library sort:', error)
+            }
+        }
+        if(filter?.input === 'kbm' && this._mkbProducts.size === 0){
+            try {
+                await this.loadMouseKeyboardProducts()
+            } catch(error) {
+                this._application.log('Ipc:xCloud', 'Unable to preload mouse & keyboard list for library filter:', error)
+            }
+        }
+        return {
+            recentlyAddedIds: this._newTitles,
+            recentIds: this._recentTitles,
+            mkbProducts: this._mkbProducts,
+        }
     }
 
-    async getCategories(args: { ownership?: OwnershipFilter; generation?: CatalogGeneration; onlyEntitled?: boolean } = {}){
+    async filterTitles(filter: { name?: string; onlyEntitled?: boolean; category?: string; ownership?: OwnershipFilter; generation?: CatalogGeneration; sort?: CatalogSort; letter?: CatalogLetter; input?: CatalogInputFilter; players?: CatalogPlayerMode[]; features?: CatalogFeature[] }){
         if(!this._titlesAreLoaded){
             await this.loadTitles()
         }
 
-        return this._titleManager.getCategories(args || {})
+        const extra = await this.resolveLibraryExtras(filter)
+        return this._titleManager.filterTitles(filter || {}, extra)
+    }
+
+    async queryLibrary(filter: { name?: string; onlyEntitled?: boolean; category?: string; ownership?: OwnershipFilter; generation?: CatalogGeneration; sort?: CatalogSort; letter?: CatalogLetter; input?: CatalogInputFilter; players?: CatalogPlayerMode[]; features?: CatalogFeature[] }){
+        if(!this._titlesAreLoaded){
+            await this.loadTitles()
+        }
+
+        const extra = await this.resolveLibraryExtras(filter)
+        return this._titleManager.queryLibrary(filter || {}, extra)
+    }
+
+    async getCategories(args: { ownership?: OwnershipFilter; generation?: CatalogGeneration; onlyEntitled?: boolean; input?: CatalogInputFilter; players?: CatalogPlayerMode[]; features?: CatalogFeature[] } = {}){
+        if(!this._titlesAreLoaded){
+            await this.loadTitles()
+        }
+
+        const extra = await this.resolveLibraryExtras(args)
+        return this._titleManager.getCategories(args || {}, extra)
     }
 
     async getOptimizedTitles(){

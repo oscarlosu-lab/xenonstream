@@ -629,7 +629,8 @@
             "console": {
                 "label": "本体",
                 "series": "Series X|S",
-                "one": "Xbox One"
+                "one": "Xbox One",
+                "any": "すべての本体"
             },
             "ownership": {
                 "label": "表示",
@@ -662,7 +663,51 @@
                 "tools": "ツール"
             },
             "previousCategory": "前のカテゴリ",
-            "nextCategory": "次のカテゴリ"
+            "nextCategory": "次のカテゴリ",
+            "gameCount": "{{count}}本",
+            "gameCountOne": "1本",
+            "sortDefault": "デフォルト",
+            "sortRecentlyAdded": "最近の追加",
+            "sortNameDesc": "Z–A",
+            "sortRelease": "発売日",
+            "sortRecent": "最近プレイ",
+            "letters": {
+                "label": "頭文字で絞り込む",
+                "all": "すべて",
+                "filterBy": "文字 {{letter}}"
+            },
+            "filters": {
+                "button": "フィルター",
+                "close": "フィルターを閉じる",
+                "clear": "クリア"
+            },
+            "input": {
+                "label": "入力",
+                "any": "すべて",
+                "controller": "コントローラー",
+                "kbm": "マウス & キーボード"
+            },
+            "players": {
+                "label": "プレイ人数",
+                "single-player": "シングルプレイ",
+                "online-coop": "オンライン協力",
+                "local-coop": "ローカル協力",
+                "cross-platform-coop": "クロスプラットフォーム協力",
+                "online-multiplayer": "オンラインマルチ",
+                "local-multiplayer": "ローカルマルチ",
+                "cross-platform-multiplayer": "クロスプラットフォームマルチ",
+                "split-screen": "画面分割"
+            },
+            "features": {
+                "label": "機能",
+                "4k": "4K Ultra HD",
+                "fps60": "60 fps+",
+                "fps120": "120 fps",
+                "hdr": "HDR10",
+                "ray-tracing": "レイトレーシング",
+                "play-anywhere": "Xbox Play Anywhere",
+                "cloud-saves": "クラウドセーブ"
+            }
         },
         "badges": {
             "owned": "購入済み",

@@ -629,7 +629,8 @@
             "console": {
                 "label": "콘솔",
                 "series": "Series X|S",
-                "one": "Xbox One"
+                "one": "Xbox One",
+                "any": "모든 콘솔"
             },
             "ownership": {
                 "label": "표시",
@@ -662,7 +663,51 @@
                 "tools": "도구"
             },
             "previousCategory": "이전 카테고리",
-            "nextCategory": "다음 카테고리"
+            "nextCategory": "다음 카테고리",
+            "gameCount": "{{count}}개 게임",
+            "gameCountOne": "1개 게임",
+            "sortDefault": "기본순",
+            "sortRecentlyAdded": "최근 추가됨",
+            "sortNameDesc": "Z–A",
+            "sortRelease": "출시일",
+            "sortRecent": "최근 플레이",
+            "letters": {
+                "label": "글자별 필터",
+                "all": "전체",
+                "filterBy": "글자 {{letter}}"
+            },
+            "filters": {
+                "button": "필터",
+                "close": "필터 닫기",
+                "clear": "지우기"
+            },
+            "input": {
+                "label": "입력",
+                "any": "모두",
+                "controller": "컨트롤러",
+                "kbm": "마우스 및 키보드"
+            },
+            "players": {
+                "label": "플레이어 수",
+                "single-player": "싱글 플레이",
+                "online-coop": "온라인 협동",
+                "local-coop": "로컬 협동",
+                "cross-platform-coop": "크로스 플랫폼 협동",
+                "online-multiplayer": "온라인 멀티플레이",
+                "local-multiplayer": "로컬 멀티플레이",
+                "cross-platform-multiplayer": "크로스 플랫폼 멀티플레이",
+                "split-screen": "화면 분할"
+            },
+            "features": {
+                "label": "기능",
+                "4k": "4K Ultra HD",
+                "fps60": "60 fps+",
+                "fps120": "120 fps",
+                "hdr": "HDR10",
+                "ray-tracing": "레이 트레이싱",
+                "play-anywhere": "Xbox Play Anywhere",
+                "cloud-saves": "클라우드 저장"
+            }
         },
         "badges": {
             "owned": "구매함",

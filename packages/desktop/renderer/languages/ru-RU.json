@@ -629,7 +629,8 @@
             "console": {
                 "label": "Консоль",
                 "series": "Series X|S",
-                "one": "Xbox One"
+                "one": "Xbox One",
+                "any": "Все консоли"
             },
             "ownership": {
                 "label": "Показать",
@@ -662,7 +663,51 @@
                 "tools": "Инструменты"
             },
             "previousCategory": "Предыдущая категория",
-            "nextCategory": "Следующая категория"
+            "nextCategory": "Следующая категория",
+            "gameCount": "{{count}} игр",
+            "gameCountOne": "1 игра",
+            "sortDefault": "По умолчанию",
+            "sortRecentlyAdded": "Недавно добавленные",
+            "sortNameDesc": "Я–А / Z–A",
+            "sortRelease": "Дата выхода",
+            "sortRecent": "Последний запуск",
+            "letters": {
+                "label": "Фильтр по букве",
+                "all": "Все",
+                "filterBy": "Буква {{letter}}"
+            },
+            "filters": {
+                "button": "Фильтры",
+                "close": "Закрыть фильтры",
+                "clear": "Сбросить"
+            },
+            "input": {
+                "label": "Ввод",
+                "any": "Любой",
+                "controller": "Геймпад",
+                "kbm": "Мышь и клавиатура"
+            },
+            "players": {
+                "label": "Количество игроков",
+                "single-player": "Один игрок",
+                "online-coop": "Сетевой кооператив",
+                "local-coop": "Локальный кооператив",
+                "cross-platform-coop": "Кроссплатформенный кооп",
+                "online-multiplayer": "Сетевая игра",
+                "local-multiplayer": "Локальный мультиплеер",
+                "cross-platform-multiplayer": "Кроссплатформенная игра",
+                "split-screen": "Разделение экрана"
+            },
+            "features": {
+                "label": "Возможности",
+                "4k": "4K Ultra HD",
+                "fps60": "60 кадр/с+",
+                "fps120": "120 кадр/с",
+                "hdr": "HDR10",
+                "ray-tracing": "Трассировка лучей",
+                "play-anywhere": "Xbox Play Anywhere",
+                "cloud-saves": "Облачные сохранения"
+            }
         },
         "badges": {
             "owned": "Куплено",

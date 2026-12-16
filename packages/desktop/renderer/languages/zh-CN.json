@@ -629,7 +629,8 @@
             "console": {
                 "label": "主机",
                 "series": "Series X|S",
-                "one": "Xbox One"
+                "one": "Xbox One",
+                "any": "全部主机"
             },
             "ownership": {
                 "label": "显示",
@@ -662,7 +663,51 @@
                 "tools": "工具"
             },
             "previousCategory": "上一个类别",
-            "nextCategory": "下一个类别"
+            "nextCategory": "下一个类别",
+            "gameCount": "{{count}} 款游戏",
+            "gameCountOne": "1 款游戏",
+            "sortDefault": "默认",
+            "sortRecentlyAdded": "最近添加",
+            "sortNameDesc": "Z–A",
+            "sortRelease": "发售日期",
+            "sortRecent": "最近游玩",
+            "letters": {
+                "label": "按字母筛选",
+                "all": "全部",
+                "filterBy": "字母 {{letter}}"
+            },
+            "filters": {
+                "button": "筛选",
+                "close": "关闭筛选",
+                "clear": "清除"
+            },
+            "input": {
+                "label": "输入方式",
+                "any": "不限",
+                "controller": "手柄",
+                "kbm": "键鼠"
+            },
+            "players": {
+                "label": "玩家人数",
+                "single-player": "单人游戏",
+                "online-coop": "在线合作",
+                "local-coop": "本地合作",
+                "cross-platform-coop": "跨平台合作",
+                "online-multiplayer": "在线多人",
+                "local-multiplayer": "本地多人",
+                "cross-platform-multiplayer": "跨平台多人",
+                "split-screen": "分屏游戏"
+            },
+            "features": {
+                "label": "功能特性",
+                "4k": "4K Ultra HD",
+                "fps60": "60 fps+",
+                "fps120": "120 fps",
+                "hdr": "HDR10",
+                "ray-tracing": "光线追踪",
+                "play-anywhere": "Xbox Play Anywhere",
+                "cloud-saves": "云存档"
+            }
         },
         "badges": {
             "owned": "已购买",
