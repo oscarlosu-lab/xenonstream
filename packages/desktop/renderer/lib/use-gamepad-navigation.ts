@@ -87,6 +87,10 @@ export const INITIAL_FOCUS_RETRY_WINDOW_MS = 2500
 const INITIAL_FOCUS_RETRY_DELAY_MS = 120
 const TEXT_ENTRY_INPUT_TYPES = ['text', 'search', 'email', 'url', 'tel', 'password', 'number', '']
 
+const NAV_GUARDED_ATTR = 'data-gamepad-nav-guarded'
+const PREV_INPUTMODE_ATTR = 'data-gamepad-prev-inputmode'
+const PREV_VKP_ATTR = 'data-gamepad-prev-vkp'
+
 /** True for elements where the user types text (B leaves them instead of navigating back). */
 export function isTextEntryElement(element: Element | null | undefined): boolean {
     if (!element) return false
@@ -94,6 +98,45 @@ export function isTextEntryElement(element: Element | null | undefined): boolean
     if (element.tagName !== 'INPUT') return false
     const type = ((element as HTMLInputElement).getAttribute('type') ?? '').toLowerCase()
     return TEXT_ENTRY_INPUT_TYPES.indexOf(type) !== -1
+}
+
+/**
+ * Prevent OS / touch virtual keyboards (Windows, SteamOS) from opening merely because gamepad
+ * focus passed over a text or number input. Cleared as soon as the user confirms (`A`/`Y`) or interacts.
+ */
+export function armGamepadNavInputGuard(element: HTMLElement | null | undefined): void {
+    if (!element || !isTextEntryElement(element)) return
+    const input = element as HTMLInputElement | HTMLTextAreaElement
+    if (input.readOnly && !input.hasAttribute(NAV_GUARDED_ATTR)) return
+    if (!input.hasAttribute(NAV_GUARDED_ATTR)) {
+        const prevMode = input.getAttribute('inputmode')
+        if (prevMode !== null) input.setAttribute(PREV_INPUTMODE_ATTR, prevMode)
+        const prevVkp = input.getAttribute('virtualkeyboardpolicy')
+        if (prevVkp !== null) input.setAttribute(PREV_VKP_ATTR, prevVkp)
+        input.setAttribute(NAV_GUARDED_ATTR, '1')
+    }
+    input.readOnly = true
+    input.setAttribute('inputmode', 'none')
+    input.setAttribute('virtualkeyboardpolicy', 'manual')
+}
+
+export function releaseGamepadNavInputGuard(element: HTMLElement | null | undefined): void {
+    if (!element || typeof element.hasAttribute !== 'function' || !element.hasAttribute(NAV_GUARDED_ATTR)) return
+    const input = element as HTMLInputElement | HTMLTextAreaElement
+    input.removeAttribute(NAV_GUARDED_ATTR)
+    input.readOnly = false
+    if (input.hasAttribute(PREV_INPUTMODE_ATTR)) {
+        input.setAttribute('inputmode', input.getAttribute(PREV_INPUTMODE_ATTR) ?? '')
+        input.removeAttribute(PREV_INPUTMODE_ATTR)
+    } else {
+        input.removeAttribute('inputmode')
+    }
+    if (input.hasAttribute(PREV_VKP_ATTR)) {
+        input.setAttribute('virtualkeyboardpolicy', input.getAttribute(PREV_VKP_ATTR) ?? '')
+        input.removeAttribute(PREV_VKP_ATTR)
+    } else {
+        input.removeAttribute('virtualkeyboardpolicy')
+    }
 }
 
 /** Vertical/horizontal scroll delta from the right stick, or undefined inside the dead zone. */
@@ -352,6 +395,96 @@ export function closestInRows(
     return best.element
 }
 
+function horizontalStripOf(element: HTMLElement): HTMLElement | null {
+    return typeof element.closest === 'function'
+        ? element.closest<HTMLElement>('[data-gamepad-strip], [role="radiogroup"], .component_titlerow_scroller')
+        : null
+}
+
+function verticalScopeOf(element: HTMLElement): HTMLElement | null {
+    if (typeof element.closest !== 'function') return null
+    return element.closest<HTMLElement>('.component_scrollgrid')
+        ?? element.closest<HTMLElement>('#component_settings_sidebar_menu')
+        ?? element.closest<HTMLElement>('#component_settings_sidebar_content')
+        ?? element.closest<HTMLElement>('#app_sidebar')
+}
+
+/**
+ * Band-by-band vertical move for pages without `[data-gamepad-row]` (Settings, Library bars + ScrollGrid).
+ * Prevents narrow/offset controls on the immediate next line from being skipped by a distant aligned control.
+ */
+export function closestInVerticalBand(
+    from: HTMLElement,
+    elements: HTMLElement[],
+    direction: 'up' | 'down',
+): HTMLElement | undefined {
+    const origin = from.getBoundingClientRect()
+    const originCx = origin.left + origin.width / 2
+    const originCy = origin.top + origin.height / 2
+    const down = direction === 'down'
+    const BAND_SLACK = 20
+
+    const strict: { element: HTMLElement; rect: DOMRect; gap: number; sideGap: number; cxDiff: number }[] = []
+    const fallback: { element: HTMLElement; rect: DOMRect; gap: number; sideGap: number; cxDiff: number }[] = []
+
+    for (let i = 0; i < elements.length; i++) {
+        const element = elements[i]
+        if (element === from) continue
+        const rect = element.getBoundingClientRect()
+        const rectCy = rect.top + rect.height / 2
+        const centerForward = (rectCy - originCy) * (down ? 1 : -1)
+        if (centerForward <= Math.max(origin.height / 2, 4)) continue
+
+        const gap = down ? Math.max(0, rect.top - origin.bottom) : Math.max(0, origin.top - rect.bottom)
+        const hOverlap = Math.min(origin.right, rect.right) - Math.max(origin.left, rect.left)
+        const sideGap = hOverlap >= 0 ? 0 : -hOverlap
+        const cxDiff = Math.abs((rect.left + rect.width / 2) - originCx)
+        const entry = { element, rect, gap, sideGap, cxDiff }
+
+        const isStrictlyAhead = down ? rect.top >= origin.bottom - 6 : rect.bottom <= origin.top + 6
+        if (isStrictlyAhead) {
+            strict.push(entry)
+        } else {
+            fallback.push(entry)
+        }
+    }
+
+    let pool = strict.length > 0 ? strict : fallback
+    if (pool.length === 0) return undefined
+
+    const fromScope = verticalScopeOf(from)
+    if (fromScope) {
+        const inScope = pool.filter((candidate) => fromScope.contains(candidate.element))
+        if (inScope.length > 0) {
+            pool = inScope
+        }
+    }
+
+    const body = typeof document !== 'undefined' ? document.getElementById('app_body_container') : null
+    if (body && body.contains(from)) {
+        const inBody = pool.filter((candidate) => body.contains(candidate.element))
+        if (inBody.length > 0) {
+            pool = inBody
+        }
+    }
+
+    let minGap = Infinity
+    for (const candidate of pool) {
+        if (candidate.gap < minGap) minGap = candidate.gap
+    }
+
+    const inBand = pool.filter((candidate) => candidate.gap <= minGap + BAND_SLACK)
+    let best = inBand[0]
+    for (const candidate of inBand) {
+        if (candidate.sideGap !== best.sideGap) {
+            if (candidate.sideGap < best.sideGap) best = candidate
+        } else if (candidate.cxDiff < best.cxDiff) {
+            best = candidate
+        }
+    }
+    return best.element
+}
+
 export function closestInDirection(
     from: HTMLElement,
     elements: HTMLElement[],
@@ -360,21 +493,44 @@ export function closestInDirection(
     if (direction === 'up' || direction === 'down') {
         const inRows = closestInRows(from, elements, direction)
         if (inRows) return inRows
+        return closestInVerticalBand(from, elements, direction)
     }
+
     const origin = from.getBoundingClientRect()
     const originCx = origin.left + origin.width / 2
     const originCy = origin.top + origin.height / 2
-    const horizontal = direction === 'left' || direction === 'right'
-    const sign = direction === 'left' || direction === 'up' ? -1 : 1
-    const originCrossStart = horizontal ? origin.top : origin.left
-    const originCrossEnd = horizontal ? origin.bottom : origin.right
-    const originCrossSize = horizontal ? origin.height : origin.width
+    const sign = direction === 'left' ? -1 : 1
     const fromCard = typeof from.closest === 'function' ? from.closest('.component_gametitle') : null
+    const fromStrip = horizontalStripOf(from)
 
-    let bestAligned: HTMLElement | undefined
-    let bestAlignedScore = Infinity
-    let bestFallback: HTMLElement | undefined
-    let bestFallbackScore = Infinity
+    if (fromStrip) {
+        let bestInStrip: HTMLElement | undefined
+        let bestInStripScore = Infinity
+        for (let i = 0; i < elements.length; i++) {
+            const element = elements[i]
+            if (element === from || horizontalStripOf(element) !== fromStrip) continue
+            const rect = element.getBoundingClientRect()
+            const dx = rect.left + rect.width / 2 - originCx
+            const forward = dx * sign
+            if (forward <= 1) continue
+            const overlap = Math.min(origin.bottom, rect.bottom) - Math.max(origin.top, rect.top)
+            const sideGap = overlap >= 0 ? 0 : -overlap
+            if (sideGap > Math.max(origin.height, 24)) continue
+            const dy = Math.abs(rect.top + rect.height / 2 - originCy)
+            const score = forward + 2 * sideGap + 0.5 * dy
+            if (score < bestInStripScore) {
+                bestInStripScore = score
+                bestInStrip = element
+            }
+        }
+        if (bestInStrip) return bestInStrip
+    }
+
+    let bestOverlap: HTMLElement | undefined
+    let bestOverlapScore = Infinity
+    let bestNear: HTMLElement | undefined
+    let bestNearScore = Infinity
+    const nearTolerance = Math.max(origin.height * 0.6, 20)
 
     for (let i = 0; i < elements.length; i++) {
         const element = elements[i]
@@ -384,34 +540,75 @@ export function closestInDirection(
         const rect = element.getBoundingClientRect()
         const dx = rect.left + rect.width / 2 - originCx
         const dy = rect.top + rect.height / 2 - originCy
-        const forward = (horizontal ? dx : dy) * sign
+        const forward = dx * sign
         if (forward <= 1) continue
 
-        const rectCrossStart = horizontal ? rect.top : rect.left
-        const rectCrossEnd = horizontal ? rect.bottom : rect.right
-        const rectCrossSize = horizontal ? rect.height : rect.width
-
-        const overlap = Math.min(originCrossEnd, rectCrossEnd) - Math.max(originCrossStart, rectCrossStart)
+        const overlap = Math.min(origin.bottom, rect.bottom) - Math.max(origin.top, rect.top)
         const sideGap = overlap >= 0 ? 0 : -overlap
-        const centerSide = Math.abs(horizontal ? dy : dx)
+        const centerSide = Math.abs(dy)
 
-        const alignedTolerance = Math.max(originCrossSize, rectCrossSize, 32) * 1.25
-        if (sideGap <= alignedTolerance) {
-            const alignedScore = forward + 2.5 * sideGap + 0.25 * centerSide
-            if (alignedScore < bestAlignedScore) {
-                bestAlignedScore = alignedScore
-                bestAligned = element
+        if (sideGap === 0) {
+            const score = forward + 0.25 * centerSide
+            if (score < bestOverlapScore) {
+                bestOverlapScore = score
+                bestOverlap = element
             }
-        }
-
-        const fallbackScore = forward + 1.5 * sideGap + 0.5 * centerSide
-        if (fallbackScore < bestFallbackScore) {
-            bestFallbackScore = fallbackScore
-            bestFallback = element
+        } else if (!fromStrip && sideGap <= nearTolerance) {
+            const score = forward + 2.5 * sideGap + 0.25 * centerSide
+            if (score < bestNearScore) {
+                bestNearScore = score
+                bestNear = element
+            }
         }
     }
 
-    return bestAligned ?? bestFallback
+    const direct = bestOverlap ?? bestNear
+    if (direct || fromStrip || typeof from.closest !== 'function') {
+        return direct
+    }
+
+    // Settings sidebar <-> content fallback when the adjacent panel is scrolled or vertically offset.
+    const isRtl = typeof document !== 'undefined' && document.documentElement?.dir === 'rtl'
+    const towardContent = isRtl ? direction === 'left' : direction === 'right'
+    const menuEl = from.closest('#component_settings_sidebar_menu')
+    const contentEl = from.closest('#component_settings_sidebar_content')
+    if (menuEl && towardContent) {
+        const docContent = typeof document !== 'undefined' ? document.getElementById('component_settings_sidebar_content') : null
+        const inContent = elements.filter((el) => el !== from && (docContent ? docContent.contains(el) : el.closest?.('#component_settings_sidebar_content')))
+        if (inContent.length > 0) {
+            let best = inContent[0]
+            let bestDy = Math.abs((best.getBoundingClientRect().top + best.getBoundingClientRect().height / 2) - originCy)
+            for (const candidate of inContent) {
+                const r = candidate.getBoundingClientRect()
+                const dy = Math.abs((r.top + r.height / 2) - originCy)
+                if (dy < bestDy) {
+                    bestDy = dy
+                    best = candidate
+                }
+            }
+            return best
+        }
+    } else if (contentEl && !towardContent) {
+        const docMenu = typeof document !== 'undefined' ? document.getElementById('component_settings_sidebar_menu') : null
+        const inMenu = elements.filter((el) => el !== from && (docMenu ? docMenu.contains(el) : el.closest?.('#component_settings_sidebar_menu')))
+        if (inMenu.length > 0) {
+            const activeItem = inMenu.find((el) => el.closest?.('li.active'))
+            if (activeItem) return activeItem
+            let best = inMenu[0]
+            let bestDy = Math.abs((best.getBoundingClientRect().top + best.getBoundingClientRect().height / 2) - originCy)
+            for (const candidate of inMenu) {
+                const r = candidate.getBoundingClientRect()
+                const dy = Math.abs((r.top + r.height / 2) - originCy)
+                if (dy < bestDy) {
+                    bestDy = dy
+                    best = candidate
+                }
+            }
+            return best
+        }
+    }
+
+    return undefined
 }
 
 export function adjustRangeInput(input: HTMLInputElement, deltaDirection: -1 | 1): boolean {
@@ -497,17 +694,29 @@ export default function useGamepadNavigation(
         let pendingMutationCheck = 0
 
         function clearMarker() {
+            releaseGamepadNavInputGuard(marked)
             marked?.removeAttribute(FOCUS_MARKER)
             marked = undefined
         }
 
-        function markUserInteraction() {
+        function markUserInteraction(event?: Event) {
             userInteractedSinceRoute = true
+            const target = event?.target instanceof HTMLElement ? event.target : null
+            releaseGamepadNavInputGuard(target)
+            releaseGamepadNavInputGuard(document.activeElement instanceof HTMLElement ? document.activeElement : null)
             clearMarker()
         }
 
-        function focusElement(element: HTMLElement) {
-            clearMarker()
+        function focusElement(element: HTMLElement, editMode = false) {
+            if (marked && marked !== element) {
+                releaseGamepadNavInputGuard(marked)
+            }
+            marked?.removeAttribute(FOCUS_MARKER)
+            if (editMode) {
+                releaseGamepadNavInputGuard(element)
+            } else {
+                armGamepadNavInputGuard(element)
+            }
             element.focus({ preventScroll: true })
             element.setAttribute(FOCUS_MARKER, '')
             if (typeof element.scrollIntoView === 'function') {
@@ -626,7 +835,7 @@ export default function useGamepadNavigation(
         let gridWaitUntil = 0
 
         function openSearch(searchBox: HTMLInputElement) {
-            focusElement(searchBox)
+            focusElement(searchBox, true)
             searchBox.select?.()
             searchBox.dispatchEvent(new CustomEvent('xenonstream:gamepad-search-focus', { bubbles: true }))
         }
@@ -724,10 +933,14 @@ export default function useGamepadNavigation(
                     return
                 }
                 if (current && isTextEntryElement(current)) {
-                    current.blur()
-                    const fallback = items.find((el) => el !== current)
-                    if (fallback) focusElement(fallback)
-                    return
+                    const wasGuarded = current.hasAttribute(NAV_GUARDED_ATTR)
+                    releaseGamepadNavInputGuard(current)
+                    if (!wasGuarded) {
+                        current.blur()
+                        const fallback = items.find((el) => el !== current)
+                        if (fallback) focusElement(fallback)
+                        return
+                    }
                 }
                 if (modalScope) {
                     const cancelBtn = modalScope.querySelector<HTMLElement>('[data-gamepad-cancel]')
@@ -792,6 +1005,7 @@ export default function useGamepadNavigation(
                     return
                 }
                 if (isTextEntryElement(current)) {
+                    releaseGamepadNavInputGuard(current)
                     current.focus()
                     ;(current as HTMLInputElement).select?.()
                     // The on-screen keyboard host decides (per setting) which keyboard to show, if any.
@@ -826,8 +1040,8 @@ export default function useGamepadNavigation(
 
         const timer = window.setInterval(poll, 32)
         window.addEventListener(GAMEPAD_FOCUS_REQUEST_EVENT, onFocusRequest)
-        window.addEventListener('pointerdown', markUserInteraction)
-        window.addEventListener('keydown', markUserInteraction)
+        window.addEventListener('pointerdown', markUserInteraction, true)
+        window.addEventListener('keydown', markUserInteraction, true)
         return () => {
             if (pendingRaf) {
                 window.cancelAnimationFrame(pendingRaf)
@@ -841,8 +1055,8 @@ export default function useGamepadNavigation(
             observer?.disconnect()
             window.clearInterval(timer)
             window.removeEventListener(GAMEPAD_FOCUS_REQUEST_EVENT, onFocusRequest)
-            window.removeEventListener('pointerdown', markUserInteraction)
-            window.removeEventListener('keydown', markUserInteraction)
+            window.removeEventListener('pointerdown', markUserInteraction, true)
+            window.removeEventListener('keydown', markUserInteraction, true)
             clearMarker()
         }
     }, [enabled, routeKey, onBack, menuShortcutPreset, suppressAutoFocus, ignoreHeldInput])

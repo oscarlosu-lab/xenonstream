@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.4.1 (2026-12-16) — Gamepad Navigation, Auto-Keyboard Guard & Sticky Library Categories
+
+- **Horizontal Strip Navigation (`use-gamepad-navigation.ts`)**: Pressing Left / Right inside category or A–Z letter strips now stays strictly within that strip and never drops down onto tall game tiles below.
+- **Sequential Band-by-Band Vertical Navigation**: Pressing Up / Down in Settings and Library now steps cleanly to the immediate next row/band (and stays inside the Library grid until reaching Row 1) instead of skipping intermediate sections to hit a distant aligned control.
+- **No Unwanted Virtual Keyboard Popups While Browsing**: Moving gamepad focus across text or number fields (such as *Monthly cloud limit*, *Remote Play port*, *Web UI port*, or *Search*) no longer opens Windows Touch Keyboard / SteamOS virtual keyboard automatically; it opens only when you explicitly confirm with `A` or `Y` (or click/type).
+- **Sticky Library Categories Bar**: The Library categories strip (`LB` / `RB`) with the active category and game count now stays pinned below the header while scrolling, with adjusted `scroll-margin` and `LT`/`RT` jump height so focused tiles are never hidden (**465 automated tests**: 65 Jest suites / 458 tests + 7 xCloud tests).
+
 ## v1.4.0 (2026-12-15) — Console-Style Experience, On-Screen Keyboard, Profiles & Faster Launches
 
 - **Console-Style Home**: A single Home made of horizontal rows: Jump back in, Pinned, My consoles, Recently added to Game Pass and Optimized for Xbox Series X|S, plus a Library tile. `/xcloud/home` now opens Home. Users without xCloud see only their consoles and pins. A **Classic layout** setting brings back the v1.3.0 home and library.

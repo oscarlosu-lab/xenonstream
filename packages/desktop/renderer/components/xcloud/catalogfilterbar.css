@@ -236,9 +236,43 @@
     white-space: nowrap;
 }
 
+/* Sticky Categories bar anchored below the 70px fixed header while scrolling the Library grid */
+.catalogfilters_stickybar {
+    position: sticky;
+    top: 70px;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 6px;
+    padding: 6px 20px;
+    background: rgba(6, 10, 13, 0.92);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(74, 222, 128, 0.16);
+}
+
+.catalogfilters_stickycount {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #94a3b8;
+    white-space: nowrap;
+}
+
+.catalogfilters_stickycat {
+    color: #4ade80;
+    font-weight: 700;
+    max-width: 140px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
 /* Category tabs with LB / RB at each end, like the console store */
 .catalogfilters_tabs {
-    width: 100%;
+    flex: 1 1 0;
     min-width: 0;
     display: flex;
     align-items: center;

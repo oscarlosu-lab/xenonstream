@@ -148,8 +148,12 @@ function CatalogFilterBar({
     const countText = totalCount === 1
         ? t('catalog.gameCountOne')
         : t('catalog.gameCount', { count: totalCount })
+    const activeCategoryLabel = category === ''
+        ? t('catalog.allCategories')
+        : categoryLabel(category, translate)
 
     return (
+        <React.Fragment>
         <div className="component_catalogfilters">
             { /* Bar 1: Filters drawer toggle + Access pills + Clear + Live game count */ }
             <div className="catalogfilters_primary">
@@ -380,7 +384,7 @@ function CatalogFilterBar({
 
             { /* Bar 3: Dedicated Xbox Series A-Z letter bar */ }
             <div className="catalogfilters_letterbar">
-                <div role="radiogroup" aria-label={ t('catalog.letters.label') } className="catalogfilters_letterstrip">
+                <div role="radiogroup" aria-label={ t('catalog.letters.label') } data-gamepad-strip="" className="catalogfilters_letterstrip">
                     <button
                         type="button"
                         role="radio"
@@ -416,8 +420,10 @@ function CatalogFilterBar({
                     }) }
                 </div>
             </div>
+        </div>
 
-            { /* Bar 4: Category strip with LB / RB console pivots */ }
+        { /* Bar 4: Sticky top category strip with LB / RB console pivots & active category indicator */ }
+        <div className="catalogfilters_stickybar">
             <div className="catalogfilters_tabs">
                 { /* LB / RB switch tabs from anywhere on the page; the pad skips these buttons when moving focus. */ }
                 <button
@@ -433,6 +439,7 @@ function CatalogFilterBar({
                     ref={ strip }
                     role="radiogroup"
                     aria-label={t('catalog.categoriesLabel')}
+                    data-gamepad-strip=""
                     className="catalogfilters_group catalogfilters_categories"
                 >
                     <button
@@ -468,7 +475,13 @@ function CatalogFilterBar({
                     onClick={ () => step(cycleCategory(names, category, 1)) }
                 ><Glyph button="rb" /></button>
             </div>
+            <span className="catalogfilters_stickycount" title={ activeCategoryLabel }>
+                <strong className="catalogfilters_stickycat">{ activeCategoryLabel }</strong>
+                <span>·</span>
+                <span>{ countText }</span>
+            </span>
         </div>
+        </React.Fragment>
     )
 }
 

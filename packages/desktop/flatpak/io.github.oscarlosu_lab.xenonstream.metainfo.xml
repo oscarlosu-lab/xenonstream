@@ -26,6 +26,16 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="1.4.1" date="2026-12-16">
+      <description>
+        <ul>
+          <li>Fixed horizontal D-Pad navigation in category/letter strips so moving left or right never drops into rows below.</li>
+          <li>Fixed vertical D-Pad navigation in Settings and Library to step band-by-band without skipping intermediate sections.</li>
+          <li>Stopped OS/virtual keyboards from opening automatically when merely moving gamepad focus over text or number fields (opens only on explicit A/Y confirmation).</li>
+          <li>Pinned the Library categories bar to the top on scroll with the active category and game count.</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.4.0" date="2026-12-15">
       <description>
         <ul>
