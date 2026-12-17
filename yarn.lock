@@ -3276,10 +3276,10 @@ electron-to-chromium@^1.5.486:
   resolved "https://registry.yarnpkg.com/electron-to-chromium/-/electron-to-chromium-1.5.497.tgz#e8501f0c66100c66cfb4710b41c075497f042510"
   integrity sha512-6AOdatCqk0KqRbYrO2+ZfyE6I4ukT07lGc0uXBPapvIg4vZ00hg+8kdO19nL7PVfS2pQBTb9yzdt1efkz02vvw==
 
-electron@45.6.1:
-  version "45.6.1"
-  resolved "https://registry.yarnpkg.com/electron/-/electron-45.6.1.tgz#0033a8800eee540c104ee4049ad6ef832ebc7a80"
-  integrity sha512-HgOQLBBGC7adDbgrU/d75XczdR/MFledQootE+nLeXieizOCKaY32LmSb5yzz8MD7R4ILv8FF4ygkl8YmXk8Lw==
+electron@45.7.0:
+  version "45.7.0"
+  resolved "https://registry.yarnpkg.com/electron/-/electron-45.7.0.tgz#bf1efe6ae488f90038df472ae004954ecffc208e"
+  integrity sha512-NLIUxheb2Q0rw7f046PrNmL/ZcS16PVq3baFNS2qBkfnvB6W2KQc6vYxaUlbmWHHlQI7zagLGajCxzaXRwCxxw==
   dependencies:
     "@electron-internal/extract-zip" "^1.0.1"
     "@electron/get" "^5.0.0"
