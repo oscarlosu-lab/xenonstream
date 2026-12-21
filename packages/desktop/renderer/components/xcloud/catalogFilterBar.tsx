@@ -1,6 +1,7 @@
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 import { Glyph } from '../ui/buttonhints'
+import { scrollAppBodyToTop } from '../../lib/use-gamepad-navigation'
 import {
     activeAdvancedFilterCount,
     availableOwnershipFilters,
@@ -44,6 +45,8 @@ interface CatalogFilterBarProps {
     onFeaturesChange: (features: CatalogFeature[]) => void
     totalCount: number
     hasActiveFilters: boolean
+    searchQuery?: string
+    onOpenLetterWheel?: () => void
     onClearFilters: () => void
     onClearAdvancedFilters: () => void
 }
@@ -73,6 +76,8 @@ function CatalogFilterBar({
     onFeaturesChange,
     totalCount,
     hasActiveFilters,
+    searchQuery,
+    onOpenLetterWheel,
     onClearFilters,
     onClearAdvancedFilters,
 }: CatalogFilterBarProps) {
@@ -151,6 +156,8 @@ function CatalogFilterBar({
     const activeCategoryLabel = category === ''
         ? t('catalog.allCategories')
         : categoryLabel(category, translate)
+    const activeLetterLabel = letter === '' ? t('catalog.letters.all') : letter
+    const trimmedSearchQuery = (searchQuery ?? '').trim()
 
     return (
         <React.Fragment>
@@ -422,8 +429,79 @@ function CatalogFilterBar({
             </div>
         </div>
 
-        { /* Bar 4: Sticky top category strip with LB / RB console pivots & active category indicator */ }
+        { /* Bar 4: Sticky top context + category strip with LB / RB console pivots & active filters indicator */ }
         <div className="catalogfilters_stickybar">
+            <div className="catalogfilters_stickycontext">
+                <button
+                    type="button"
+                    data-gamepad-skip=""
+                    tabIndex={ -1 }
+                    className={ ownership !== 'playable'
+                        ? 'btn btn-small catalogfilters_stickypill catalogfilters_stickypill_active'
+                        : 'btn btn-small catalogfilters_stickypill' }
+                    onClick={ () => scrollAppBodyToTop() }
+                >
+                    <span>{ ownershipLabels[ownership] }</span>
+                </button>
+                <button
+                    type="button"
+                    data-gamepad-skip=""
+                    tabIndex={ -1 }
+                    className={ sort !== 'default'
+                        ? 'btn btn-small catalogfilters_stickypill catalogfilters_stickypill_active'
+                        : 'btn btn-small catalogfilters_stickypill' }
+                    onClick={ () => scrollAppBodyToTop() }
+                >
+                    <span>{ sortLabels[sort] }</span>
+                </button>
+                <button
+                    type="button"
+                    data-catalog-sticky-letter=""
+                    data-gamepad-skip=""
+                    tabIndex={ -1 }
+                    className={ letter !== ''
+                        ? 'btn btn-small catalogfilters_stickypill catalogfilters_stickypill_active'
+                        : 'btn btn-small catalogfilters_stickypill' }
+                    onClick={ () => onOpenLetterWheel?.() }
+                >
+                    <Glyph button="rt" />
+                    <span>{ t('catalog.sticky.letter', { value: activeLetterLabel }) }</span>
+                </button>
+                { advancedCount > 0 ? (
+                    <button
+                        type="button"
+                        data-gamepad-skip=""
+                        tabIndex={ -1 }
+                        className="btn btn-small catalogfilters_stickypill catalogfilters_stickypill_active"
+                        onClick={ () => {
+                            setFiltersOpen(true)
+                            scrollAppBodyToTop()
+                        } }
+                    >
+                        <i className="fa-solid fa-sliders" aria-hidden="true" />
+                        <span>{ t('catalog.filters.button') }</span>
+                        <span className="catalogfilters_badge">{ advancedCount }</span>
+                    </button>
+                ) : null }
+                { trimmedSearchQuery !== '' ? (
+                    <button
+                        type="button"
+                        data-gamepad-skip=""
+                        tabIndex={ -1 }
+                        className="btn btn-small catalogfilters_stickypill catalogfilters_stickypill_active"
+                        title={ trimmedSearchQuery }
+                        onClick={ () => scrollAppBodyToTop() }
+                    >
+                        <i className="fa-solid fa-magnifying-glass" aria-hidden="true" />
+                        <span className="catalogfilters_stickysearch">&ldquo;{ trimmedSearchQuery }&rdquo;</span>
+                    </button>
+                ) : null }
+                <span className="catalogfilters_stickycount" title={ activeCategoryLabel }>
+                    <strong className="catalogfilters_stickycat">{ activeCategoryLabel }</strong>
+                    <span>·</span>
+                    <span>{ countText }</span>
+                </span>
+            </div>
             <div className="catalogfilters_tabs">
                 { /* LB / RB switch tabs from anywhere on the page; the pad skips these buttons when moving focus. */ }
                 <button
@@ -475,11 +553,6 @@ function CatalogFilterBar({
                     onClick={ () => step(cycleCategory(names, category, 1)) }
                 ><Glyph button="rb" /></button>
             </div>
-            <span className="catalogfilters_stickycount" title={ activeCategoryLabel }>
-                <strong className="catalogfilters_stickycat">{ activeCategoryLabel }</strong>
-                <span>·</span>
-                <span>{ countText }</span>
-            </span>
         </div>
         </React.Fragment>
     )

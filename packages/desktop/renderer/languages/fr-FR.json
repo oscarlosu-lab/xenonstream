@@ -154,7 +154,20 @@
                 "oskModeLabel": "Clavier",
                 "oskModeAuto": "Automatique (recommandé)",
                 "oskModeSteam": "Clavier Steam uniquement",
-                "oskModeOff": "Désactivé"
+                "oskModeOff": "Désactivé",
+                "gyroYawAxisLabel": "Axe de rotation horizontal",
+                "gyroYawAxisAuto": "Auto (Player Space — Recommandé)",
+                "gyroYawAxisYaw": "Lacet / Yaw (tourner à plat)",
+                "gyroYawAxisRoll": "Roulis / Roll (incliner comme un volant)",
+                "gyroYawAxisCombined": "Combiné (Yaw + Roll)",
+                "gyroSwapAxesLabel": "Inverser les axes X / Y",
+                "gyroTestTitle": "Test gyroscope en direct",
+                "gyroCalibrateBtn": "Calibrer / Zéro",
+                "gyroSourceWebhid": "WebHID",
+                "gyroSourceGenericSensor": "Capteur générique",
+                "gyroSourceGamepadPose": "Pose de la manette",
+                "gyroSourceDeviceMotion": "DeviceMotion",
+                "gyroSourceNone": "Aucun signal"
             },
             "streaming": {
                 "pageTitle": "Paramètres : Streaming",
@@ -431,7 +444,8 @@
                 "nextPageBtn": "Page suivante",
                 "viewGamePageIcon": "Afficher la page du jeu",
                 "buttonsTipTitle": "Les boutons de la bibliothèque ont changé :",
-                "buttonsTipOk": "Compris"
+                "buttonsTipOk": "Compris",
+                "buttonsTipWheel": "Maintenir : roue A–Z"
             },
             "myConsoles": {
                 "pageTitle": "Mes consoles",
@@ -707,6 +721,14 @@
                 "ray-tracing": "Ray Tracing",
                 "play-anywhere": "Xbox Play Anywhere",
                 "cloud-saves": "Sauvegardes cloud"
+            },
+            "sticky": {
+                "letter": "Lettre : {{value}}"
+            },
+            "letterWheel": {
+                "title": "Aller à la lettre",
+                "aimHint": "Viser",
+                "confirmHint": "Choisir"
             }
         },
         "badges": {

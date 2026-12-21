@@ -154,7 +154,20 @@
                 "oskModeLabel": "Tastatur",
                 "oskModeAuto": "Automatisch (empfohlen)",
                 "oskModeSteam": "Nur Steam-Tastatur",
-                "oskModeOff": "Aus"
+                "oskModeOff": "Aus",
+                "gyroYawAxisLabel": "Horizontale Drehachse",
+                "gyroYawAxisAuto": "Auto (Player Space — Empfohlen)",
+                "gyroYawAxisYaw": "Gieren / Yaw (flach drehen)",
+                "gyroYawAxisRoll": "Rollen / Roll (wie Lenkrad kippen)",
+                "gyroYawAxisCombined": "Kombiniert (Yaw + Roll)",
+                "gyroSwapAxesLabel": "X-/Y-Achsen tauschen",
+                "gyroTestTitle": "Live-Gyroskoptest",
+                "gyroCalibrateBtn": "Kalibrieren / Nullen",
+                "gyroSourceWebhid": "WebHID",
+                "gyroSourceGenericSensor": "Allgemeiner Sensor",
+                "gyroSourceGamepadPose": "Gamepad-Pose",
+                "gyroSourceDeviceMotion": "DeviceMotion",
+                "gyroSourceNone": "Kein Signal"
             },
             "streaming": {
                 "pageTitle": "Einstellungen: Streaming",
@@ -431,7 +444,8 @@
                 "nextPageBtn": "Seite vor",
                 "viewGamePageIcon": "Spielseite anzeigen",
                 "buttonsTipTitle": "Die Tasten der Bibliothek haben sich geändert:",
-                "buttonsTipOk": "Verstanden"
+                "buttonsTipOk": "Verstanden",
+                "buttonsTipWheel": "Halten: A–Z-Rad"
             },
             "myConsoles": {
                 "pageTitle": "Meine Konsolen",
@@ -707,6 +721,14 @@
                 "ray-tracing": "Raytracing",
                 "play-anywhere": "Xbox Play Anywhere",
                 "cloud-saves": "Cloud-Spielstände"
+            },
+            "sticky": {
+                "letter": "Buchstabe: {{value}}"
+            },
+            "letterWheel": {
+                "title": "Zu Buchstabe springen",
+                "aimHint": "Zielen",
+                "confirmHint": "Wählen"
             }
         },
         "badges": {

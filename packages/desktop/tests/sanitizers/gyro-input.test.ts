@@ -1,7 +1,13 @@
-import { isAllowedGyroHidDevice, parseHidGyroReport } from '../../shared/gyroProtocol'
-import { GyroProcessor, isGyroActiveForState, sanitizeGyroConfig } from '../../shared/gyroProcessor'
+import {
+    convertDeviceMotionRotationRate,
+    convertScreenGyroReading,
+    isAllowedGyroHidDevice,
+    parseHidGyroReport,
+} from '../../shared/gyroProtocol'
+import { GyroProcessor, isGyroActiveForState, resolveGyroAxes, sanitizeGyroConfig } from '../../shared/gyroProcessor'
 import { registerGyroHidPermissions } from '../../main/helpers/hidPermissions'
 import CompactGamepadDriver from '../../renderer/lib/gamepaddriver'
+import { GyroInputService } from '../../renderer/lib/gyroService'
 
 describe('Gyroscope protocol, WebHID security, processor, and driver integration', () => {
     afterEach(() => {
@@ -179,6 +185,113 @@ describe('Gyroscope protocol, WebHID security, processor, and driver integration
         expect(mouseFrames.length).toBeGreaterThan(0)
 
         driver.stop()
+        Object.defineProperty(global, 'window', { configurable: true, value: origWindow })
+        Object.defineProperty(global, 'navigator', { configurable: true, value: origNavigator })
+    })
+
+    test('v1.4.2: convertDeviceMotionRotationRate fixes Blink alpha/beta/gamma order and screen rotations', () => {
+        // Blink order: alpha = rx (pitch), beta = ry (yaw), gamma = rz (roll)
+        const pitchOnly = convertDeviceMotionRotationRate(60, 0, 0, 0, true)
+        expect(pitchOnly.pitchDegPerSec).toBeCloseTo(-60, 3)
+        expect(pitchOnly.yawDegPerSec).toBeCloseTo(0, 3)
+        expect(pitchOnly.rollDegPerSec).toBeCloseTo(0, 3)
+
+        const yawOnly = convertDeviceMotionRotationRate(0, -45, 0, 0, true)
+        expect(yawOnly.yawDegPerSec).toBeCloseTo(45, 3)
+        expect(yawOnly.pitchDegPerSec).toBeCloseTo(0, 3)
+
+        // 90 deg rotation swaps screen X/Y cleanly
+        const rot90 = convertDeviceMotionRotationRate(50, 0, 0, 90, true, { x: 0, y: 9.8, z: 0 })
+        expect(rot90.yawDegPerSec).toBeCloseTo(50, 3)
+        expect(rot90.gravity?.x).toBeCloseTo(9.8, 3)
+        expect(rot90.gravity?.y).toBeCloseTo(0, 3)
+
+        // Generic Sensor rad/s -> deg/s
+        const sensor = convertScreenGyroReading(0, -1, 0, { x: 0, y: 9.8, z: 0 })
+        expect(sensor.yawDegPerSec).toBeCloseTo(57.2958, 2)
+        expect(sensor.pitchDegPerSec).toBeCloseTo(0, 2)
+    })
+
+    test('v1.4.2: resolveGyroAxes supports Player Space gravity projection, yaw/roll/combined, and swapAxes', () => {
+        const flat = { yawDegPerSec: 0, pitchDegPerSec: 0, rollDegPerSec: 40, gravity: { x: 0, y: 0, z: 9.8 } }
+        expect(resolveGyroAxes(flat, 'auto', false).yaw).toBeCloseTo(40, 2)
+
+        const upright = { yawDegPerSec: 40, pitchDegPerSec: 0, rollDegPerSec: 0, gravity: { x: 0, y: 9.8, z: 0 } }
+        expect(resolveGyroAxes(upright, 'auto', false).yaw).toBeCloseTo(40, 2)
+
+        const tilted45 = { yawDegPerSec: 40, pitchDegPerSec: 10, rollDegPerSec: 40, gravity: { x: 0, y: 6.9, z: 6.9 } }
+        expect(resolveGyroAxes(tilted45, 'auto', false).yaw).toBeCloseTo(56.57, 1)
+
+        // Manual modes & swap
+        expect(resolveGyroAxes(tilted45, 'yaw', false)).toEqual({ yaw: 40, pitch: 10 })
+        expect(resolveGyroAxes(tilted45, 'roll', false)).toEqual({ yaw: 40, pitch: 10 })
+        expect(resolveGyroAxes(tilted45, 'combined', false)).toEqual({ yaw: 80, pitch: 10 })
+        expect(resolveGyroAxes(tilted45, 'yaw', true)).toEqual({ yaw: 10, pitch: 40 })
+
+        // WebHID/Pose samples without gravity stay untouched in auto mode
+        const noGrav = { yawDegPerSec: 35, pitchDegPerSec: -12, rollDegPerSec: 99 }
+        expect(resolveGyroAxes(noGrav, 'auto', false)).toEqual({ yaw: 35, pitch: -12 })
+    })
+
+    test('v1.4.2: GyroInputService prefers Generic Sensor over DeviceMotion and stops sensors cleanly', () => {
+        const origWindow = (global as any).window
+        const origNavigator = (global as any).navigator
+        const listeners: Record<string, (e?: any) => void> = {}
+        let gyroStopped = false
+        let accelStopped = false
+        let gyroReading: (() => void) | null = null
+        let accelReading: (() => void) | null = null
+
+        class MockGyroscope {
+            x = 0
+            y = -1
+            z = 0
+            addEventListener(ev: string, fn: () => void) {
+                if (ev === 'reading') gyroReading = fn
+            }
+            removeEventListener() {}
+            start() {}
+            stop() { gyroStopped = true }
+        }
+        class MockAccelerometer {
+            x = 0
+            y = 9.8
+            z = 0
+            addEventListener(ev: string, fn: () => void) {
+                if (ev === 'reading') accelReading = fn
+            }
+            removeEventListener() {}
+            start() {}
+            stop() { accelStopped = true }
+        }
+
+        Object.defineProperty(global, 'navigator', { configurable: true, value: {} })
+        Object.defineProperty(global, 'window', {
+            configurable: true,
+            value: {
+                screen: { orientation: { angle: 0 } },
+                Gyroscope: MockGyroscope,
+                Accelerometer: MockAccelerometer,
+                DeviceMotionEvent: function DeviceMotionEvent() {},
+                addEventListener: (ev: string, fn: (e?: any) => void) => { listeners[ev] = fn },
+                removeEventListener: jest.fn(),
+            },
+        })
+
+        const service = new GyroInputService()
+        service.start()
+        accelReading?.()
+        gyroReading?.()
+        listeners.devicemotion?.({ rotationRate: { alpha: 80, beta: 0, gamma: 0 } })
+
+        const consumed = service.consumeSample([], performance.now())
+        expect(consumed?.source).toBe('generic_sensor')
+        expect(consumed?.sample.yawDegPerSec).toBeCloseTo(57.2958, 1)
+        expect(consumed?.sample.gravity?.y).toBeCloseTo(9.8, 1)
+
+        service.stop()
+        expect(gyroStopped).toBe(true)
+        expect(accelStopped).toBe(true)
         Object.defineProperty(global, 'window', { configurable: true, value: origWindow })
         Object.defineProperty(global, 'navigator', { configurable: true, value: origNavigator })
     })

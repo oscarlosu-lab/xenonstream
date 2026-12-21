@@ -8,6 +8,7 @@ import GameTitleDynamic from '../../components/ui/game/titledynamic'
 import BreadcrumbBar from '../../components/ui/breadcrumbbar'
 import Button from '../../components/ui/button'
 import CatalogFilterBar from '../../components/xcloud/catalogFilterBar'
+import LetterRadialMenu from '../../components/xcloud/letterRadialMenu'
 import LibraryButtonsTip from '../../components/xcloud/libraryButtonsTip'
 import { useQuery } from 'react-query'
 import { useTranslation } from 'react-i18next'
@@ -36,7 +37,12 @@ interface LibraryQueryPayload {
 import { SEARCH_FILLED_EVENT } from '../../../shared/buttonHints'
 import { useCatalogSessionState } from '../../lib/catalog-session'
 import { requestOnScreenKeyboard } from '../../components/ui/osk/host'
-import { GAMEPAD_FOCUS_REQUEST_EVENT } from '../../lib/use-gamepad-navigation'
+import {
+    GAMEPAD_FOCUS_REQUEST_EVENT,
+    GAMEPAD_LETTER_WHEEL_COMMIT_EVENT,
+    GAMEPAD_LETTER_WHEEL_OPEN_EVENT,
+    scrollAppBodyToTop,
+} from '../../lib/use-gamepad-navigation'
 
 const SEARCH_DEBOUNCE_MS = 150
 
@@ -44,8 +50,19 @@ function xCloudLibrary() {
     const { t } = useTranslation()
     const [filters, updateFilters] = useCatalogSessionState()
     const [searchTerm, setSearchTerm] = React.useState(filters.query)
+    const [letterWheelOpen, setLetterWheelOpen] = React.useState(false)
+    const [letterWheelOpenedByHold, setLetterWheelOpenedByHold] = React.useState(false)
     const searchRef = React.useRef<HTMLInputElement>(null)
     const focusFirstTitleRef = React.useRef(false)
+
+    React.useEffect(() => {
+        const onOpenWheel = () => {
+            setLetterWheelOpenedByHold(true)
+            setLetterWheelOpen(true)
+        }
+        window.addEventListener(GAMEPAD_LETTER_WHEEL_OPEN_EVENT, onOpenWheel)
+        return () => window.removeEventListener(GAMEPAD_LETTER_WHEEL_OPEN_EVENT, onOpenWheel)
+    }, [])
 
     React.useEffect(() => {
         const handler = setTimeout(() => {
@@ -137,7 +154,16 @@ function xCloudLibrary() {
     const stepCategory = React.useCallback((category: string) => {
         focusFirstTitleRef.current = true
         updateFilters({ category })
-        window.scrollTo({ top: 0 })
+        scrollAppBodyToTop()
+    }, [updateFilters])
+
+    const handleWheelSelect = React.useCallback((letter: CatalogLetter) => {
+        window.dispatchEvent(new CustomEvent(GAMEPAD_LETTER_WHEEL_COMMIT_EVENT))
+        setLetterWheelOpen(false)
+        setLetterWheelOpenedByHold(false)
+        focusFirstTitleRef.current = true
+        updateFilters({ letter })
+        scrollAppBodyToTop()
     }, [updateFilters])
 
     React.useEffect(() => {
@@ -147,9 +173,11 @@ function xCloudLibrary() {
         let frames = 0
         let raf = 0
         const tryFocus = () => {
-            const first = document.querySelector<HTMLElement>('#app_body_container [data-gamepad-tile]')
+            const first = document.querySelector<HTMLElement>('#app_body_container [data-gamepad-tile][data-gamepad-initial-focus]')
+                ?? (frames >= 60 ? document.querySelector<HTMLElement>('#app_body_container [data-gamepad-tile]') : null)
             if (first) {
                 focusFirstTitleRef.current = false
+                scrollAppBodyToTop()
                 window.dispatchEvent(new CustomEvent(GAMEPAD_FOCUS_REQUEST_EVENT, { detail: { element: first } }))
                 return
             }
@@ -229,7 +257,7 @@ function xCloudLibrary() {
                 groupHeaders={ groupHeaders }
                 onGroupSelect={ (selected) => {
                     updateFilters({ letter: selected as CatalogLetter })
-                    window.scrollTo({ top: 0 })
+                    scrollAppBodyToTop()
                 } }
             >
                 { titles.map((item, index) => (
@@ -244,7 +272,7 @@ function xCloudLibrary() {
     }
 
     return (
-        <React.Fragment>
+        <div data-gamepad-letter-wheel-host="">
             <Head>
                 <title>XenonStream - {t('page.xCloudLibrary.pageTitle')}</title>
             </Head>
@@ -302,13 +330,31 @@ function xCloudLibrary() {
                 onFeaturesChange={ (features: CatalogFeature[]) => updateFilters({ features }) }
                 totalCount={ totalCount }
                 hasActiveFilters={ filterActive }
+                searchQuery={ trimmedSearch }
+                onOpenLetterWheel={ () => {
+                    setLetterWheelOpenedByHold(false)
+                    setLetterWheelOpen(true)
+                } }
                 onClearFilters={ clearFilters }
                 onClearAdvancedFilters={ clearAdvancedFilters }
             />
 
             { renderContent() }
 
-        </React.Fragment>
+            <LetterRadialMenu
+                open={ letterWheelOpen }
+                activeLetter={ filters.letter }
+                letters={ letters }
+                totalCount={ totalCount }
+                openedByHold={ letterWheelOpenedByHold }
+                onSelect={ handleWheelSelect }
+                onClose={ () => {
+                    setLetterWheelOpen(false)
+                    setLetterWheelOpenedByHold(false)
+                } }
+            />
+
+        </div>
     )
 }
 

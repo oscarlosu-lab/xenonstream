@@ -74,6 +74,8 @@ export const defaultSettings = {
     input_menu_shortcut_hold_ms: 400,
     input_gyro_mode: 'off',
     input_gyro_activation: 'left_trigger',
+    input_gyro_yaw_axis: 'auto',
+    input_gyro_swap_axes: false,
     input_gyro_sensitivity: 100,
     input_gyro_deadzone: 2,
     input_gyro_smoothing: 20,

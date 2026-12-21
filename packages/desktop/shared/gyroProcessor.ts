@@ -2,10 +2,13 @@ import type { GyroAngularVelocity } from './gyroProtocol'
 
 export type GyroMode = 'off' | 'right_stick' | 'mouse'
 export type GyroActivation = 'always' | 'left_trigger' | 'right_trigger' | 'left_or_right_trigger' | 'left_bumper'
+export type GyroYawAxis = 'auto' | 'yaw' | 'roll' | 'combined'
 
 export interface GyroConfig {
     mode: GyroMode
     activation: GyroActivation
+    yawAxis: GyroYawAxis
+    swapAxes: boolean
     sensitivity: number
     deadzone: number
     smoothing: number
@@ -16,6 +19,8 @@ export interface GyroConfig {
 export const DEFAULT_GYRO_CONFIG: GyroConfig = {
     mode: 'off',
     activation: 'left_trigger',
+    yawAxis: 'auto',
+    swapAxes: false,
     sensitivity: 100,
     deadzone: 2,
     smoothing: 20,
@@ -24,6 +29,7 @@ export const DEFAULT_GYRO_CONFIG: GyroConfig = {
 }
 
 const VALID_MODES = new Set<string>(['off', 'right_stick', 'mouse'])
+const VALID_YAW_AXES = new Set<string>(['auto', 'yaw', 'roll', 'combined'])
 const VALID_ACTIVATIONS = new Set<string>([
     'always',
     'left_trigger',
@@ -31,6 +37,13 @@ const VALID_ACTIVATIONS = new Set<string>([
     'left_or_right_trigger',
     'left_bumper',
 ])
+
+export function normalizeGyroYawAxis(value: unknown): GyroYawAxis {
+    if (typeof value === 'string' && VALID_YAW_AXES.has(value)) {
+        return value as GyroYawAxis
+    }
+    return DEFAULT_GYRO_CONFIG.yawAxis
+}
 
 export function normalizeGyroMode(value: unknown): GyroMode {
     if (typeof value === 'string' && VALID_MODES.has(value)) {
@@ -74,12 +87,40 @@ export function sanitizeGyroConfig(raw: Partial<Record<string, unknown>> | undef
     return {
         mode: normalizeGyroMode(raw.mode ?? raw.input_gyro_mode),
         activation: normalizeGyroActivation(raw.activation ?? raw.input_gyro_activation),
+        yawAxis: normalizeGyroYawAxis(raw.yawAxis ?? raw.input_gyro_yaw_axis),
+        swapAxes: Boolean(raw.swapAxes ?? raw.input_gyro_swap_axes),
         sensitivity: clampGyroSensitivity(raw.sensitivity ?? raw.input_gyro_sensitivity),
         deadzone: clampGyroDeadzone(raw.deadzone ?? raw.input_gyro_deadzone),
         smoothing: clampGyroSmoothing(raw.smoothing ?? raw.input_gyro_smoothing),
         invertX: Boolean(raw.invertX ?? raw.input_gyro_invert_x),
         invertY: Boolean(raw.invertY ?? raw.input_gyro_invert_y),
     }
+}
+
+export function resolveGyroAxes(
+    sample: GyroAngularVelocity,
+    yawAxis: GyroYawAxis,
+    swapAxes: boolean,
+): { yaw: number; pitch: number } {
+    let rawYaw = sample.yawDegPerSec
+    if (yawAxis === 'roll') {
+        rawYaw = sample.rollDegPerSec
+    } else if (yawAxis === 'combined') {
+        rawYaw = sample.yawDegPerSec + sample.rollDegPerSec
+    } else if (yawAxis === 'auto' && sample.gravity) {
+        const { y, z } = sample.gravity
+        if (Number.isFinite(y) && Number.isFinite(z)) {
+            const yzMag = Math.hypot(y, z)
+            if (yzMag >= 2.0) {
+                rawYaw = sample.yawDegPerSec * (y / yzMag) + sample.rollDegPerSec * (z / yzMag)
+            }
+        }
+    }
+    const rawPitch = sample.pitchDegPerSec
+    if (swapAxes) {
+        return { yaw: rawPitch, pitch: rawYaw }
+    }
+    return { yaw: rawYaw, pitch: rawPitch }
 }
 
 export function isGyroActiveForState(
@@ -132,9 +173,10 @@ export class GyroProcessor {
         this.remY = 0
     }
 
-    calibrate(sample: GyroAngularVelocity): void {
-        this.biasYaw = Math.max(-10, Math.min(10, sample.yawDegPerSec))
-        this.biasPitch = Math.max(-10, Math.min(10, sample.pitchDegPerSec))
+    calibrate(sample: GyroAngularVelocity, config: GyroConfig = DEFAULT_GYRO_CONFIG): void {
+        const mapped = resolveGyroAxes(sample, config.yawAxis, config.swapAxes)
+        this.biasYaw = Math.max(-10, Math.min(10, mapped.yaw))
+        this.biasPitch = Math.max(-10, Math.min(10, mapped.pitch))
     }
 
     process(
@@ -144,14 +186,15 @@ export class GyroProcessor {
         active: boolean,
     ): GyroOutput {
         const clampedDt = Math.max(0.001, Math.min(0.1, Number.isFinite(dtSec) ? dtSec : 1 / 60))
+        const mapped = resolveGyroAxes(sample, config.yawAxis, config.swapAxes)
 
         // Gentle stationary drift tracking
-        const rawMag = Math.hypot(sample.yawDegPerSec, sample.pitchDegPerSec)
+        const rawMag = Math.hypot(mapped.yaw, mapped.pitch)
         if (rawMag <= Math.max(config.deadzone, 2.5)) {
             this.stationaryMs += clampedDt * 1000
             if (this.stationaryMs >= 1500) {
-                this.biasYaw = Math.max(-5, Math.min(5, this.biasYaw * 0.98 + sample.yawDegPerSec * 0.02))
-                this.biasPitch = Math.max(-5, Math.min(5, this.biasPitch * 0.98 + sample.pitchDegPerSec * 0.02))
+                this.biasYaw = Math.max(-5, Math.min(5, this.biasYaw * 0.98 + mapped.yaw * 0.02))
+                this.biasPitch = Math.max(-5, Math.min(5, this.biasPitch * 0.98 + mapped.pitch * 0.02))
             }
         } else {
             this.stationaryMs = 0
@@ -162,8 +205,8 @@ export class GyroProcessor {
             return { stickX: 0, stickY: 0, mouseX: 0, mouseY: 0 }
         }
 
-        let yaw = sample.yawDegPerSec - this.biasYaw
-        let pitch = sample.pitchDegPerSec - this.biasPitch
+        let yaw = mapped.yaw - this.biasYaw
+        let pitch = mapped.pitch - this.biasPitch
 
         const mag = Math.hypot(yaw, pitch)
         if (mag <= config.deadzone || mag === 0) {

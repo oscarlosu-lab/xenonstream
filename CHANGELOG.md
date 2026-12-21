@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.4.2 (2026-12-21) — Library Scroll Recovery, Frozen Filter Context, Hold-RT A–Z Wheel & Handheld Gyroscope Fix
+
+- **Library Scroll-Up Recovery**: Added safe `scroll-padding` on `#app_body`, fixed double bottom `scroll-margin` on game tiles (`156px 0 16px`), ensured focused controls clear the fixed header/breadcrumb/sticky bars via `ensureElementVisibleInScrollContainer()`, switched all top resets to `scrollAppBodyToTop()`, and excluded fixed breadcrumb links in `closestInVerticalBand()` so pressing Up walks cleanly through Categories → Letters → Sort → Access → Search back to `scrollTop = 0`.
+- **Frozen Active-Filter Context Bar**: Added a compact `.catalogfilters_stickycontext` row inside the sticky Library bar showing active Ownership, Sort, Letter (`RT` wheel shortcut), active filter count, search query, category, and game count while scrolling.
+- **Hold-`RT` (`R2`) Radial A–Z Letter Wheel**: Short taps on `LT`/`RT` still jump one screen; holding `RT` (≥ 320 ms) opens a 28-slot circular wheel (`All`, `#`, `A`–`Z`) with stick-aim release selection, sticky-open D-Pad/mouse/touch selection, `B` cancel without bouncing out of the Library (`wasWheelModal` carried-input guard), and initial-focus targeting (`[data-gamepad-initial-focus]`) so cached mid-grid tiles never hijack scroll position.
+- **Windows Handheld Gyroscope Fix, Player Space & Live Tester**: Fixed Chromium `DeviceMotionEvent.rotationRate` axis order (`alpha, beta, gamma` = `gx, gy, gz`) and screen rotation (`0/90/180/270°`), prioritized Generic Sensor API (`referenceFrame: 'screen'`) with scoped origin permission, added **Player Space** gravity-projected `auto` horizontal turn axis (`auto`, `yaw`, `roll`, `combined`) plus `Swap X / Y`, and added a **Live Gyroscope Test & Calibrate** widget in *Settings → Input* and quick controls in the System Menu.
+- **16-Language i18n Parity & Tests**: Full translations across all 16 locales (UTF-8 no BOM) and new regression suites covering scroll recovery, the radial wheel, and handheld gyroscope axes (**475 automated tests**: 66 Jest suites / 468 tests + 7 xCloud tests).
+
 ## v1.4.1 (2026-12-16) — Gamepad Navigation, Auto-Keyboard Guard & Sticky Library Categories
 
 - **Horizontal Strip Navigation (`use-gamepad-navigation.ts`)**: Pressing Left / Right inside category or A–Z letter strips now stays strictly within that strip and never drops down onto tall game tiles below.

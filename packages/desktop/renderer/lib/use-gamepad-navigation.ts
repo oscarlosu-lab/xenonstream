@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { GAMEPAD_MENU_COMBO_BUTTONS, GamepadMenuShortcutPreset } from '../../shared/gamepadShortcut'
+import { readRtHold, RtHoldState } from '../../shared/letterWheel'
 
 export type Direction = 'up' | 'down' | 'left' | 'right'
 export type NavigationInput = Direction | 'activate' | 'back' | 'details' | 'page_prev' | 'page_next' | 'filter_prev' | 'filter_next'
@@ -34,6 +35,16 @@ export function readMenuTap(state: MenuTapState, gamepad: Gamepad | undefined, n
 
 /** Event fired on LT / RT so pages with a filter bar (e.g. the catalog categories) can cycle it. */
 export const GAMEPAD_FILTER_EVENT = 'xenonstream:gamepad-filter'
+/** Fired when RT is held on a page hosting the radial A-Z letter wheel. */
+export const GAMEPAD_LETTER_WHEEL_OPEN_EVENT = 'xenonstream:gamepad-letter-wheel-open'
+/** Fired when RT is released after opening the radial A-Z letter wheel. */
+export const GAMEPAD_LETTER_WHEEL_RELEASE_EVENT = 'xenonstream:gamepad-letter-wheel-release'
+/** Fired when a letter is chosen in the wheel so closing the modal does not restore/scroll back to the old tile. */
+export const GAMEPAD_LETTER_WHEEL_COMMIT_EVENT = 'xenonstream:gamepad-letter-wheel-commit'
+/** Marks pages that opt into the hold-RT radial A-Z letter wheel. */
+export const GAMEPAD_LETTER_WHEEL_HOST_SELECTOR = '[data-gamepad-letter-wheel-host]'
+/** Attribute placed on the radial wheel dialog so it exclusively handles stick / D-pad / A / B. */
+export const GAMEPAD_LETTER_WHEEL_MODAL_ATTR = 'data-letter-wheel-modal'
 /** Search boxes marked with this attribute are focused by `Y`; `B` clears them and returns to the grid. */
 export const GAMEPAD_SEARCH_SELECTOR = '[data-gamepad-search]'
 /** Pages ask the navigation hook to move the gamepad focus to an element (e.g. the first title after a filter change). */
@@ -159,6 +170,75 @@ export function readScrollStick(gamepad: Gamepad): { dx: number, dy: number } | 
 export function shouldRetryInitialFocus(elapsedMs: number, itemCount: number, hasValidFocus: boolean, userInteracted: boolean): boolean {
     if (userInteracted || hasValidFocus) return false
     return itemCount === 0 && elapsedMs < INITIAL_FOCUS_RETRY_WINDOW_MS
+}
+
+export function scrollAppBodyToTop(): void {
+    if (typeof document !== 'undefined') {
+        const body = document.getElementById('app_body')
+        if (body) {
+            if (typeof body.scrollTo === 'function') body.scrollTo({ top: 0 })
+            body.scrollTop = 0
+        }
+    }
+    if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+        window.scrollTo({ top: 0 })
+    }
+}
+
+export function ensureElementVisibleInScrollContainer(element: HTMLElement): void {
+    if (typeof document === 'undefined' || typeof element.getBoundingClientRect !== 'function') {
+        return
+    }
+    const container = findScrollContainer(element)
+    if (!container || container.scrollHeight <= container.clientHeight + 1) {
+        return
+    }
+    const containerRect = container.id === 'app_body'
+        ? { top: 0, bottom: typeof window !== 'undefined' ? window.innerHeight : container.clientHeight }
+        : container.getBoundingClientRect()
+
+    let safeTop = containerRect.top + 8
+    let safeBottom = containerRect.bottom - 8
+
+    if (container.id === 'app_body') {
+        const header = document.getElementById('component_header')
+        if (header && !header.classList.contains('disabled')) {
+            const rect = header.getBoundingClientRect()
+            if (rect.height > 0) safeTop = Math.max(safeTop, rect.bottom + 8)
+        }
+        const breadcrumb = document.querySelector<HTMLElement>('.component_breadcrumbbar')
+        if (
+            breadcrumb &&
+            !element.closest?.('.component_breadcrumbbar') &&
+            !element.closest?.('.catalogfilters_stickybar')
+        ) {
+            const rect = breadcrumb.getBoundingClientRect()
+            if (rect.height > 0) safeTop = Math.max(safeTop, rect.bottom + 8)
+        }
+        const stickyBar = document.querySelector<HTMLElement>('.catalogfilters_stickybar')
+        if (stickyBar && Boolean(element.closest?.('.component_scrollgrid'))) {
+            const rect = stickyBar.getBoundingClientRect()
+            if (rect.height > 0) safeTop = Math.max(safeTop, rect.bottom + 12)
+        }
+        const hints = document.querySelector<HTMLElement>('.component_buttonhints')
+        if (hints) {
+            const rect = hints.getBoundingClientRect()
+            if (rect.height > 0) safeBottom = Math.min(safeBottom, rect.top - 10)
+        }
+    }
+
+    const elRect = element.getBoundingClientRect()
+    if (elRect.height <= 0) {
+        return
+    }
+
+    if (elRect.top < safeTop) {
+        const nextTop = Math.max(0, container.scrollTop - (safeTop - elRect.top + 10))
+        container.scrollTop = nextTop <= 56 ? 0 : nextTop
+    } else if (elRect.bottom > safeBottom) {
+        const maxTop = Math.max(0, container.scrollHeight - container.clientHeight)
+        container.scrollTop = Math.min(maxTop, container.scrollTop + (elRect.bottom - safeBottom + 10))
+    }
 }
 
 function findScrollContainer(start: Element | null): HTMLElement | null {
@@ -464,7 +544,11 @@ export function closestInVerticalBand(
     if (body && body.contains(from)) {
         const inBody = pool.filter((candidate) => body.contains(candidate.element))
         if (inBody.length > 0) {
-            pool = inBody
+            const fromBreadcrumb = Boolean(from.closest?.('.component_breadcrumbbar'))
+            const inFlowBody = !fromBreadcrumb
+                ? inBody.filter((candidate) => !candidate.element.closest?.('.component_breadcrumbbar'))
+                : inBody
+            pool = inFlowBody.length > 0 ? inFlowBody : inBody
         }
     }
 
@@ -722,6 +806,7 @@ export default function useGamepadNavigation(
             if (typeof element.scrollIntoView === 'function') {
                 element.scrollIntoView({ block: 'nearest', inline: 'nearest' })
             }
+            ensureElementVisibleInScrollContainer(element)
             marked = element
         }
 
@@ -831,6 +916,8 @@ export default function useGamepadNavigation(
         }
 
         const menuTap: MenuTapState = { clean: false }
+        const rtHold: RtHoldState = { openedWheel: false }
+        let wasWheelModal = false
         let searchHold: SearchHoldState | undefined
         let gridWaitUntil = 0
 
@@ -862,6 +949,8 @@ export default function useGamepadNavigation(
             if (document.hidden || !document.hasFocus()) {
                 previous = undefined
                 menuTap.downAt = undefined
+                rtHold.downAt = undefined
+                rtHold.openedWheel = false
                 searchHold = undefined
                 return
             }
@@ -869,28 +958,61 @@ export default function useGamepadNavigation(
             let input: NavigationInput | undefined
             let scroll: { dx: number, dy: number } | undefined
             let menuPad: Gamepad | undefined
+            let rtHeld = false
             const pads = navigator.getGamepads()
             for (let i = 0; i < pads.length; i++) {
                 const gamepad = pads[i]
                 if (!gamepad?.connected || (gamepad.mapping !== 'standard' && gamepad.buttons.length < 16)) continue
                 // Prefer the pad whose ☰ is down, so a second idle pad cannot cut a tap short.
                 if (!menuPad || (gamepad.buttons[9]?.pressed && !menuPad.buttons[9]?.pressed)) menuPad = gamepad
+                const rt = gamepad.buttons[7]
+                if (rt?.pressed || (rt?.value ?? 0) >= TRIGGER_THRESHOLD) rtHeld = true
                 scroll = scroll ?? readScrollStick(gamepad)
-                input = readNavigationInput(gamepad, menuShortcutPreset)
-                if (input) break
+                input = input ?? readNavigationInput(gamepad, menuShortcutPreset)
+            }
+
+            const now = performance.now()
+            const activeModal = getActiveModalScope(document)
+            const isWheelModal = Boolean(activeModal?.hasAttribute(GAMEPAD_LETTER_WHEEL_MODAL_ATTR))
+            const wheelAvailable = Boolean(document.querySelector(GAMEPAD_LETTER_WHEEL_HOST_SELECTOR)) && (!activeModal || isWheelModal)
+            const rtAction = readRtHold(rtHold, rtHeld, now, wheelAvailable)
+            if (rtAction === 'open_wheel') {
+                userInteractedSinceRoute = true
+                window.dispatchEvent(new CustomEvent(GAMEPAD_LETTER_WHEEL_OPEN_EVENT))
+            } else if (rtAction === 'wheel_release') {
+                window.dispatchEvent(new CustomEvent(GAMEPAD_LETTER_WHEEL_RELEASE_EVENT))
+            } else if (rtAction === 'tap' && !activeModal) {
+                userInteractedSinceRoute = true
+                window.dispatchEvent(new CustomEvent(GAMEPAD_FILTER_EVENT, { detail: { step: 1 } }))
+            }
+
+            if (isWheelModal) {
+                wasWheelModal = true
+                previous = undefined
+                return
+            }
+            if (wasWheelModal) {
+                wasWheelModal = false
+                // Ignore B / A still held from closing or confirming the radial wheel until released.
+                waitForRelease = true
+                previous = undefined
+                return
             }
 
             if (scroll) {
                 // The text of a dialog is not where the focus is: it scrolls from any of its buttons
-                const container = getActiveModalScope(document)?.querySelector('[data-gamepad-scroll]') ?? findScrollContainer(document.activeElement)
+                const container = activeModal?.querySelector('[data-gamepad-scroll]') ?? findScrollContainer(document.activeElement)
                 container?.scrollBy({ left: scroll.dx, top: scroll.dy, behavior: 'auto' })
             }
 
-            const now = performance.now()
-            if (readMenuTap(menuTap, menuPad, now) && !getActiveModalScope(document)) {
+            if (readMenuTap(menuTap, menuPad, now) && !activeModal) {
                 userInteractedSinceRoute = true
                 const target = document.activeElement instanceof HTMLElement ? document.activeElement : document.body
                 target.dispatchEvent(new CustomEvent(GAMEPAD_OPTIONS_EVENT, { bubbles: true }))
+            }
+
+            if (wheelAvailable && input === 'filter_next') {
+                input = undefined
             }
 
             if (waitForRelease) {
@@ -1031,6 +1153,15 @@ export default function useGamepadNavigation(
             }
         }
 
+        function onWheelCommit() {
+            focusBeforeModal = null
+            if (pendingRaf) {
+                window.cancelAnimationFrame(pendingRaf)
+                pendingRaf = 0
+            }
+            clearMarker()
+        }
+
         function onFocusRequest(event: Event) {
             const target = (event as CustomEvent<{ element?: HTMLElement }>).detail?.element
             if (target && target.isConnected && findFocusableElements(document).indexOf(target) !== -1) {
@@ -1040,6 +1171,7 @@ export default function useGamepadNavigation(
 
         const timer = window.setInterval(poll, 32)
         window.addEventListener(GAMEPAD_FOCUS_REQUEST_EVENT, onFocusRequest)
+        window.addEventListener(GAMEPAD_LETTER_WHEEL_COMMIT_EVENT, onWheelCommit)
         window.addEventListener('pointerdown', markUserInteraction, true)
         window.addEventListener('keydown', markUserInteraction, true)
         return () => {
@@ -1055,6 +1187,7 @@ export default function useGamepadNavigation(
             observer?.disconnect()
             window.clearInterval(timer)
             window.removeEventListener(GAMEPAD_FOCUS_REQUEST_EVENT, onFocusRequest)
+            window.removeEventListener(GAMEPAD_LETTER_WHEEL_COMMIT_EVENT, onWheelCommit)
             window.removeEventListener('pointerdown', markUserInteraction, true)
             window.removeEventListener('keydown', markUserInteraction, true)
             clearMarker()

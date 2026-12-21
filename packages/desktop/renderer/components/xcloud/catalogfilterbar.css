@@ -236,23 +236,93 @@
     white-space: nowrap;
 }
 
-/* Sticky Categories bar anchored below the 70px fixed header while scrolling the Library grid */
+/* Sticky Context + Categories bar anchored below the 70px fixed header while scrolling the Library grid */
 .catalogfilters_stickybar {
     position: sticky;
     top: 70px;
     z-index: 20;
     display: flex;
-    align-items: center;
-    gap: 12px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 5px;
     margin-top: 6px;
     padding: 6px 20px;
-    background: rgba(6, 10, 13, 0.92);
+    background: rgba(6, 10, 13, 0.94);
     backdrop-filter: blur(14px);
     border-bottom: 1px solid rgba(74, 222, 128, 0.16);
 }
 
+.catalogfilters_stickycontext {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 6px;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.catalogfilters_stickycontext::-webkit-scrollbar {
+    display: none;
+}
+
+.catalogfilters_stickypill {
+    flex: 0 0 auto;
+    box-sizing: border-box;
+    display: inline-flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 24px;
+    margin: 0;
+    padding: 0 8px;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    color: #cbd5e1;
+    background: rgba(30, 41, 59, 0.72);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 999px;
+}
+
+.catalogfilters_stickypill:hover {
+    color: #f8fafc;
+    border-color: rgba(74, 222, 128, 0.45);
+}
+
+.catalogfilters_stickypill_active {
+    color: #4ade80;
+    background: rgba(16, 185, 129, 0.16);
+    border-color: rgba(74, 222, 128, 0.48);
+}
+
+.catalogfilters_stickypill .component_buttonhints_glyph {
+    min-width: 18px;
+    height: 16px;
+    padding: 0 4px;
+    font-size: 10px;
+    border-radius: 4px;
+}
+
+.catalogfilters_stickypill .catalogfilters_badge {
+    min-width: 15px;
+    height: 15px;
+    padding-inline: 4px;
+    font-size: 10px;
+}
+
+.catalogfilters_stickysearch {
+    max-width: 120px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
 .catalogfilters_stickycount {
     flex: 0 0 auto;
+    margin-inline-start: auto;
+    padding-inline-start: 8px;
     display: inline-flex;
     align-items: center;
     gap: 6px;

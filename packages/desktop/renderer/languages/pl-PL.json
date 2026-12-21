@@ -154,7 +154,20 @@
                 "oskModeLabel": "Klawiatura",
                 "oskModeAuto": "Automatycznie (zalecane)",
                 "oskModeSteam": "Tylko klawiatura Steam",
-                "oskModeOff": "Wyłączona"
+                "oskModeOff": "Wyłączona",
+                "gyroYawAxisLabel": "Pozioma oś obrotu",
+                "gyroYawAxisAuto": "Auto (Player Space — Zalecane)",
+                "gyroYawAxisYaw": "Odchylenie / Yaw (obrót płaski)",
+                "gyroYawAxisRoll": "Przechył / Roll (jak kierownica)",
+                "gyroYawAxisCombined": "Połączone (Yaw + Roll)",
+                "gyroSwapAxesLabel": "Zamień osie X / Y",
+                "gyroTestTitle": "Test żyroskopu na żywo",
+                "gyroCalibrateBtn": "Kalibruj / Zeruj",
+                "gyroSourceWebhid": "WebHID",
+                "gyroSourceGenericSensor": "Czujnik ogólny",
+                "gyroSourceGamepadPose": "Poza kontrolera",
+                "gyroSourceDeviceMotion": "DeviceMotion",
+                "gyroSourceNone": "Brak sygnału"
             },
             "streaming": {
                 "pageTitle": "Ustawienia: Strumieniowanie",
@@ -431,7 +444,8 @@
                 "nextPageBtn": "Następna Strona",
                 "viewGamePageIcon": "Wyświetl stronę gry",
                 "buttonsTipTitle": "Przyciski biblioteki zostały zmienione:",
-                "buttonsTipOk": "Rozumiem"
+                "buttonsTipOk": "Rozumiem",
+                "buttonsTipWheel": "Przytrzymaj: koło A–Z"
             },
             "myConsoles": {
                 "pageTitle": "Moje Konsole",
@@ -707,6 +721,14 @@
                 "ray-tracing": "Ray Tracing",
                 "play-anywhere": "Xbox Play Anywhere",
                 "cloud-saves": "Zapisy w chmurze"
+            },
+            "sticky": {
+                "letter": "Litera: {{value}}"
+            },
+            "letterWheel": {
+                "title": "Skocz do litery",
+                "aimHint": "Celuj",
+                "confirmHint": "Wybierz"
             }
         },
         "badges": {

@@ -1,13 +1,16 @@
 import type { GyroWebHidApi, GyroWebHidDevice, GyroWebHidInputReportEvent } from '../@types/webhid'
 import {
+    convertDeviceMotionRotationRate,
+    convertScreenGyroReading,
     GyroAngularVelocity,
     GyroDeviceKind,
+    GyroGravityVector,
     KNOWN_GYRO_HID_FILTERS,
     matchGyroHidDevice,
     parseHidGyroReport,
 } from '../../shared/gyroProtocol'
 
-export type GyroSource = 'webhid' | 'gamepad_pose' | 'devicemotion' | 'none'
+export type GyroSource = 'webhid' | 'generic_sensor' | 'gamepad_pose' | 'devicemotion' | 'none'
 
 export interface GyroDeviceStatus {
     supported: boolean
@@ -25,6 +28,19 @@ export interface ConsumedGyroSample {
 const RAD_TO_DEG = 180 / Math.PI
 const SAMPLE_STALE_MS = 150
 const HID_PRIORITY_MS = 250
+const STATUS_STALE_MS = 2000
+
+function getScreenOrientationAngle(): number {
+    if (typeof window === 'undefined') {
+        return 0
+    }
+    const angle = (window.screen as unknown as { orientation?: { angle?: number } })?.orientation?.angle
+    return typeof angle === 'number' && Number.isFinite(angle) ? angle : 0
+}
+
+function hasGenericSensorSupport(): boolean {
+    return typeof window !== 'undefined' && typeof (window as unknown as { Gyroscope?: unknown }).Gyroscope === 'function'
+}
 
 function getHidApi(): GyroWebHidApi | undefined {
     if (typeof navigator === 'undefined') {
@@ -59,7 +75,11 @@ async function initHidDeviceProtocol(device: GyroWebHidDevice, kind: GyroDeviceK
 
 export async function getGyroHidStatus(): Promise<GyroDeviceStatus> {
     const hid = getHidApi()
-    const supported = Boolean(hid || (typeof window !== 'undefined' && 'DeviceMotionEvent' in window))
+    const supported = Boolean(
+        hid ||
+        hasGenericSensorSupport() ||
+        (typeof window !== 'undefined' && 'DeviceMotionEvent' in window),
+    )
     if (hid && typeof hid.getDevices === 'function') {
         try {
             const devices = await hid.getDevices()
@@ -126,8 +146,14 @@ export class GyroInputService {
     private hidConnectListener: ((event: any) => void) | null = null
     private hidDisconnectListener: ((event: any) => void) | null = null
     private deviceMotionListener: ((event: any) => void) | null = null
+    private genericGyro: any = null
+    private genericAccel: any = null
+    private genericGyroListener: (() => void) | null = null
+    private genericAccelListener: (() => void) | null = null
+    private latestGravity: GyroGravityVector | undefined = undefined
 
     private latestHidSample: { sample: GyroAngularVelocity; timestampMs: number } | null = null
+    private latestSensorSample: { sample: GyroAngularVelocity; timestampMs: number } | null = null
     private latestMotionSample: { sample: GyroAngularVelocity; timestampMs: number } | null = null
     private lastConsumedTimestampMs = 0
 
@@ -164,6 +190,56 @@ export class GyroInputService {
             }
         }
 
+        if (typeof window !== 'undefined') {
+            const win = window as unknown as {
+                Gyroscope?: new (opts?: { frequency?: number; referenceFrame?: string }) => any
+                Accelerometer?: new (opts?: { frequency?: number; referenceFrame?: string }) => any
+            }
+            if (typeof win.Accelerometer === 'function') {
+                try {
+                    const accel = new win.Accelerometer({ frequency: 60, referenceFrame: 'screen' })
+                    const onAccelReading = () => {
+                        const x = accel.x
+                        const y = accel.y
+                        const z = accel.z
+                        if (Number.isFinite(x) && Number.isFinite(y) && Number.isFinite(z)) {
+                            this.latestGravity = { x, y, z }
+                        }
+                    }
+                    accel.addEventListener?.('reading', onAccelReading)
+                    accel.addEventListener?.('error', () => {
+                        this.stopGenericAccel()
+                    })
+                    accel.start?.()
+                    this.genericAccel = accel
+                    this.genericAccelListener = onAccelReading
+                } catch {
+                    // Best-effort gravity reference for Player Space
+                }
+            }
+            if (typeof win.Gyroscope === 'function') {
+                try {
+                    const gyro = new win.Gyroscope({ frequency: 60, referenceFrame: 'screen' })
+                    const onGyroReading = () => {
+                        const sample = convertScreenGyroReading(gyro.x, gyro.y, gyro.z, this.latestGravity)
+                        this.latestSensorSample = {
+                            sample,
+                            timestampMs: performance.now(),
+                        }
+                    }
+                    gyro.addEventListener?.('reading', onGyroReading)
+                    gyro.addEventListener?.('error', () => {
+                        this.stopGenericGyro()
+                    })
+                    gyro.start?.()
+                    this.genericGyro = gyro
+                    this.genericGyroListener = onGyroReading
+                } catch {
+                    // Fall back to DeviceMotion if Generic Sensor API is unavailable or denied
+                }
+            }
+        }
+
         if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
             this.deviceMotionListener = (event: any) => {
                 const rate = event?.rotationRate
@@ -171,17 +247,57 @@ export class GyroInputService {
                 const alpha = typeof rate.alpha === 'number' && Number.isFinite(rate.alpha) ? rate.alpha : 0
                 const beta = typeof rate.beta === 'number' && Number.isFinite(rate.beta) ? rate.beta : 0
                 const gamma = typeof rate.gamma === 'number' && Number.isFinite(rate.gamma) ? rate.gamma : 0
+                const accel = event?.accelerationIncludingGravity
+                const gravity: GyroGravityVector | undefined = accel
+                    && Number.isFinite(accel.x)
+                    && Number.isFinite(accel.y)
+                    && Number.isFinite(accel.z)
+                    ? { x: accel.x, y: accel.y, z: accel.z }
+                    : this.latestGravity
                 this.latestMotionSample = {
-                    sample: {
-                        yawDegPerSec: alpha,
-                        pitchDegPerSec: beta,
-                        rollDegPerSec: gamma,
-                    },
+                    sample: convertDeviceMotionRotationRate(
+                        alpha,
+                        beta,
+                        gamma,
+                        getScreenOrientationAngle(),
+                        true,
+                        gravity,
+                    ),
                     timestampMs: performance.now(),
                 }
             }
             window.addEventListener('devicemotion', this.deviceMotionListener)
         }
+    }
+
+    private stopGenericGyro(): void {
+        if (this.genericGyro) {
+            try {
+                if (this.genericGyroListener) {
+                    this.genericGyro.removeEventListener?.('reading', this.genericGyroListener)
+                }
+                this.genericGyro.stop?.()
+            } catch {
+                // Ignore cleanup errors
+            }
+        }
+        this.genericGyro = null
+        this.genericGyroListener = null
+    }
+
+    private stopGenericAccel(): void {
+        if (this.genericAccel) {
+            try {
+                if (this.genericAccelListener) {
+                    this.genericAccel.removeEventListener?.('reading', this.genericAccelListener)
+                }
+                this.genericAccel.stop?.()
+            } catch {
+                // Ignore cleanup errors
+            }
+        }
+        this.genericAccel = null
+        this.genericAccelListener = null
     }
 
     stop(): void {
@@ -206,6 +322,8 @@ export class GyroInputService {
             window.removeEventListener('devicemotion', this.deviceMotionListener)
         }
         this.deviceMotionListener = null
+        this.stopGenericGyro()
+        this.stopGenericAccel()
 
         const devices = this.openedDevices.slice()
         this.openedDevices = []
@@ -222,7 +340,9 @@ export class GyroInputService {
         }
 
         this.latestHidSample = null
+        this.latestSensorSample = null
         this.latestMotionSample = null
+        this.latestGravity = undefined
         this.lastConsumedTimestampMs = 0
     }
 
@@ -324,6 +444,14 @@ export class GyroInputService {
         }
 
         const hidIdle = !this.latestHidSample || (nowMs - this.latestHidSample.timestampMs) > HID_PRIORITY_MS
+        if (hidIdle && this.latestSensorSample && (nowMs - this.latestSensorSample.timestampMs) <= SAMPLE_STALE_MS) {
+            this.lastConsumedTimestampMs = nowMs
+            return {
+                sample: this.latestSensorSample.sample,
+                dtSec,
+                source: 'generic_sensor',
+            }
+        }
         if (hidIdle && this.latestMotionSample && (nowMs - this.latestMotionSample.timestampMs) <= SAMPLE_STALE_MS) {
             this.lastConsumedTimestampMs = nowMs
             return {
@@ -338,6 +466,7 @@ export class GyroInputService {
 
     getStatus(): GyroDeviceStatus {
         const hid = getHidApi()
+        const nowMs = typeof performance !== 'undefined' ? performance.now() : 0
         if (this.openedDevices.length > 0) {
             return {
                 supported: true,
@@ -346,8 +475,28 @@ export class GyroInputService {
                 deviceName: this.openedDevices[0].name,
             }
         }
+        if (this.latestSensorSample && (nowMs - this.latestSensorSample.timestampMs) <= STATUS_STALE_MS) {
+            return {
+                supported: true,
+                connected: true,
+                source: 'generic_sensor',
+                deviceName: 'Generic Sensor Gyroscope',
+            }
+        }
+        if (this.latestMotionSample && (nowMs - this.latestMotionSample.timestampMs) <= STATUS_STALE_MS) {
+            return {
+                supported: true,
+                connected: true,
+                source: 'devicemotion',
+                deviceName: 'DeviceMotion Gyroscope',
+            }
+        }
         return {
-            supported: Boolean(hid || (typeof window !== 'undefined' && 'DeviceMotionEvent' in window)),
+            supported: Boolean(
+                hid ||
+                hasGenericSensorSupport() ||
+                (typeof window !== 'undefined' && 'DeviceMotionEvent' in window),
+            ),
             connected: false,
             source: 'none',
             deviceName: '',

@@ -26,6 +26,7 @@
 @import 'components/ui/game/titleoptions.css';
 @import 'components/ui/osk/osk.css';
 @import 'components/xcloud/catalogfilterbar.css';
+@import 'components/xcloud/letterradialmenu.css';
 
 @import 'components/sidebar/friends.css';
 @import 'components/sidebar/frienditem.css';
@@ -121,6 +122,8 @@ div#app_body {
     width: 70vw;
     height: 100vh;
     overflow-y: auto;
+    scroll-padding-top: 116px;
+    scroll-padding-bottom: 64px;
 }
 
 div#app_body_container {

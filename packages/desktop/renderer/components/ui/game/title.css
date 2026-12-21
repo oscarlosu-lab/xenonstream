@@ -11,6 +11,7 @@ div.component_gametitle {
 div.component_gametitle a.component_gametitle_link {
     display: block;
     border-radius: 12px;
+    scroll-margin: 156px 0 16px;
 }
 
 div.component_gametitle:hover {

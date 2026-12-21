@@ -154,7 +154,20 @@
                 "oskModeLabel": "कीबोर्ड",
                 "oskModeAuto": "स्वचालित (अनुशंसित)",
                 "oskModeSteam": "केवल Steam कीबोर्ड",
-                "oskModeOff": "बंद"
+                "oskModeOff": "बंद",
+                "gyroYawAxisLabel": "क्षैतिज मोड़ अक्ष",
+                "gyroYawAxisAuto": "ऑटो (प्लेयर स्पेस — अनुशंसित)",
+                "gyroYawAxisYaw": "यॉ (सपाट घुमाएँ)",
+                "gyroYawAxisRoll": "रोल (स्टीयरिंग जैसा झुकाएँ)",
+                "gyroYawAxisCombined": "संयुक्त (Yaw + Roll)",
+                "gyroSwapAxesLabel": "X / Y अक्ष बदलें",
+                "gyroTestTitle": "लाइव जायरोस्कोप परीक्षण",
+                "gyroCalibrateBtn": "कैलिब्रेट / शून्य करें",
+                "gyroSourceWebhid": "WebHID",
+                "gyroSourceGenericSensor": "जेनेरिक सेंसर",
+                "gyroSourceGamepadPose": "गेमपैड पोज़",
+                "gyroSourceDeviceMotion": "DeviceMotion",
+                "gyroSourceNone": "कोई सिग्नल नहीं"
             },
             "streaming": {
                 "pageTitle": "सेटिंग्स: स्ट्रीमिंग",
@@ -431,7 +444,8 @@
                 "nextPageBtn": "अगला पृष्ठ",
                 "viewGamePageIcon": "गेम पृष्ठ देखें",
                 "buttonsTipTitle": "लाइब्रेरी के बटन बदल गए हैं:",
-                "buttonsTipOk": "ठीक है"
+                "buttonsTipOk": "ठीक है",
+                "buttonsTipWheel": "दबाए रखें: A–Z व्हील"
             },
             "myConsoles": {
                 "pageTitle": "मेरे कंसोल",
@@ -707,6 +721,14 @@
                 "ray-tracing": "रे ट्रेसिंग",
                 "play-anywhere": "Xbox Play Anywhere",
                 "cloud-saves": "क्लाउड सेव"
+            },
+            "sticky": {
+                "letter": "अक्षर: {{value}}"
+            },
+            "letterWheel": {
+                "title": "अक्षर पर जाएँ",
+                "aimHint": "लक्ष्य",
+                "confirmHint": "चुनें"
             }
         },
         "badges": {

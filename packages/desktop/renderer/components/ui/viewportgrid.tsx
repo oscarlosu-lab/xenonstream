@@ -1,5 +1,6 @@
 import React from 'react'
 import Button from './button'
+import { scrollAppBodyToTop } from '../../lib/use-gamepad-navigation'
 import { useTranslation } from 'react-i18next'
 import { gridItemsThatFit } from '../../../shared/gridLayout'
 
@@ -126,17 +127,17 @@ function ViewportGrid({
 
     function nextPage(){
         setPage(page+1)
-        window.scrollTo({ top: 0 })
+        scrollAppBodyToTop()
     }
 
     function prevPage(){
         setPage(page-1)
-        window.scrollTo({ top: 0 })
+        scrollAppBodyToTop()
     }
 
     function gotoPage(page){
         setPage(parseInt(page)-1)
-        window.scrollTo({ top: 0 })
+        scrollAppBodyToTop()
     }
 
     return (

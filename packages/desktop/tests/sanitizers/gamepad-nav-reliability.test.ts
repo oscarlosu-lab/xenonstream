@@ -2,11 +2,13 @@ import {
     armGamepadNavInputGuard,
     closestInDirection,
     closestInVerticalBand,
+    ensureElementVisibleInScrollContainer,
     INITIAL_FOCUS_RETRY_WINDOW_MS,
     ignoresCarriedInput,
     isTextEntryElement,
     readScrollStick,
     releaseGamepadNavInputGuard,
+    scrollAppBodyToTop,
     shouldRetryInitialFocus,
 } from '../../renderer/lib/use-gamepad-navigation'
 
@@ -225,5 +227,104 @@ describe('r/xcloud gamepad navigation & virtual-keyboard guard fixes', () => {
 
         expect(closestInDirection(menuItem, items, 'right')).toBe(contentCtrl)
         expect(closestInDirection(contentCtrl, items, 'left')).toBe(menuItem)
+    })
+
+    test('v1.4.2: vertical D-pad UP does not skip scrolled-out filter bars to jump onto fixed breadcrumbbar', () => {
+        const origDocument = (global as any).document
+        const bodyContainer = {
+            contains: (el: any) => el?.__inBody === true,
+        }
+        ;(global as any).document = {
+            getElementById: (id: string) => (id === 'app_body_container' ? bodyContainer : null),
+        }
+        try {
+            const makeEl = (id: string, left: number, top: number, width: number, height: number, inBreadcrumb: boolean) => ({
+                id,
+                __inBody: true,
+                getBoundingClientRect: () => boxRect(left, top, width, height),
+                closest: (sel: string) => (inBreadcrumb && sel === '.component_breadcrumbbar' ? {} : null),
+                contains: () => false,
+            } as unknown as HTMLElement)
+
+            const breadcrumb = makeEl('bc', 20, 70, 80, 34, true)
+            const letterBtn = makeEl('letter-m', 120, -24, 24, 26, false)
+            const sortBtn = makeEl('sort-az', 120, -68, 80, 32, false)
+            const stickyCat = makeEl('sticky-cat', 120, 108, 90, 32, false)
+            const items = [breadcrumb, sortBtn, letterBtn, stickyCat]
+
+            expect(closestInVerticalBand(stickyCat, items, 'up')).toBe(letterBtn)
+            expect(closestInVerticalBand(letterBtn, items, 'up')).toBe(sortBtn)
+            // Once scrolled back to top, sortBtn sits below the fixed breadcrumb bar so UP reaches breadcrumb
+            const sortAtTop = makeEl('sort-top', 120, 150, 80, 32, false)
+            expect(closestInVerticalBand(sortAtTop, [breadcrumb, sortAtTop], 'up')).toBe(breadcrumb)
+        } finally {
+            ;(global as any).document = origDocument
+        }
+    })
+
+    test('v1.4.2: scrollAppBodyToTop and ensureElementVisibleInScrollContainer scroll #app_body clear of fixed chrome', () => {
+        const origDocument = (global as any).document
+        const origWindow = (global as any).window
+        const origGetComputedStyle = (global as any).getComputedStyle
+
+        const appBody: any = {
+            id: 'app_body',
+            scrollTop: 420,
+            scrollHeight: 2000,
+            clientHeight: 720,
+            scrollTo: jest.fn(({ top }: { top: number }) => { appBody.scrollTop = top }),
+            parentElement: null,
+        }
+        const header: any = {
+            classList: { contains: () => false },
+            getBoundingClientRect: () => boxRect(0, 0, 1280, 70),
+        }
+        const breadcrumb: any = {
+            getBoundingClientRect: () => boxRect(0, 70, 896, 34),
+        }
+        const stickyBar: any = {
+            getBoundingClientRect: () => boxRect(0, 70, 896, 72),
+        }
+        const tile: any = {
+            parentElement: appBody,
+            closest: (sel: string) => (sel === '.component_scrollgrid' ? {} : null),
+            getBoundingClientRect: () => boxRect(20, 90, 140, 140),
+        }
+
+        ;(global as any).window = { innerHeight: 720, scrollTo: jest.fn() }
+        ;(global as any).getComputedStyle = (el: any) => ({ overflowY: el === appBody ? 'auto' : 'visible' })
+        ;(global as any).document = {
+            body: {},
+            documentElement: {},
+            getElementById: (id: string) => {
+                if (id === 'app_body') return appBody
+                if (id === 'component_header') return header
+                return null
+            },
+            querySelector: (sel: string) => {
+                if (sel === '.component_breadcrumbbar') return breadcrumb
+                if (sel === '.catalogfilters_stickybar') return stickyBar
+                return null
+            },
+        }
+        try {
+            ensureElementVisibleInScrollContainer(tile)
+            // Tile top (90) was occluded behind stickyBar bottom (142) + 12 = 154 -> scrolls up by >= 74 px
+            expect(appBody.scrollTop).toBeLessThan(350)
+
+            // When nearly at top, snaps cleanly to 0
+            appBody.scrollTop = 40
+            ensureElementVisibleInScrollContainer(tile)
+            expect(appBody.scrollTop).toBe(0)
+
+            appBody.scrollTop = 500
+            scrollAppBodyToTop()
+            expect(appBody.scrollTop).toBe(0)
+            expect(appBody.scrollTo).toHaveBeenCalledWith({ top: 0 })
+        } finally {
+            ;(global as any).document = origDocument
+            ;(global as any).window = origWindow
+            ;(global as any).getComputedStyle = origGetComputedStyle
+        }
     })
 })

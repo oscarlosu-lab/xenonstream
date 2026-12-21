@@ -154,7 +154,20 @@
                 "oskModeLabel": "Клавиатура",
                 "oskModeAuto": "Автоматически (рекомендуется)",
                 "oskModeSteam": "Только клавиатура Steam",
-                "oskModeOff": "Выключена"
+                "oskModeOff": "Выключена",
+                "gyroYawAxisLabel": "Горизонтальная ось поворота",
+                "gyroYawAxisAuto": "Авто (Player Space — рекомендуется)",
+                "gyroYawAxisYaw": "Рыскание / Yaw (поворот плоско)",
+                "gyroYawAxisRoll": "Крен / Roll (наклон как руль)",
+                "gyroYawAxisCombined": "Комбинированно (Yaw + Roll)",
+                "gyroSwapAxesLabel": "Поменять оси X / Y",
+                "gyroTestTitle": "Проверка гироскопа в реальном времени",
+                "gyroCalibrateBtn": "Калибровка / Ноль",
+                "gyroSourceWebhid": "WebHID",
+                "gyroSourceGenericSensor": "Общий датчик",
+                "gyroSourceGamepadPose": "Поза геймпада",
+                "gyroSourceDeviceMotion": "DeviceMotion",
+                "gyroSourceNone": "Нет сигнала"
             },
             "streaming": {
                 "pageTitle": "Настройки: Трансляция",
@@ -431,7 +444,8 @@
                 "nextPageBtn": "Следующая страница",
                 "viewGamePageIcon": "Просмотреть страницу игры",
                 "buttonsTipTitle": "Кнопки библиотеки изменились:",
-                "buttonsTipOk": "Понятно"
+                "buttonsTipOk": "Понятно",
+                "buttonsTipWheel": "Удерживать: колесо A–Z"
             },
             "myConsoles": {
                 "pageTitle": "Мои консоли",
@@ -707,6 +721,14 @@
                 "ray-tracing": "Трассировка лучей",
                 "play-anywhere": "Xbox Play Anywhere",
                 "cloud-saves": "Облачные сохранения"
+            },
+            "sticky": {
+                "letter": "Буква: {{value}}"
+            },
+            "letterWheel": {
+                "title": "Перейти к букве",
+                "aimHint": "Выбор",
+                "confirmHint": "Подтвердить"
             }
         },
         "badges": {

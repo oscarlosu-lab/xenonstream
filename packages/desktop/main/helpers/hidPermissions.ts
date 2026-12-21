@@ -3,6 +3,15 @@ import { isAllowedGyroHidDevice } from '../../shared/gyroProtocol'
 
 const registeredSessions = new WeakSet<object>()
 
+function isTrustedSensorOrigin(origin: unknown): boolean {
+    if (typeof origin !== 'string' || origin === '') {
+        return false
+    }
+    return origin.startsWith('app://')
+        || origin.startsWith('http://localhost')
+        || origin.startsWith('http://127.0.0.1')
+}
+
 export function registerGyroHidPermissions(ses: Session | undefined | null): void {
     if (!ses || typeof ses !== 'object' || registeredSessions.has(ses)) {
         return
@@ -15,6 +24,26 @@ export function registerGyroHidPermissions(ses: Session | undefined | null): voi
                 return false
             }
             return isAllowedGyroHidDevice(details?.device?.vendorId, details?.device?.productId)
+        })
+    }
+
+    if (typeof ses.setPermissionCheckHandler === 'function') {
+        ses.setPermissionCheckHandler((_webContents: any, permission: string, requestingOrigin: string) => {
+            if (permission === 'sensors') {
+                return isTrustedSensorOrigin(requestingOrigin)
+            }
+            return false
+        })
+    }
+
+    if (typeof ses.setPermissionRequestHandler === 'function') {
+        ses.setPermissionRequestHandler((webContents: any, permission: string, callback: (granted: boolean) => void) => {
+            if (permission === 'sensors') {
+                const origin = typeof webContents?.getURL === 'function' ? webContents.getURL() : ''
+                callback(isTrustedSensorOrigin(origin))
+                return
+            }
+            callback(false)
         })
     }
 

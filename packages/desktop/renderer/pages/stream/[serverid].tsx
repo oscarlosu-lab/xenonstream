@@ -646,6 +646,8 @@ function Stream() {
         settings.input_menu_shortcut,
         settings.input_gyro_mode,
         settings.input_gyro_activation,
+        settings.input_gyro_yaw_axis,
+        settings.input_gyro_swap_axes,
         settings.input_gyro_sensitivity,
         settings.input_gyro_deadzone,
         settings.input_gyro_smoothing,

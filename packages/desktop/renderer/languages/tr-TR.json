@@ -154,7 +154,20 @@
                 "oskModeLabel": "Klavye",
                 "oskModeAuto": "Otomatik (önerilir)",
                 "oskModeSteam": "Yalnızca Steam klavyesi",
-                "oskModeOff": "Kapalı"
+                "oskModeOff": "Kapalı",
+                "gyroYawAxisLabel": "Yatay Dönüş Ekseni",
+                "gyroYawAxisAuto": "Otomatik (Player Space — Önerilen)",
+                "gyroYawAxisYaw": "Yaw (Düz döndürme)",
+                "gyroYawAxisRoll": "Roll (Direksiyon gibi eğme)",
+                "gyroYawAxisCombined": "Birleşik (Yaw + Roll)",
+                "gyroSwapAxesLabel": "X / Y Eksenlerini Değiştir",
+                "gyroTestTitle": "Canlı Jiroskop Testi",
+                "gyroCalibrateBtn": "Kalibre Et / Sıfırla",
+                "gyroSourceWebhid": "WebHID",
+                "gyroSourceGenericSensor": "Genel Sensör",
+                "gyroSourceGamepadPose": "Kumanda Pozu",
+                "gyroSourceDeviceMotion": "DeviceMotion",
+                "gyroSourceNone": "Sinyal yok"
             },
             "streaming": {
                 "pageTitle": "Ayarlar: Yayın",
@@ -431,7 +444,8 @@
                 "nextPageBtn": "Sonraki sayfa",
                 "viewGamePageIcon": "Oyun sayfasını görüntüle",
                 "buttonsTipTitle": "Kitaplık düğmeleri değişti:",
-                "buttonsTipOk": "Anladım"
+                "buttonsTipOk": "Anladım",
+                "buttonsTipWheel": "Basılı tut: A–Z çarkı"
             },
             "myConsoles": {
                 "pageTitle": "Konsollarım",
@@ -707,6 +721,14 @@
                 "ray-tracing": "Işın İzleme",
                 "play-anywhere": "Xbox Play Anywhere",
                 "cloud-saves": "Bulut kayıtları"
+            },
+            "sticky": {
+                "letter": "Harf: {{value}}"
+            },
+            "letterWheel": {
+                "title": "Harfe git",
+                "aimHint": "Seç",
+                "confirmHint": "Onayla"
             }
         },
         "badges": {

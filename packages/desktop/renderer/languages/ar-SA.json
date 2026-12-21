@@ -154,7 +154,20 @@
                 "oskModeLabel": "لوحة المفاتيح",
                 "oskModeAuto": "تلقائي (موصى به)",
                 "oskModeSteam": "لوحة مفاتيح Steam فقط",
-                "oskModeOff": "إيقاف"
+                "oskModeOff": "إيقاف",
+                "gyroYawAxisLabel": "محور الدوران الأفقي",
+                "gyroYawAxisAuto": "تلقائي (وضع اللاعب — موصى به)",
+                "gyroYawAxisYaw": "انعراج Yaw (تدوير مسطح)",
+                "gyroYawAxisRoll": "إمالة Roll (كمقود القيادة)",
+                "gyroYawAxisCombined": "مدمج (Yaw + Roll)",
+                "gyroSwapAxesLabel": "تبديل محوري X / Y",
+                "gyroTestTitle": "اختبار الجيروسكوب المباشر",
+                "gyroCalibrateBtn": "معايرة / تصفير",
+                "gyroSourceWebhid": "WebHID",
+                "gyroSourceGenericSensor": "مستشعر عام",
+                "gyroSourceGamepadPose": "وضعية وحدة التحكم",
+                "gyroSourceDeviceMotion": "DeviceMotion",
+                "gyroSourceNone": "لا توجد إشارة"
             },
             "streaming": {
                 "pageTitle": "الإعدادات: البث",
@@ -431,7 +444,8 @@
                 "nextPageBtn": "الصفحة التالية",
                 "viewGamePageIcon": "عرض صفحة اللعبة",
                 "buttonsTipTitle": "تغيّرت أزرار المكتبة:",
-                "buttonsTipOk": "حسنًا"
+                "buttonsTipOk": "حسنًا",
+                "buttonsTipWheel": "اضغط مطولًا: عجلة A–Z"
             },
             "myConsoles": {
                 "pageTitle": "أجهزتي",
@@ -707,6 +721,14 @@
                 "ray-tracing": "تتبع الأشعة",
                 "play-anywhere": "Xbox Play Anywhere",
                 "cloud-saves": "الحفظ السحابي"
+            },
+            "sticky": {
+                "letter": "الحرف: {{value}}"
+            },
+            "letterWheel": {
+                "title": "الانتقال إلى حرف",
+                "aimHint": "تصويب",
+                "confirmHint": "تحديد"
             }
         },
         "badges": {

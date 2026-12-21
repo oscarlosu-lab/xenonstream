@@ -154,7 +154,20 @@
                 "oskModeLabel": "Клавіатура",
                 "oskModeAuto": "Автоматично (рекомендовано)",
                 "oskModeSteam": "Лише клавіатура Steam",
-                "oskModeOff": "Вимкнено"
+                "oskModeOff": "Вимкнено",
+                "gyroYawAxisLabel": "Горизонтальна вісь повороту",
+                "gyroYawAxisAuto": "Авто (Player Space — рекомендовано)",
+                "gyroYawAxisYaw": "Рискання / Yaw (поворот пласко)",
+                "gyroYawAxisRoll": "Крен / Roll (нахил як кермо)",
+                "gyroYawAxisCombined": "Комбіновано (Yaw + Roll)",
+                "gyroSwapAxesLabel": "Поміняти осі X / Y",
+                "gyroTestTitle": "Перевірка гіроскопа наживо",
+                "gyroCalibrateBtn": "Калібрувати / Нуль",
+                "gyroSourceWebhid": "WebHID",
+                "gyroSourceGenericSensor": "Загальний датчик",
+                "gyroSourceGamepadPose": "Поза геймпада",
+                "gyroSourceDeviceMotion": "DeviceMotion",
+                "gyroSourceNone": "Немає сигналу"
             },
             "streaming": {
                 "pageTitle": "Налаштування: Трансляція",
@@ -431,7 +444,8 @@
                 "nextPageBtn": "Наступна сторінка",
                 "viewGamePageIcon": "Переглянути сторінку гри",
                 "buttonsTipTitle": "Кнопки бібліотеки змінилися:",
-                "buttonsTipOk": "Зрозуміло"
+                "buttonsTipOk": "Зрозуміло",
+                "buttonsTipWheel": "Утримувати: колесо A–Z"
             },
             "myConsoles": {
                 "pageTitle": "Мої консолі",
@@ -707,6 +721,14 @@
                 "ray-tracing": "Трасування променів",
                 "play-anywhere": "Xbox Play Anywhere",
                 "cloud-saves": "Хмарні збереження"
+            },
+            "sticky": {
+                "letter": "Літера: {{value}}"
+            },
+            "letterWheel": {
+                "title": "Перейти до літери",
+                "aimHint": "Вибір",
+                "confirmHint": "Підтвердити"
             }
         },
         "badges": {

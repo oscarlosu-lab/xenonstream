@@ -10,8 +10,8 @@ const ROW_GAP = 8
 const INLINE_INSET = 20
 // Tiles added each time the end of the grid comes near (about 6 rows on a 1280 px wide window).
 const BATCH = 60
-// Header (70 px) + sticky category bar (48 px) + button hints bar: what is left is one "screen" of rows for LT / RT.
-const CHROME_HEIGHT = 188
+// Header (70 px) + sticky context & category bar (~76 px) + button hints bar: what is left is one "screen" of rows for LT / RT.
+const CHROME_HEIGHT = 212
 
 export interface ScrollGridGroupHeader {
     letter: string;

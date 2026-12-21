@@ -154,7 +154,20 @@
                 "oskModeLabel": "Tastiera",
                 "oskModeAuto": "Automatica (consigliata)",
                 "oskModeSteam": "Solo tastiera di Steam",
-                "oskModeOff": "Disattivata"
+                "oskModeOff": "Disattivata",
+                "gyroYawAxisLabel": "Asse di rotazione orizzontale",
+                "gyroYawAxisAuto": "Auto (Player Space — Consigliato)",
+                "gyroYawAxisYaw": "Imbardata / Yaw (ruota in piano)",
+                "gyroYawAxisRoll": "Rollio / Roll (inclina come volante)",
+                "gyroYawAxisCombined": "Combinato (Yaw + Roll)",
+                "gyroSwapAxesLabel": "Scambia assi X / Y",
+                "gyroTestTitle": "Test giroscopio dal vivo",
+                "gyroCalibrateBtn": "Calibra / Azzera",
+                "gyroSourceWebhid": "WebHID",
+                "gyroSourceGenericSensor": "Sensore generico",
+                "gyroSourceGamepadPose": "Posa controller",
+                "gyroSourceDeviceMotion": "DeviceMotion",
+                "gyroSourceNone": "Nessun segnale"
             },
             "streaming": {
                 "pageTitle": "Impostazioni: Streaming",
@@ -431,7 +444,8 @@
                 "nextPageBtn": "Pagina successiva",
                 "viewGamePageIcon": "Visualizza la pagina del gioco",
                 "buttonsTipTitle": "I pulsanti della raccolta sono cambiati:",
-                "buttonsTipOk": "Ho capito"
+                "buttonsTipOk": "Ho capito",
+                "buttonsTipWheel": "Tieni premuto: ruota A–Z"
             },
             "myConsoles": {
                 "pageTitle": "Le mie console",
@@ -707,6 +721,14 @@
                 "ray-tracing": "Ray Tracing",
                 "play-anywhere": "Xbox Play Anywhere",
                 "cloud-saves": "Salvataggi cloud"
+            },
+            "sticky": {
+                "letter": "Lettera: {{value}}"
+            },
+            "letterWheel": {
+                "title": "Vai alla lettera",
+                "aimHint": "Punta",
+                "confirmHint": "Scegli"
             }
         },
         "badges": {

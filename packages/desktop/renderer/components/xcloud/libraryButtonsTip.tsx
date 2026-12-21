@@ -21,6 +21,9 @@ function LibraryButtonsTip() {
             <span className="component_library_buttons_tip_item">
                 <Glyph button="lt" /><Glyph button="rt" /> { t('hints.jump') }
             </span>
+            <span className="component_library_buttons_tip_item">
+                <Glyph button="rt" /> { t('page.xCloudLibrary.buttonsTipWheel') }
+            </span>
             <button
                 type="button"
                 className="btn"

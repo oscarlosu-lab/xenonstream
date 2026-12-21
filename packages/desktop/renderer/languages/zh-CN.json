@@ -154,7 +154,20 @@
                 "oskModeLabel": "键盘",
                 "oskModeAuto": "自动（推荐）",
                 "oskModeSteam": "仅 Steam 键盘",
-                "oskModeOff": "关闭"
+                "oskModeOff": "关闭",
+                "gyroYawAxisLabel": "水平转向轴",
+                "gyroYawAxisAuto": "自动（玩家空间 — 推荐）",
+                "gyroYawAxisYaw": "偏航 Yaw（平放旋转）",
+                "gyroYawAxisRoll": "翻滚 Roll（方向盘倾斜）",
+                "gyroYawAxisCombined": "组合（Yaw + Roll）",
+                "gyroSwapAxesLabel": "交换 X / Y 轴",
+                "gyroTestTitle": "实时陀螺仪测试",
+                "gyroCalibrateBtn": "校准 / 归零",
+                "gyroSourceWebhid": "WebHID",
+                "gyroSourceGenericSensor": "通用传感器",
+                "gyroSourceGamepadPose": "手柄姿态",
+                "gyroSourceDeviceMotion": "DeviceMotion",
+                "gyroSourceNone": "无信号"
             },
             "streaming": {
                 "pageTitle": "设置：串流",
@@ -431,7 +444,8 @@
                 "nextPageBtn": "下一页",
                 "viewGamePageIcon": "查看游戏页面",
                 "buttonsTipTitle": "游戏库按键已更改：",
-                "buttonsTipOk": "知道了"
+                "buttonsTipOk": "知道了",
+                "buttonsTipWheel": "长按：A–Z 轮盘"
             },
             "myConsoles": {
                 "pageTitle": "我的主机",
@@ -707,6 +721,14 @@
                 "ray-tracing": "光线追踪",
                 "play-anywhere": "Xbox Play Anywhere",
                 "cloud-saves": "云存档"
+            },
+            "sticky": {
+                "letter": "字母：{{value}}"
+            },
+            "letterWheel": {
+                "title": "跳转到字母",
+                "aimHint": "选择",
+                "confirmHint": "确认"
             }
         },
         "badges": {

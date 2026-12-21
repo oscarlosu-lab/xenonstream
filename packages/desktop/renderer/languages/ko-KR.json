@@ -154,7 +154,20 @@
                 "oskModeLabel": "키보드",
                 "oskModeAuto": "자동(권장)",
                 "oskModeSteam": "Steam 키보드만",
-                "oskModeOff": "끄기"
+                "oskModeOff": "끄기",
+                "gyroYawAxisLabel": "수평 회전 축",
+                "gyroYawAxisAuto": "자동 (Player Space — 권장)",
+                "gyroYawAxisYaw": "요 (수평 회전)",
+                "gyroYawAxisRoll": "롤 (핸들 기울기)",
+                "gyroYawAxisCombined": "혼합 (Yaw + Roll)",
+                "gyroSwapAxesLabel": "X / Y 축 바꾸기",
+                "gyroTestTitle": "실시간 자이로 테스트",
+                "gyroCalibrateBtn": "보정 / 영점",
+                "gyroSourceWebhid": "WebHID",
+                "gyroSourceGenericSensor": "일반 센서",
+                "gyroSourceGamepadPose": "게임패드 포즈",
+                "gyroSourceDeviceMotion": "DeviceMotion",
+                "gyroSourceNone": "신호 없음"
             },
             "streaming": {
                 "pageTitle": "설정: 스트리밍",
@@ -431,7 +444,8 @@
                 "nextPageBtn": "다음 페이지",
                 "viewGamePageIcon": "게임 페이지 보기",
                 "buttonsTipTitle": "라이브러리 버튼이 변경되었습니다:",
-                "buttonsTipOk": "확인"
+                "buttonsTipOk": "확인",
+                "buttonsTipWheel": "길게 누르기: A–Z 휠"
             },
             "myConsoles": {
                 "pageTitle": "내 콘솔",
@@ -707,6 +721,14 @@
                 "ray-tracing": "레이 트레이싱",
                 "play-anywhere": "Xbox Play Anywhere",
                 "cloud-saves": "클라우드 저장"
+            },
+            "sticky": {
+                "letter": "문자: {{value}}"
+            },
+            "letterWheel": {
+                "title": "문자로 이동",
+                "aimHint": "조준",
+                "confirmHint": "선택"
             }
         },
         "badges": {

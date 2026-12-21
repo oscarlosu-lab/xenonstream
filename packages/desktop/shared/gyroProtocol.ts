@@ -7,10 +7,100 @@ export interface GyroHidDeviceSpec {
     name: string
 }
 
+export interface GyroGravityVector {
+    x: number
+    y: number
+    z: number
+}
+
 export interface GyroAngularVelocity {
     yawDegPerSec: number
     pitchDegPerSec: number
     rollDegPerSec: number
+    gravity?: GyroGravityVector
+}
+
+const RAD_TO_DEG = 180 / Math.PI
+
+function sanitizeGravity(gravity?: GyroGravityVector): GyroGravityVector | undefined {
+    if (!gravity) {
+        return undefined
+    }
+    const { x, y, z } = gravity
+    if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z)) {
+        return undefined
+    }
+    return { x, y, z }
+}
+
+function normalizeScreenAngle(angleDeg: number): 0 | 90 | 180 | 270 {
+    if (!Number.isFinite(angleDeg)) {
+        return 0
+    }
+    const norm = ((Math.round(angleDeg / 90) * 90) % 360 + 360) % 360
+    if (norm === 90 || norm === 180 || norm === 270) {
+        return norm
+    }
+    return 0
+}
+
+function rotateXYForScreen(x: number, y: number, screenAngleDeg: number): [number, number] {
+    switch (normalizeScreenAngle(screenAngleDeg)) {
+        case 90:
+            return [y, -x]
+        case 180:
+            return [-x, -y]
+        case 270:
+            return [-y, x]
+        default:
+            return [x, y]
+    }
+}
+
+export function convertScreenGyroReading(
+    gxRadPerSec: number,
+    gyRadPerSec: number,
+    gzRadPerSec: number,
+    gravity?: GyroGravityVector,
+): GyroAngularVelocity {
+    const rx = Number.isFinite(gxRadPerSec) ? gxRadPerSec : 0
+    const ry = Number.isFinite(gyRadPerSec) ? gyRadPerSec : 0
+    const rz = Number.isFinite(gzRadPerSec) ? gzRadPerSec : 0
+    return {
+        yawDegPerSec: -ry * RAD_TO_DEG,
+        pitchDegPerSec: -rx * RAD_TO_DEG,
+        rollDegPerSec: -rz * RAD_TO_DEG,
+        gravity: sanitizeGravity(gravity),
+    }
+}
+
+export function convertDeviceMotionRotationRate(
+    alpha: number,
+    beta: number,
+    gamma: number,
+    screenAngleDeg = 0,
+    blinkOrder = true,
+    gravity?: GyroGravityVector,
+): GyroAngularVelocity {
+    const a = Number.isFinite(alpha) ? alpha : 0
+    const b = Number.isFinite(beta) ? beta : 0
+    const g = Number.isFinite(gamma) ? gamma : 0
+    const rawX = blinkOrder ? a : b
+    const rawY = blinkOrder ? b : g
+    const rawZ = blinkOrder ? g : a
+    const [sx, sy] = rotateXYForScreen(rawX, rawY, screenAngleDeg)
+    const cleanGravity = sanitizeGravity(gravity)
+    let rotatedGravity: GyroGravityVector | undefined
+    if (cleanGravity) {
+        const [gx, gy] = rotateXYForScreen(cleanGravity.x, cleanGravity.y, screenAngleDeg)
+        rotatedGravity = { x: gx, y: gy, z: cleanGravity.z }
+    }
+    return {
+        yawDegPerSec: -sy,
+        pitchDegPerSec: -sx,
+        rollDegPerSec: -rawZ,
+        gravity: rotatedGravity,
+    }
 }
 
 export const KNOWN_GYRO_HID_DEVICES: readonly GyroHidDeviceSpec[] = [

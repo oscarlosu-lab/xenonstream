@@ -26,6 +26,16 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="1.4.2" date="2026-12-21">
+      <description>
+        <ul>
+          <li>Fixed Library viewport scroll-up recovery so moving UP returns smoothly past every filter bar back to the top without skipping behind fixed headers.</li>
+          <li>Frozen active-filter context bar showing current Ownership, Sort, Letter (hold RT hint), active filters, category and game count while scrolling.</li>
+          <li>Hold RT (R2) radial A–Z letter wheel for instant jumping by letter with Left Stick release, D-Pad stepping, or mouse/touch without scrolling back up.</li>
+          <li>Fixed Windows handheld gyroscope axis mapping (Blink DeviceMotion order + Generic Sensor API screen frame), added Player Space auto-yaw, X/Y swap, and a live calibration tester in Settings.</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.4.1" date="2026-12-16">
       <description>
         <ul>

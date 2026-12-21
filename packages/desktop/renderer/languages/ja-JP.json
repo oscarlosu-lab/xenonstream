@@ -154,7 +154,20 @@
                 "oskModeLabel": "キーボード",
                 "oskModeAuto": "自動（推奨）",
                 "oskModeSteam": "Steam キーボードのみ",
-                "oskModeOff": "オフ"
+                "oskModeOff": "オフ",
+                "gyroYawAxisLabel": "水平回転軸",
+                "gyroYawAxisAuto": "自動 (Player Space・推奨)",
+                "gyroYawAxisYaw": "ヨー (水平回転)",
+                "gyroYawAxisRoll": "ロール (ハンドル操作)",
+                "gyroYawAxisCombined": "合成 (Yaw + Roll)",
+                "gyroSwapAxesLabel": "X / Y 軸を入れ替える",
+                "gyroTestTitle": "ジャイロライブテスト",
+                "gyroCalibrateBtn": "キャリブレーション / ゼロ点",
+                "gyroSourceWebhid": "WebHID",
+                "gyroSourceGenericSensor": "汎用センサー",
+                "gyroSourceGamepadPose": "ゲームパッド姿勢",
+                "gyroSourceDeviceMotion": "DeviceMotion",
+                "gyroSourceNone": "信号なし"
             },
             "streaming": {
                 "pageTitle": "設定: ストリーミング",
@@ -431,7 +444,8 @@
                 "nextPageBtn": "次のページ",
                 "viewGamePageIcon": "ゲームのページを表示",
                 "buttonsTipTitle": "ライブラリのボタン操作が変わりました:",
-                "buttonsTipOk": "OK"
+                "buttonsTipOk": "OK",
+                "buttonsTipWheel": "長押し: A–Zホイール"
             },
             "myConsoles": {
                 "pageTitle": "マイ コンソール",
@@ -707,6 +721,14 @@
                 "ray-tracing": "レイトレーシング",
                 "play-anywhere": "Xbox Play Anywhere",
                 "cloud-saves": "クラウドセーブ"
+            },
+            "sticky": {
+                "letter": "文字: {{value}}"
+            },
+            "letterWheel": {
+                "title": "文字にジャンプ",
+                "aimHint": "選択",
+                "confirmHint": "決定"
             }
         },
         "badges": {

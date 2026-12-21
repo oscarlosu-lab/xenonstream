@@ -18,6 +18,7 @@ import {
     clampGyroSensitivity,
     normalizeGyroActivation,
     normalizeGyroMode,
+    normalizeGyroYawAxis,
 } from '../../../shared/gyroProcessor'
 import { normalizeUpscalerMode } from '../../../lib/videoUpscaler'
 import { normalizeHdrMode } from '../../../lib/videoHdr'
@@ -129,6 +130,8 @@ export default function SystemMenuOverlay(props: SystemMenuOverlayProps) {
     const activePacing = normalizeFramePacingMode(settings.video_frame_pacing)
     const activeGyroMode = normalizeGyroMode(settings.input_gyro_mode)
     const activeGyroActivation = normalizeGyroActivation(settings.input_gyro_activation)
+    const activeGyroYawAxis = normalizeGyroYawAxis(settings.input_gyro_yaw_axis)
+    const activeGyroSwapAxes = Boolean(settings.input_gyro_swap_axes)
     const activeGyroSens = clampGyroSensitivity(settings.input_gyro_sensitivity)
 
     return (
@@ -336,6 +339,28 @@ export default function SystemMenuOverlay(props: SystemMenuOverlayProps) {
                                         <option value="left_bumper">{t('settings.input.gyroActivationLeftBumper', 'Hold Left Bumper (LB)')}</option>
                                         <option value="always">{t('settings.input.gyroActivationAlways', 'Always On')}</option>
                                     </select>
+                                </div>
+                                <div className="xs-sysmenu-row">
+                                    <label htmlFor="sysmenu_gyro_yaw_axis">{t('settings.input.gyroYawAxisLabel', 'Horizontal Turn Axis')}</label>
+                                    <select
+                                        id="sysmenu_gyro_yaw_axis"
+                                        value={activeGyroYawAxis}
+                                        onChange={(e) => setSettings({ ...settings, input_gyro_yaw_axis: normalizeGyroYawAxis(e.target.value) })}
+                                    >
+                                        <option value="auto">{t('settings.input.gyroYawAxisAuto', 'Auto (Player Space — Recommended)')}</option>
+                                        <option value="yaw">{t('settings.input.gyroYawAxisYaw', 'Yaw (Rotate flat)')}</option>
+                                        <option value="roll">{t('settings.input.gyroYawAxisRoll', 'Roll (Tilt like steering wheel)')}</option>
+                                        <option value="combined">{t('settings.input.gyroYawAxisCombined', 'Combined (Yaw + Roll)')}</option>
+                                    </select>
+                                </div>
+                                <div className="xs-sysmenu-row">
+                                    <label htmlFor="sysmenu_gyro_swap_axes">{t('settings.input.gyroSwapAxesLabel', 'Swap X / Y Axes')}</label>
+                                    <input
+                                        id="sysmenu_gyro_swap_axes"
+                                        type="checkbox"
+                                        checked={activeGyroSwapAxes}
+                                        onChange={(e) => setSettings({ ...settings, input_gyro_swap_axes: e.target.checked })}
+                                    />
                                 </div>
                                 <div className="xs-sysmenu-row">
                                     <label htmlFor="sysmenu_gyro_sens">{t('settings.input.gyroSensitivityLabel', 'Gyro Sensitivity')} ({activeGyroSens}%)</label>
