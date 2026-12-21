@@ -156,7 +156,7 @@
                 "oskModeSteam": "Hanya keyboard Steam",
                 "oskModeOff": "Mati",
                 "gyroYawAxisLabel": "Sumbu Putar Horizontal",
-                "gyroYawAxisAuto": "Otomatis (Player Space — Disarankan)",
+                "gyroYawAxisAuto": "Otomatis (Gabungan Cerdas — Disarankan)",
                 "gyroYawAxisYaw": "Yaw (Putar datar)",
                 "gyroYawAxisRoll": "Roll (Miringkan seperti setir)",
                 "gyroYawAxisCombined": "Gabungan (Yaw + Roll)",
@@ -167,7 +167,12 @@
                 "gyroSourceGenericSensor": "Sensor Generik",
                 "gyroSourceGamepadPose": "Pose Gamepad",
                 "gyroSourceDeviceMotion": "DeviceMotion",
-                "gyroSourceNone": "Tidak ada sinyal"
+                "gyroSourceNone": "Tidak ada sinyal",
+                "gyroYawAxisPlayerSpace": "Ruang Pemain (Gravitasi)",
+                "gyroAntiDeadzoneLabel": "Anti-Zona Mati Stik Kanan",
+                "gyroSourceWinrtNative": "Windows Asli",
+                "gyroCalibratedToast": "Kalibrasi disimpan",
+                "gyroResetCalibrationBtn": "Atur ulang kalibrasi"
             },
             "streaming": {
                 "pageTitle": "Pengaturan: Streaming",

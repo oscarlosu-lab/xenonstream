@@ -156,7 +156,7 @@
                 "oskModeSteam": "Yalnızca Steam klavyesi",
                 "oskModeOff": "Kapalı",
                 "gyroYawAxisLabel": "Yatay Dönüş Ekseni",
-                "gyroYawAxisAuto": "Otomatik (Player Space — Önerilen)",
+                "gyroYawAxisAuto": "Otomatik (Akıllı Birleşik — Önerilen)",
                 "gyroYawAxisYaw": "Yaw (Düz döndürme)",
                 "gyroYawAxisRoll": "Roll (Direksiyon gibi eğme)",
                 "gyroYawAxisCombined": "Birleşik (Yaw + Roll)",
@@ -167,7 +167,12 @@
                 "gyroSourceGenericSensor": "Genel Sensör",
                 "gyroSourceGamepadPose": "Kumanda Pozu",
                 "gyroSourceDeviceMotion": "DeviceMotion",
-                "gyroSourceNone": "Sinyal yok"
+                "gyroSourceNone": "Sinyal yok",
+                "gyroYawAxisPlayerSpace": "Oyuncu Alanı (Yerçekimi)",
+                "gyroAntiDeadzoneLabel": "Sağ Analog Anti-Ölü Bölge",
+                "gyroSourceWinrtNative": "Windows Yerel",
+                "gyroCalibratedToast": "Kalibrasyon kaydedildi",
+                "gyroResetCalibrationBtn": "Kalibrasyonu sıfırla"
             },
             "streaming": {
                 "pageTitle": "Ayarlar: Yayın",

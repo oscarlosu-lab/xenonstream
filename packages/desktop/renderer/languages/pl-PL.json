@@ -156,7 +156,7 @@
                 "oskModeSteam": "Tylko klawiatura Steam",
                 "oskModeOff": "Wyłączona",
                 "gyroYawAxisLabel": "Pozioma oś obrotu",
-                "gyroYawAxisAuto": "Auto (Player Space — Zalecane)",
+                "gyroYawAxisAuto": "Auto (Inteligentne łączenie — Zalecane)",
                 "gyroYawAxisYaw": "Odchylenie / Yaw (obrót płaski)",
                 "gyroYawAxisRoll": "Przechył / Roll (jak kierownica)",
                 "gyroYawAxisCombined": "Połączone (Yaw + Roll)",
@@ -167,7 +167,12 @@
                 "gyroSourceGenericSensor": "Czujnik ogólny",
                 "gyroSourceGamepadPose": "Poza kontrolera",
                 "gyroSourceDeviceMotion": "DeviceMotion",
-                "gyroSourceNone": "Brak sygnału"
+                "gyroSourceNone": "Brak sygnału",
+                "gyroYawAxisPlayerSpace": "Przestrzeń gracza (Grawitacja)",
+                "gyroAntiDeadzoneLabel": "Anty-martwa strefa prawego drążka",
+                "gyroSourceWinrtNative": "Windows Natywny",
+                "gyroCalibratedToast": "Kalibracja zapisana",
+                "gyroResetCalibrationBtn": "Resetuj kalibrację"
             },
             "streaming": {
                 "pageTitle": "Ustawienia: Strumieniowanie",

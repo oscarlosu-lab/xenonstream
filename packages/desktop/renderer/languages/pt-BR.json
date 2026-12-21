@@ -156,7 +156,7 @@
                 "oskModeSteam": "Somente teclado do Steam",
                 "oskModeOff": "Desativado",
                 "gyroYawAxisLabel": "Eixo de Giro Horizontal",
-                "gyroYawAxisAuto": "Auto (Player Space — Recomendado)",
+                "gyroYawAxisAuto": "Automático (Combinado inteligente — Recomendado)",
                 "gyroYawAxisYaw": "Guinada / Yaw (girar plano)",
                 "gyroYawAxisRoll": "Rolagem / Roll (inclinar como volante)",
                 "gyroYawAxisCombined": "Combinado (Yaw + Roll)",
@@ -167,7 +167,12 @@
                 "gyroSourceGenericSensor": "Sensor Genérico",
                 "gyroSourceGamepadPose": "Pose do Controle",
                 "gyroSourceDeviceMotion": "DeviceMotion",
-                "gyroSourceNone": "Sem sinal"
+                "gyroSourceNone": "Sem sinal",
+                "gyroYawAxisPlayerSpace": "Espaço do jogador (Gravidade)",
+                "gyroAntiDeadzoneLabel": "Anti-zona morta do analógico direito",
+                "gyroSourceWinrtNative": "Windows Nativo",
+                "gyroCalibratedToast": "Calibração salva",
+                "gyroResetCalibrationBtn": "Redefinir calibração"
             },
             "streaming": {
                 "pageTitle": "Configurações: Streaming",

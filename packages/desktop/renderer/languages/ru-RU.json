@@ -156,7 +156,7 @@
                 "oskModeSteam": "Только клавиатура Steam",
                 "oskModeOff": "Выключена",
                 "gyroYawAxisLabel": "Горизонтальная ось поворота",
-                "gyroYawAxisAuto": "Авто (Player Space — рекомендуется)",
+                "gyroYawAxisAuto": "Авто (умная комбинация — рекомендуется)",
                 "gyroYawAxisYaw": "Рыскание / Yaw (поворот плоско)",
                 "gyroYawAxisRoll": "Крен / Roll (наклон как руль)",
                 "gyroYawAxisCombined": "Комбинированно (Yaw + Roll)",
@@ -167,7 +167,12 @@
                 "gyroSourceGenericSensor": "Общий датчик",
                 "gyroSourceGamepadPose": "Поза геймпада",
                 "gyroSourceDeviceMotion": "DeviceMotion",
-                "gyroSourceNone": "Нет сигнала"
+                "gyroSourceNone": "Нет сигнала",
+                "gyroYawAxisPlayerSpace": "Пространство игрока (гравитация)",
+                "gyroAntiDeadzoneLabel": "Анти-мёртвая зона правого стика",
+                "gyroSourceWinrtNative": "Windows (нативно)",
+                "gyroCalibratedToast": "Калибровка сохранена",
+                "gyroResetCalibrationBtn": "Сбросить калибровку"
             },
             "streaming": {
                 "pageTitle": "Настройки: Трансляция",

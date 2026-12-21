@@ -156,7 +156,7 @@
                 "oskModeSteam": "Steam 키보드만",
                 "oskModeOff": "끄기",
                 "gyroYawAxisLabel": "수평 회전 축",
-                "gyroYawAxisAuto": "자동 (Player Space — 권장)",
+                "gyroYawAxisAuto": "자동 (스마트 결합 — 권장)",
                 "gyroYawAxisYaw": "요 (수평 회전)",
                 "gyroYawAxisRoll": "롤 (핸들 기울기)",
                 "gyroYawAxisCombined": "혼합 (Yaw + Roll)",
@@ -167,7 +167,12 @@
                 "gyroSourceGenericSensor": "일반 센서",
                 "gyroSourceGamepadPose": "게임패드 포즈",
                 "gyroSourceDeviceMotion": "DeviceMotion",
-                "gyroSourceNone": "신호 없음"
+                "gyroSourceNone": "신호 없음",
+                "gyroYawAxisPlayerSpace": "플레이어 스페이스 (중력)",
+                "gyroAntiDeadzoneLabel": "오른쪽 스틱 안티 데드존",
+                "gyroSourceWinrtNative": "Windows 네이티브",
+                "gyroCalibratedToast": "보정 저장됨",
+                "gyroResetCalibrationBtn": "보정 초기화"
             },
             "streaming": {
                 "pageTitle": "설정: 스트리밍",

@@ -156,7 +156,7 @@
                 "oskModeSteam": "Steam キーボードのみ",
                 "oskModeOff": "オフ",
                 "gyroYawAxisLabel": "水平回転軸",
-                "gyroYawAxisAuto": "自動 (Player Space・推奨)",
+                "gyroYawAxisAuto": "自動（スマート複合 — 推奨）",
                 "gyroYawAxisYaw": "ヨー (水平回転)",
                 "gyroYawAxisRoll": "ロール (ハンドル操作)",
                 "gyroYawAxisCombined": "合成 (Yaw + Roll)",
@@ -167,7 +167,12 @@
                 "gyroSourceGenericSensor": "汎用センサー",
                 "gyroSourceGamepadPose": "ゲームパッド姿勢",
                 "gyroSourceDeviceMotion": "DeviceMotion",
-                "gyroSourceNone": "信号なし"
+                "gyroSourceNone": "信号なし",
+                "gyroYawAxisPlayerSpace": "プレイヤースペース（重力）",
+                "gyroAntiDeadzoneLabel": "右スティック アンチデッドゾーン",
+                "gyroSourceWinrtNative": "Windows ネイティブ",
+                "gyroCalibratedToast": "キャリブレーションを保存しました",
+                "gyroResetCalibrationBtn": "キャリブレーションをリセット"
             },
             "streaming": {
                 "pageTitle": "設定: ストリーミング",

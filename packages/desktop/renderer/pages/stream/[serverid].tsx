@@ -650,9 +650,13 @@ function Stream() {
         settings.input_gyro_swap_axes,
         settings.input_gyro_sensitivity,
         settings.input_gyro_deadzone,
+        settings.input_gyro_anti_deadzone,
         settings.input_gyro_smoothing,
         settings.input_gyro_invert_x,
         settings.input_gyro_invert_y,
+        settings.input_gyro_bias_yaw,
+        settings.input_gyro_bias_pitch,
+        settings.input_gyro_bias_roll,
     ])
 
     // Live-reactive video enhancement pipeline (Off / RTX VSR / Clarity / CAS / FSR 1.0 + HDR + RTP Frame Pacing + A/B Split)

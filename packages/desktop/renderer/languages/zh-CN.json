@@ -156,7 +156,7 @@
                 "oskModeSteam": "仅 Steam 键盘",
                 "oskModeOff": "关闭",
                 "gyroYawAxisLabel": "水平转向轴",
-                "gyroYawAxisAuto": "自动（玩家空间 — 推荐）",
+                "gyroYawAxisAuto": "自动（智能组合 — 推荐）",
                 "gyroYawAxisYaw": "偏航 Yaw（平放旋转）",
                 "gyroYawAxisRoll": "翻滚 Roll（方向盘倾斜）",
                 "gyroYawAxisCombined": "组合（Yaw + Roll）",
@@ -167,7 +167,12 @@
                 "gyroSourceGenericSensor": "通用传感器",
                 "gyroSourceGamepadPose": "手柄姿态",
                 "gyroSourceDeviceMotion": "DeviceMotion",
-                "gyroSourceNone": "无信号"
+                "gyroSourceNone": "无信号",
+                "gyroYawAxisPlayerSpace": "玩家空间（重力感应）",
+                "gyroAntiDeadzoneLabel": "右摇杆防死区",
+                "gyroSourceWinrtNative": "Windows 原生",
+                "gyroCalibratedToast": "校准已保存",
+                "gyroResetCalibrationBtn": "重置校准"
             },
             "streaming": {
                 "pageTitle": "设置：串流",

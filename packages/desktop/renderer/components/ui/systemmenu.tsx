@@ -15,6 +15,7 @@ import {
     normalizeMenuShortcutPreset,
 } from '../../../shared/gamepadShortcut'
 import {
+    clampGyroAntiDeadzone,
     clampGyroSensitivity,
     normalizeGyroActivation,
     normalizeGyroMode,
@@ -132,6 +133,7 @@ export default function SystemMenuOverlay(props: SystemMenuOverlayProps) {
     const activeGyroActivation = normalizeGyroActivation(settings.input_gyro_activation)
     const activeGyroYawAxis = normalizeGyroYawAxis(settings.input_gyro_yaw_axis)
     const activeGyroSwapAxes = Boolean(settings.input_gyro_swap_axes)
+    const activeGyroAntiDeadzone = clampGyroAntiDeadzone(settings.input_gyro_anti_deadzone)
     const activeGyroSens = clampGyroSensitivity(settings.input_gyro_sensitivity)
 
     return (
@@ -347,7 +349,8 @@ export default function SystemMenuOverlay(props: SystemMenuOverlayProps) {
                                         value={activeGyroYawAxis}
                                         onChange={(e) => setSettings({ ...settings, input_gyro_yaw_axis: normalizeGyroYawAxis(e.target.value) })}
                                     >
-                                        <option value="auto">{t('settings.input.gyroYawAxisAuto', 'Auto (Player Space — Recommended)')}</option>
+                                        <option value="auto">{t('settings.input.gyroYawAxisAuto', 'Auto (Smart Combined — Recommended)')}</option>
+                                        <option value="player_space">{t('settings.input.gyroYawAxisPlayerSpace', 'Player Space (Gravity)')}</option>
                                         <option value="yaw">{t('settings.input.gyroYawAxisYaw', 'Yaw (Rotate flat)')}</option>
                                         <option value="roll">{t('settings.input.gyroYawAxisRoll', 'Roll (Tilt like steering wheel)')}</option>
                                         <option value="combined">{t('settings.input.gyroYawAxisCombined', 'Combined (Yaw + Roll)')}</option>
@@ -360,6 +363,18 @@ export default function SystemMenuOverlay(props: SystemMenuOverlayProps) {
                                         type="checkbox"
                                         checked={activeGyroSwapAxes}
                                         onChange={(e) => setSettings({ ...settings, input_gyro_swap_axes: e.target.checked })}
+                                    />
+                                </div>
+                                <div className="xs-sysmenu-row">
+                                    <label htmlFor="sysmenu_gyro_anti_deadzone">{t('settings.input.gyroAntiDeadzoneLabel', 'Right Stick Anti-Deadzone')} ({activeGyroAntiDeadzone}%)</label>
+                                    <input
+                                        id="sysmenu_gyro_anti_deadzone"
+                                        type="range"
+                                        min={0}
+                                        max={35}
+                                        step={1}
+                                        value={activeGyroAntiDeadzone}
+                                        onChange={(e) => setSettings({ ...settings, input_gyro_anti_deadzone: clampGyroAntiDeadzone(Number(e.target.value)) })}
                                     />
                                 </div>
                                 <div className="xs-sysmenu-row">

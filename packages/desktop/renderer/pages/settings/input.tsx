@@ -13,9 +13,11 @@ import { REMAPPABLE_BUTTONS, RemappableButton, sanitizeButtonRemap } from '../..
 import { clampMenuShortcutHoldMs, MENU_SHORTCUT_HOLD_MAX_MS, MENU_SHORTCUT_HOLD_MIN_MS, normalizeMenuShortcutPreset } from '../../../shared/gamepadShortcut'
 import { normalizeOskMode } from '../../../shared/oskLayout'
 import {
+    clampGyroAntiDeadzone,
     clampGyroDeadzone,
     clampGyroSensitivity,
     clampGyroSmoothing,
+    GyroBias,
     GyroConfig,
     GyroProcessor,
     GyroYawAxis,
@@ -43,23 +45,51 @@ function rumbleLabel(actuator: unknown, notSupported: string): string {
 
 interface GyroLiveTesterProps {
     config: GyroConfig
+    onSaveCalibration: (bias: GyroBias) => void
+    onResetCalibration: () => void
 }
 
-function GyroLiveTester({ config }: GyroLiveTesterProps) {
+function GyroLiveTester({ config, onSaveCalibration, onResetCalibration }: GyroLiveTesterProps) {
     const { t } = useTranslation()
     const processorRef = React.useRef<GyroProcessor | null>(null)
     const configRef = React.useRef(config)
     configRef.current = config
     const lastSampleRef = React.useRef<GyroAngularVelocity | null>(null)
+    const sampleBufferRef = React.useRef<GyroAngularVelocity[]>([])
+    const [calibratedMsg, setCalibratedMsg] = React.useState(false)
     const [readout, setReadout] = React.useState<{
         source: GyroSource
+        deviceName: string
         yaw: number
         pitch: number
         roll: number
+        rawX: number
+        rawY: number
+        rawZ: number
+        gx: number
+        gy: number
+        gz: number
+        hasGravity: boolean
         dotX: number
         dotY: number
         active: boolean
-    }>({ source: 'none', yaw: 0, pitch: 0, roll: 0, dotX: 0, dotY: 0, active: false })
+    }>({
+        source: 'none',
+        deviceName: '',
+        yaw: 0,
+        pitch: 0,
+        roll: 0,
+        rawX: 0,
+        rawY: 0,
+        rawZ: 0,
+        gx: 0,
+        gy: 0,
+        gz: 0,
+        hasGravity: false,
+        dotX: 0,
+        dotY: 0,
+        active: false,
+    })
 
     React.useEffect(() => {
         const service = new GyroInputService()
@@ -72,25 +102,51 @@ function GyroLiveTester({ config }: GyroLiveTesterProps) {
                 ? navigator.getGamepads()
                 : []
             const consumed = service.consumeSample(pads, performance.now())
+            const status = service.getStatus()
             const cfg = configRef.current
             if (consumed) {
                 lastSampleRef.current = consumed.sample
+                const buf = sampleBufferRef.current
+                buf.push(consumed.sample)
+                if (buf.length > 6) {
+                    buf.shift()
+                }
                 const testCfg: GyroConfig = { ...cfg, mode: 'right_stick' }
-                const mapped = resolveGyroAxes(consumed.sample, cfg.yawAxis, cfg.swapAxes)
                 const out = processor.process(consumed.sample, consumed.dtSec, testCfg, true)
+                const autoBias = processor.getAutoBias()
+                const corrected: GyroAngularVelocity = {
+                    ...consumed.sample,
+                    yawDegPerSec: consumed.sample.yawDegPerSec - (cfg.biasYaw || 0) - autoBias.biasYaw,
+                    pitchDegPerSec: consumed.sample.pitchDegPerSec - (cfg.biasPitch || 0) - autoBias.biasPitch,
+                    rollDegPerSec: consumed.sample.rollDegPerSec - (cfg.biasRoll || 0) - autoBias.biasRoll,
+                }
+                const mapped = resolveGyroAxes(corrected, cfg.yawAxis, cfg.swapAxes)
+                const raw = consumed.sample.rawDegPerSec ?? {
+                    x: -consumed.sample.pitchDegPerSec,
+                    y: -consumed.sample.yawDegPerSec,
+                    z: -consumed.sample.rollDegPerSec,
+                }
+                const grav = consumed.sample.gravity
                 setReadout({
                     source: consumed.source,
+                    deviceName: status.deviceName,
                     yaw: Math.round(mapped.yaw * 10) / 10,
                     pitch: Math.round(mapped.pitch * 10) / 10,
-                    roll: Math.round(consumed.sample.rollDegPerSec * 10) / 10,
+                    roll: Math.round(corrected.rollDegPerSec * 10) / 10,
+                    rawX: Math.round(raw.x * 10) / 10,
+                    rawY: Math.round(raw.y * 10) / 10,
+                    rawZ: Math.round(raw.z * 10) / 10,
+                    gx: grav ? Math.round(grav.x * 10) / 10 : 0,
+                    gy: grav ? Math.round(grav.y * 10) / 10 : 0,
+                    gz: grav ? Math.round(grav.z * 10) / 10 : 0,
+                    hasGravity: Boolean(grav),
                     dotX: Math.max(-1, Math.min(1, out.stickX)),
                     dotY: Math.max(-1, Math.min(1, out.stickY)),
                     active: true,
                 })
             } else {
-                const status = service.getStatus()
-                setReadout((prev) => (prev.active || prev.source !== status.source
-                    ? { ...prev, source: status.source, active: false }
+                setReadout((prev) => (prev.active || prev.source !== status.source || prev.deviceName !== status.deviceName
+                    ? { ...prev, source: status.source, deviceName: status.deviceName, active: false }
                     : prev))
             }
         }, 50)
@@ -101,27 +157,64 @@ function GyroLiveTester({ config }: GyroLiveTesterProps) {
             processor.reset()
             processorRef.current = null
             lastSampleRef.current = null
+            sampleBufferRef.current = []
         }
     }, [])
 
+    React.useEffect(() => {
+        if (!calibratedMsg) return
+        const id = window.setTimeout(() => setCalibratedMsg(false), 2500)
+        return () => window.clearTimeout(id)
+    }, [calibratedMsg])
+
     const sourceLabels: Record<GyroSource, string> = {
         webhid: t('settings.input.gyroSourceWebhid', 'WebHID'),
+        winrt_native: t('settings.input.gyroSourceWinrtNative', 'Windows Native'),
         generic_sensor: t('settings.input.gyroSourceGenericSensor', 'Generic Sensor'),
         gamepad_pose: t('settings.input.gyroSourceGamepadPose', 'Gamepad Pose'),
         devicemotion: t('settings.input.gyroSourceDeviceMotion', 'DeviceMotion'),
         none: t('settings.input.gyroSourceNone', 'No signal'),
     }
 
+    const hasPersistedBias = (config.biasYaw !== 0 || config.biasPitch !== 0 || config.biasRoll !== 0)
+
     const handleCalibrate = () => {
-        if (lastSampleRef.current && processorRef.current) {
-            processorRef.current.calibrate(lastSampleRef.current, configRef.current)
-            processorRef.current.reset()
-            setReadout((prev) => ({ ...prev, dotX: 0, dotY: 0 }))
+        const samples = sampleBufferRef.current
+        if (!processorRef.current || (samples.length === 0 && !lastSampleRef.current)) {
+            return
         }
+        const sourceSamples = samples.length > 0 ? samples : [lastSampleRef.current!]
+        let sumY = 0
+        let sumP = 0
+        let sumR = 0
+        for (let i = 0; i < sourceSamples.length; i++) {
+            sumY += sourceSamples[i].yawDegPerSec
+            sumP += sourceSamples[i].pitchDegPerSec
+            sumR += sourceSamples[i].rollDegPerSec
+        }
+        const avgSample: GyroAngularVelocity = {
+            yawDegPerSec: sumY / sourceSamples.length,
+            pitchDegPerSec: sumP / sourceSamples.length,
+            rollDegPerSec: sumR / sourceSamples.length,
+        }
+        const bias = processorRef.current.calibrate(avgSample)
+        onSaveCalibration(bias)
+        setCalibratedMsg(true)
+        setReadout((prev) => ({ ...prev, dotX: 0, dotY: 0 }))
+    }
+
+    const handleResetCalibration = () => {
+        processorRef.current?.resetAutoBias()
+        processorRef.current?.reset()
+        onResetCalibration()
+        setCalibratedMsg(false)
     }
 
     const dotLeft = 48 + readout.dotX * 38
     const dotTop = 48 + readout.dotY * 38
+    const sourceBadgeText = readout.source === 'winrt_native' && readout.deviceName
+        ? `${sourceLabels.winrt_native} · ${readout.deviceName.replace(/^Windows Native\s*\(?|\)$/g, '')}`
+        : sourceLabels[readout.source]
 
     return (
         <div
@@ -169,7 +262,7 @@ function GyroLiveTester({ config }: GyroLiveTesterProps) {
                     }}
                 />
             </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', minWidth: '180px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', minWidth: '200px', flex: 1 }}>
                 <div style={{ fontSize: '13px', fontWeight: 700, color: '#e2e8f0' }}>
                     {t('settings.input.gyroTestTitle', 'Live Gyroscope Test')}
                     <span
@@ -184,7 +277,7 @@ function GyroLiveTester({ config }: GyroLiveTesterProps) {
                             color: readout.source === 'none' ? '#94a3b8' : '#4ade80',
                         }}
                     >
-                        {sourceLabels[readout.source]}
+                        {sourceBadgeText}
                     </span>
                 </div>
                 <div
@@ -193,13 +286,38 @@ function GyroLiveTester({ config }: GyroLiveTesterProps) {
                 >
                     {`Yaw: ${readout.yaw.toFixed(1)} °/s · Pitch: ${readout.pitch.toFixed(1)} °/s · Roll: ${readout.roll.toFixed(1)} °/s`}
                 </div>
-                <div>
+                <div
+                    data-gyro-test-raw=""
+                    style={{ fontFamily: 'monospace', fontSize: '11px', color: '#94a3b8' }}
+                >
+                    {readout.hasGravity
+                        ? `Raw: ${readout.rawX.toFixed(1)}/${readout.rawY.toFixed(1)}/${readout.rawZ.toFixed(1)} °/s · G: ${readout.gx.toFixed(1)}/${readout.gy.toFixed(1)}/${readout.gz.toFixed(1)}`
+                        : `Raw: ${readout.rawX.toFixed(1)}/${readout.rawY.toFixed(1)}/${readout.rawZ.toFixed(1)} °/s`}
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                     <Button
                         id="setting-gyro-calibrate"
                         label={t('settings.input.gyroCalibrateBtn', 'Calibrate / Zero')}
                         className="btn-small"
                         onClick={handleCalibrate}
                     />
+                    {hasPersistedBias ? (
+                        <Button
+                            id="setting-gyro-reset-calibration"
+                            label={t('settings.input.gyroResetCalibrationBtn', 'Reset Calibration')}
+                            className="btn-small"
+                            onClick={handleResetCalibration}
+                        />
+                    ) : null}
+                    {calibratedMsg ? (
+                        <span data-gyro-calibrated="" style={{ fontSize: '12px', color: '#4ade80' }}>
+                            {t('settings.input.gyroCalibratedToast', 'Calibration saved')}
+                        </span>
+                    ) : (hasPersistedBias ? (
+                        <span data-gyro-bias-badge="" style={{ fontFamily: 'monospace', fontSize: '11px', color: '#94a3b8' }}>
+                            {`Offset: ${config.biasYaw.toFixed(1)}/${config.biasPitch.toFixed(1)}/${config.biasRoll.toFixed(1)}`}
+                        </span>
+                    ) : null)}
                 </div>
             </div>
         </div>
@@ -331,9 +449,13 @@ function SettingsInput() {
             input_gyro_swap_axes: defaultSettings.input_gyro_swap_axes,
             input_gyro_sensitivity: defaultSettings.input_gyro_sensitivity,
             input_gyro_deadzone: defaultSettings.input_gyro_deadzone,
+            input_gyro_anti_deadzone: defaultSettings.input_gyro_anti_deadzone,
             input_gyro_smoothing: defaultSettings.input_gyro_smoothing,
             input_gyro_invert_x: defaultSettings.input_gyro_invert_x,
             input_gyro_invert_y: defaultSettings.input_gyro_invert_y,
+            input_gyro_bias_yaw: defaultSettings.input_gyro_bias_yaw,
+            input_gyro_bias_pitch: defaultSettings.input_gyro_bias_pitch,
+            input_gyro_bias_roll: defaultSettings.input_gyro_bias_roll,
             input_kbm_mouse: defaultSettings.input_kbm_mouse,
             input_kbm_mouse_sensitivity: defaultSettings.input_kbm_mouse_sensitivity,
             input_kbm_invert_y: defaultSettings.input_kbm_invert_y,
@@ -575,7 +697,8 @@ function SettingsInput() {
                             value={normalizeGyroYawAxis(settings.input_gyro_yaw_axis)}
                             onChange={(e) => setSettings({ ...settings, input_gyro_yaw_axis: normalizeGyroYawAxis(e.target.value) as GyroYawAxis })}
                         >
-                            <option value="auto">{t('settings.input.gyroYawAxisAuto', 'Auto (Player Space — Recommended)')}</option>
+                            <option value="auto">{t('settings.input.gyroYawAxisAuto', 'Auto (Smart Combined — Recommended)')}</option>
+                            <option value="player_space">{t('settings.input.gyroYawAxisPlayerSpace', 'Player Space (Gravity)')}</option>
                             <option value="yaw">{t('settings.input.gyroYawAxisYaw', 'Yaw (Rotate flat)')}</option>
                             <option value="roll">{t('settings.input.gyroYawAxisRoll', 'Roll (Tilt like steering wheel)')}</option>
                             <option value="combined">{t('settings.input.gyroYawAxisCombined', 'Combined (Yaw + Roll)')}</option>
@@ -623,6 +746,22 @@ function SettingsInput() {
                                 onChange={(e) => setSettings({ ...settings, input_gyro_deadzone: clampGyroDeadzone(Number(e.target.value)) })}
                             />
                             <span>{clampGyroDeadzone(settings.input_gyro_deadzone)} °/s</span>
+                        </span>
+                    </p>
+
+                    <p>
+                        <label htmlFor="setting-gyro-anti-deadzone">{t('settings.input.gyroAntiDeadzoneLabel', 'Right Stick Anti-Deadzone')}</label>
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                            <input
+                                id="setting-gyro-anti-deadzone"
+                                type="range"
+                                min="0"
+                                max="35"
+                                step="1"
+                                value={clampGyroAntiDeadzone(settings.input_gyro_anti_deadzone)}
+                                onChange={(e) => setSettings({ ...settings, input_gyro_anti_deadzone: clampGyroAntiDeadzone(Number(e.target.value)) })}
+                            />
+                            <span>{clampGyroAntiDeadzone(settings.input_gyro_anti_deadzone)}%</span>
                         </span>
                     </p>
 
@@ -686,7 +825,21 @@ function SettingsInput() {
                         ) : null}
                     </p>
 
-                    <GyroLiveTester config={sanitizeGyroConfig(settings)} />
+                    <GyroLiveTester
+                        config={sanitizeGyroConfig(settings)}
+                        onSaveCalibration={(bias) => setSettings({
+                            ...settings,
+                            input_gyro_bias_yaw: bias.biasYaw,
+                            input_gyro_bias_pitch: bias.biasPitch,
+                            input_gyro_bias_roll: bias.biasRoll,
+                        })}
+                        onResetCalibration={() => setSettings({
+                            ...settings,
+                            input_gyro_bias_yaw: 0,
+                            input_gyro_bias_pitch: 0,
+                            input_gyro_bias_roll: 0,
+                        })}
+                    />
                     </div>
                 </Card>
 

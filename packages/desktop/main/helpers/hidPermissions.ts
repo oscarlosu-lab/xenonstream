@@ -3,6 +3,19 @@ import { isAllowedGyroHidDevice } from '../../shared/gyroProtocol'
 
 const registeredSessions = new WeakSet<object>()
 
+const ALLOWED_TRUSTED_PERMISSIONS = new Set<string>([
+    'sensors',
+    'hid',
+    'pointerLock',
+    'fullscreen',
+    'media',
+    'audioCapture',
+    'clipboard-sanitized-write',
+    'clipboard-read-write',
+    'keyboardLock',
+    'notifications',
+])
+
 function isTrustedSensorOrigin(origin: unknown): boolean {
     if (typeof origin !== 'string' || origin === '') {
         return false
@@ -29,7 +42,7 @@ export function registerGyroHidPermissions(ses: Session | undefined | null): voi
 
     if (typeof ses.setPermissionCheckHandler === 'function') {
         ses.setPermissionCheckHandler((_webContents: any, permission: string, requestingOrigin: string) => {
-            if (permission === 'sensors') {
+            if (ALLOWED_TRUSTED_PERMISSIONS.has(permission)) {
                 return isTrustedSensorOrigin(requestingOrigin)
             }
             return false
@@ -38,7 +51,7 @@ export function registerGyroHidPermissions(ses: Session | undefined | null): voi
 
     if (typeof ses.setPermissionRequestHandler === 'function') {
         ses.setPermissionRequestHandler((webContents: any, permission: string, callback: (granted: boolean) => void) => {
-            if (permission === 'sensors') {
+            if (ALLOWED_TRUSTED_PERMISSIONS.has(permission)) {
                 const origin = typeof webContents?.getURL === 'function' ? webContents.getURL() : ''
                 callback(isTrustedSensorOrigin(origin))
                 return

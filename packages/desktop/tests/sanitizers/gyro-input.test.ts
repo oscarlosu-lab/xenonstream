@@ -1,55 +1,81 @@
+import { EventEmitter } from 'node:events'
 import {
     convertDeviceMotionRotationRate,
     convertScreenGyroReading,
+    convertWinRtGyroReading,
     isAllowedGyroHidDevice,
     parseHidGyroReport,
 } from '../../shared/gyroProtocol'
 import { GyroProcessor, isGyroActiveForState, resolveGyroAxes, sanitizeGyroConfig } from '../../shared/gyroProcessor'
 import { registerGyroHidPermissions } from '../../main/helpers/hidPermissions'
+import { parseWinRtSensorLine, WinSensorBridge, type NativeGyroPayload, type NativeGyroSubscriber, type SpawnLike } from '../../main/helpers/winSensorBridge'
 import CompactGamepadDriver from '../../renderer/lib/gamepaddriver'
 import { GyroInputService } from '../../renderer/lib/gyroService'
 
-describe('Gyroscope protocol, WebHID security, processor, and driver integration', () => {
+describe('Gyroscope protocol, WebHID/permission security, WinRT bridge, processor, and driver integration', () => {
     afterEach(() => {
         jest.restoreAllMocks()
     })
 
-    test('WebHID allowlist accepts Steam Deck, DualSense, DualShock 4, Switch Pro and rejects unknown devices', () => {
+    test('WebHID allowlist accepts known controllers, rejects unknown devices, and enforces trusted-origin permission allowlist', () => {
         expect(isAllowedGyroHidDevice(0x054c, 0x0ce6)).toBe(true) // DualSense
         expect(isAllowedGyroHidDevice(0x28de, 0x1205)).toBe(true) // Steam Deck Neptune
         expect(isAllowedGyroHidDevice(0x057e, 0x2009)).toBe(true) // Switch Pro
         expect(isAllowedGyroHidDevice(0x1234, 0x5678)).toBe(false) // Unknown HID
 
         let deviceHandler: any
+        let checkHandler: any
+        let requestHandler: any
         let selectHandler: any
+        let deviceHandlerCalls = 0
         const mockSession: any = {
-            setDevicePermissionHandler: jest.fn((fn) => { deviceHandler = fn }),
-            on: jest.fn((event, fn) => {
+            setDevicePermissionHandler: (fn: any) => { deviceHandlerCalls += 1; deviceHandler = fn },
+            setPermissionCheckHandler: (fn: any) => { checkHandler = fn },
+            setPermissionRequestHandler: (fn: any) => { requestHandler = fn },
+            on: (event: string, fn: any) => {
                 if (event === 'select-hid-device') selectHandler = fn
-            }),
+            },
         }
 
         registerGyroHidPermissions(mockSession)
         // Idempotent second call
         registerGyroHidPermissions(mockSession)
-        expect(mockSession.setDevicePermissionHandler).toHaveBeenCalledTimes(1)
+        expect(deviceHandlerCalls).toBe(1)
 
         expect(deviceHandler({ deviceType: 'hid', device: { vendorId: 0x054c, productId: 0x0ce6 } })).toBe(true)
         expect(deviceHandler({ deviceType: 'hid', device: { vendorId: 0xdead, productId: 0xbeef } })).toBe(false)
         expect(deviceHandler({ deviceType: 'usb', device: { vendorId: 0x054c, productId: 0x0ce6 } })).toBe(false)
 
-        const cb = jest.fn()
+        // Trusted origins allow required app permissions
+        for (const perm of ['sensors', 'hid', 'pointerLock', 'fullscreen', 'media', 'audioCapture', 'clipboard-sanitized-write', 'keyboardLock', 'notifications']) {
+            expect(checkHandler({}, perm, 'app://./settings/input.html')).toBe(true)
+            expect(checkHandler({}, perm, 'http://localhost:8888/home')).toBe(true)
+            expect(checkHandler({}, perm, 'https://evil.example/page')).toBe(false)
+        }
+        // Disallowed permissions denied even on trusted origin
+        for (const perm of ['geolocation', 'usb', 'serial', 'openExternal']) {
+            expect(checkHandler({}, perm, 'app://./home.html')).toBe(false)
+        }
+
+        const reqResults: boolean[] = []
+        const reqCb = (granted: boolean) => { reqResults.push(granted) }
+        requestHandler({ getURL: () => 'app://./stream/xcloud' }, 'media', reqCb)
+        requestHandler({ getURL: () => 'https://evil.example' }, 'sensors', reqCb)
+        requestHandler({ getURL: () => 'app://./stream/xcloud' }, 'geolocation', reqCb)
+        expect(reqResults).toEqual([true, false, false])
+
+        let selectedDeviceId = ''
         selectHandler(
-            { preventDefault: jest.fn() },
+            { preventDefault: () => {} },
             {
                 deviceList: [
                     { deviceId: 'bad', vendorId: 0xdead, productId: 0xbeef },
                     { deviceId: 'deck', vendorId: 0x28de, productId: 0x1205 },
                 ],
             },
-            cb,
+            (deviceId?: string) => { selectedDeviceId = deviceId || '' },
         )
-        expect(cb).toHaveBeenCalledWith('deck')
+        expect(selectedDeviceId).toBe('deck')
     })
 
     test('parseHidGyroReport decodes DualSense USB/BT, DualShock 4, Steam Deck Neptune, Switch Pro, and rejects short buffers', () => {
@@ -92,13 +118,14 @@ describe('Gyroscope protocol, WebHID security, processor, and driver integration
         expect(parseHidGyroReport('steam_deck', 0x00, new DataView(new ArrayBuffer(10)))).toBeNull()
     })
 
-    test('GyroProcessor applies deadzone, activation gates, right_stick clamping, and mouse remainder accumulation', () => {
+    test('GyroProcessor applies deadzone, circular anti-deadzone, activation gates, right_stick clamping, and mouse remainder accumulation', () => {
         const proc = new GyroProcessor()
         const cfg = sanitizeGyroConfig({
             mode: 'right_stick',
             activation: 'left_trigger',
             sensitivity: 100,
             deadzone: 3,
+            antiDeadzone: 0,
             smoothing: 0,
             invertX: false,
             invertY: false,
@@ -118,9 +145,20 @@ describe('Gyroscope protocol, WebHID security, processor, and driver integration
             mouseY: 0,
         })
 
-        // Active right stick output
+        // Active right stick output (63 - 3 = 60 deg/s, full = 100 deg/s -> 0.60)
         const stickOut = proc.process({ yawDegPerSec: 63, pitchDegPerSec: 0, rollDegPerSec: 0 }, 1 / 60, cfg, true)
-        expect(stickOut.stickX).toBeCloseTo(0.5, 2)
+        expect(stickOut.stickX).toBeCloseTo(0.6, 2)
+
+        // Circular anti-deadzone lifts gentle deflections past in-game deadzones
+        const antiProc = new GyroProcessor()
+        const antiCfg = { ...cfg, antiDeadzone: 12 }
+        const gentleOut = antiProc.process({ yawDegPerSec: 13, pitchDegPerSec: 0, rollDegPerSec: 0 }, 1 / 60, antiCfg, true)
+        expect(gentleOut.stickX).toBeCloseTo(0.208, 2) // 0.1 + 0.12 * 1 * 0.9
+
+        // Smooth ramp under 5% prevents tremor jump
+        const tinyOut = antiProc.process({ yawDegPerSec: 5.5, pitchDegPerSec: 0, rollDegPerSec: 0 }, 1 / 60, antiCfg, true)
+        expect(tinyOut.stickX).toBeGreaterThan(0.025)
+        expect(tinyOut.stickX).toBeLessThan(0.1)
 
         // Mouse mode output
         const mouseCfg = { ...cfg, mode: 'mouse' as const }
@@ -129,9 +167,58 @@ describe('Gyroscope protocol, WebHID security, processor, and driver integration
         expect(mouseOut.stickX).toBe(0)
     })
 
+    test('v1.4.3: variance-based stillness auto-calibration zeros -3.1 deg/s resting pitch bias for symmetric UP/DOWN', () => {
+        const proc = new GyroProcessor()
+        const cfg = sanitizeGyroConfig({
+            mode: 'right_stick',
+            activation: 'always',
+            sensitivity: 100,
+            deadzone: 1,
+            antiDeadzone: 0,
+            smoothing: 0,
+            invertX: false,
+            invertY: false,
+        })
+
+        // Simulate 3.5 seconds of ROG Xbox Ally X resting with -3.1 deg/s pitch bias + slight sensor jitter
+        for (let i = 0; i < 210; i++) {
+            const jitter = (i % 3 - 1) * 0.2
+            proc.process({ yawDegPerSec: 0.4 + jitter, pitchDegPerSec: -3.1 + jitter, rollDegPerSec: 0.2 }, 1 / 60, cfg, true)
+        }
+
+        const autoBias = proc.getAutoBias()
+        expect(autoBias.biasPitch).toBeLessThan(-2.0)
+
+        // Feed one more second to finish converging smoothly close to -3.1
+        for (let i = 0; i < 120; i++) {
+            proc.process({ yawDegPerSec: 0.4, pitchDegPerSec: -3.1, rollDegPerSec: 0.2 }, 1 / 60, cfg, true)
+        }
+
+        const upOut = proc.process({ yawDegPerSec: 0.4, pitchDegPerSec: -3.1 + 20, rollDegPerSec: 0.2 }, 1 / 60, cfg, true)
+        const downOut = proc.process({ yawDegPerSec: 0.4, pitchDegPerSec: -3.1 - 20, rollDegPerSec: 0.2 }, 1 / 60, cfg, true)
+        expect(Math.abs(upOut.stickY + downOut.stickY)).toBeLessThan(0.08)
+
+        // Persisted 3-axis manual bias survives yawAxis / swapAxes switches
+        const persistedBias = proc.calibrate({ yawDegPerSec: 1.2, pitchDegPerSec: -3.1, rollDegPerSec: -0.8 })
+        expect(persistedBias).toEqual({ biasYaw: 1.2, biasPitch: -3.1, biasRoll: -0.8 })
+        const swappedCfg = sanitizeGyroConfig({
+            mode: 'right_stick',
+            activation: 'always',
+            yawAxis: 'roll',
+            swapAxes: true,
+            deadzone: 0,
+            antiDeadzone: 0,
+            smoothing: 0,
+            ...persistedBias,
+        })
+        const zeroedOut = proc.process({ yawDegPerSec: 1.2, pitchDegPerSec: -3.1, rollDegPerSec: -0.8 }, 1 / 60, swappedCfg, true)
+        expect(zeroedOut.stickX).toBeCloseTo(0, 4)
+        expect(zeroedOut.stickY).toBeCloseTo(0, 4)
+    })
+
     test('CompactGamepadDriver suppresses Nexus on View+Menu preset, pauses cleanly, and blends pose gyro', () => {
-        const origNavigator = (global as any).navigator
-        const origWindow = (global as any).window
+        const origWindowDesc = Object.getOwnPropertyDescriptor(global, 'window')
+        const origNavDesc = Object.getOwnPropertyDescriptor(global, 'navigator')
         const fakeButtons = (pressed: number[]) =>
             Array.from({ length: 17 }, (_, i) => ({ pressed: pressed.includes(i), value: pressed.includes(i) ? 1 : 0 }))
 
@@ -144,88 +231,123 @@ describe('Gyroscope protocol, WebHID security, processor, and driver integration
             pose: { angularVelocity: [0, -1.0, 0] }, // ~ +57.3 deg/s yaw
         }
 
-        Object.defineProperty(global, 'window', {
-            configurable: true,
-            value: { addEventListener: jest.fn(), removeEventListener: jest.fn() },
-        })
-        Object.defineProperty(global, 'navigator', {
-            configurable: true,
-            value: { getGamepads: jest.fn(() => [pad]) },
-        })
+        let driver: CompactGamepadDriver | null = null
+        try {
+            Object.defineProperty(global, 'window', {
+                configurable: true,
+                value: { addEventListener: jest.fn(), removeEventListener: jest.fn() },
+            })
+            Object.defineProperty(global, 'navigator', {
+                configurable: true,
+                value: { getGamepads: jest.fn(() => [pad]) },
+            })
 
-        const driver = new CompactGamepadDriver({
-            menuComboPreset: 'view_menu',
-            gyroConfig: { mode: 'right_stick', activation: 'always', sensitivity: 100, deadzone: 0, smoothing: 0 },
-        })
-        const mouseFrames: any[] = []
-        driver.setApplication({
-            getChannelProcessor: () => ({
-                _mouseFrames: mouseFrames,
-                _inputFps: { count: jest.fn() },
-                queueGamepadStates: jest.fn(),
-                onMessage: jest.fn(),
-            }),
-        } as any)
+            driver = new CompactGamepadDriver({
+                menuComboPreset: 'view_menu',
+                gyroConfig: { mode: 'right_stick', activation: 'always', sensitivity: 100, deadzone: 0, antiDeadzone: 0, smoothing: 0 },
+            })
+            const mouseFrames: any[] = []
+            driver.setApplication({
+                getChannelProcessor: () => ({
+                    _mouseFrames: mouseFrames,
+                    _inputFps: { count: jest.fn() },
+                    queueGamepadStates: jest.fn(),
+                    onMessage: jest.fn(),
+                }),
+            } as any)
 
-        const states = driver.requestStates()
-        expect(states).toHaveLength(1)
-        expect(states[0].Nexus).toBe(0) // Suppressed when menuComboPreset === 'view_menu'
-        expect(states[0].RightThumbXAxis).toBeGreaterThan(0.4)
+            const states = driver.requestStates()
+            expect(states).toHaveLength(1)
+            expect(states[0].Nexus).toBe(0) // Suppressed when menuComboPreset === 'view_menu'
+            expect(states[0].RightThumbXAxis).toBeGreaterThan(0.5)
 
-        // Pause outputs neutral frame
-        driver.setPaused(true)
-        const paused = driver.requestStates()
-        expect(paused[0].Menu).toBe(0)
-        expect(paused[0].RightThumbXAxis).toBe(0)
+            // Pause outputs neutral frame
+            driver.setPaused(true)
+            const paused = driver.requestStates()
+            expect(paused[0].Menu).toBe(0)
+            expect(paused[0].RightThumbXAxis).toBe(0)
 
-        // Switch to mouse gyro mode
-        driver.setPaused(false)
-        driver.setGyroConfig({ mode: 'mouse', activation: 'always', sensitivity: 100, deadzone: 0, smoothing: 0 })
-        driver.requestStates()
-        expect(mouseFrames.length).toBeGreaterThan(0)
-
-        driver.stop()
-        Object.defineProperty(global, 'window', { configurable: true, value: origWindow })
-        Object.defineProperty(global, 'navigator', { configurable: true, value: origNavigator })
+            // Switch to mouse gyro mode
+            driver.setPaused(false)
+            driver.setGyroConfig({ mode: 'mouse', activation: 'always', sensitivity: 100, deadzone: 0, antiDeadzone: 0, smoothing: 0 })
+            driver.requestStates()
+            expect(mouseFrames.length).toBeGreaterThan(0)
+        } finally {
+            driver?.stop()
+            if (origWindowDesc) Object.defineProperty(global, 'window', origWindowDesc)
+            else delete (global as any).window
+            if (origNavDesc) Object.defineProperty(global, 'navigator', origNavDesc)
+            else delete (global as any).navigator
+        }
     })
 
-    test('v1.4.2: convertDeviceMotionRotationRate fixes Blink alpha/beta/gamma order and screen rotations', () => {
+    test('v1.4.3: rotateXYForScreen matches Chromium SensorReadingRemapper and convertWinRtGyroReading populates raw axes', () => {
         // Blink order: alpha = rx (pitch), beta = ry (yaw), gamma = rz (roll)
         const pitchOnly = convertDeviceMotionRotationRate(60, 0, 0, 0, true)
         expect(pitchOnly.pitchDegPerSec).toBeCloseTo(-60, 3)
         expect(pitchOnly.yawDegPerSec).toBeCloseTo(0, 3)
         expect(pitchOnly.rollDegPerSec).toBeCloseTo(0, 3)
+        expect(pitchOnly.rawDegPerSec).toEqual({ x: 60, y: 0, z: 0 })
 
         const yawOnly = convertDeviceMotionRotationRate(0, -45, 0, 0, true)
         expect(yawOnly.yawDegPerSec).toBeCloseTo(45, 3)
         expect(yawOnly.pitchDegPerSec).toBeCloseTo(0, 3)
 
-        // 90 deg rotation swaps screen X/Y cleanly
+        // Chromium RemapSensorReadingXYZ at 90 deg: x' = -y, y' = x
         const rot90 = convertDeviceMotionRotationRate(50, 0, 0, 90, true, { x: 0, y: 9.8, z: 0 })
-        expect(rot90.yawDegPerSec).toBeCloseTo(50, 3)
-        expect(rot90.gravity?.x).toBeCloseTo(9.8, 3)
+        expect(rot90.yawDegPerSec).toBeCloseTo(-50, 3)
+        expect(rot90.pitchDegPerSec).toBeCloseTo(0, 3)
+        expect(rot90.gravity?.x).toBeCloseTo(-9.8, 3)
         expect(rot90.gravity?.y).toBeCloseTo(0, 3)
 
-        // Generic Sensor rad/s -> deg/s
+        // Chromium RemapSensorReadingXYZ at 270 deg: x' = y, y' = -x
+        const rot270 = convertDeviceMotionRotationRate(50, 0, 0, 270, true, { x: 0, y: 9.8, z: 0 })
+        expect(rot270.yawDegPerSec).toBeCloseTo(50, 3)
+        expect(rot270.gravity?.x).toBeCloseTo(9.8, 3)
+
+        // 180 deg flips X & Y
+        const rot180 = convertWinRtGyroReading(10, -20, 30, 180, { x: 1, y: 2, z: -9.8 })
+        expect(rot180.pitchDegPerSec).toBeCloseTo(10, 3)
+        expect(rot180.yawDegPerSec).toBeCloseTo(-20, 3)
+        expect(rot180.rollDegPerSec).toBeCloseTo(-30, 3)
+        expect(rot180.rawDegPerSec).toEqual({ x: 10, y: -20, z: 30 })
+        expect(rot180.gravity).toEqual({ x: -1, y: -2, z: -9.8 })
+
+        // Generic Sensor rad/s -> deg/s with rawDegPerSec
         const sensor = convertScreenGyroReading(0, -1, 0, { x: 0, y: 9.8, z: 0 })
         expect(sensor.yawDegPerSec).toBeCloseTo(57.2958, 2)
         expect(sensor.pitchDegPerSec).toBeCloseTo(0, 2)
+        expect(sensor.rawDegPerSec?.y).toBeCloseTo(-57.2958, 2)
     })
 
-    test('v1.4.2: resolveGyroAxes supports Player Space gravity projection, yaw/roll/combined, and swapAxes', () => {
-        const flat = { yawDegPerSec: 0, pitchDegPerSec: 0, rollDegPerSec: 40, gravity: { x: 0, y: 0, z: 9.8 } }
-        expect(resolveGyroAxes(flat, 'auto', false).yaw).toBeCloseTo(40, 2)
+    test('v1.4.3: resolveGyroAxes supports Smart Handheld auto, player_space, yaw, roll, combined, and swapAxes', () => {
+        // Smart auto responds to BOTH flat horizontal pan (yaw) and steering-wheel tilt (roll) in every posture
+        const flatRoll = { yawDegPerSec: 0, pitchDegPerSec: 0, rollDegPerSec: 40, gravity: { x: 0, y: 0, z: 9.8 } }
+        expect(resolveGyroAxes(flatRoll, 'auto', false).yaw).toBeGreaterThan(25)
 
-        const upright = { yawDegPerSec: 40, pitchDegPerSec: 0, rollDegPerSec: 0, gravity: { x: 0, y: 9.8, z: 0 } }
-        expect(resolveGyroAxes(upright, 'auto', false).yaw).toBeCloseTo(40, 2)
+        const flatPan = { yawDegPerSec: 40, pitchDegPerSec: 0, rollDegPerSec: 0, gravity: { x: 0, y: 0, z: 9.8 } }
+        expect(resolveGyroAxes(flatPan, 'auto', false).yaw).toBeGreaterThan(25)
 
+        const uprightTurn = { yawDegPerSec: 40, pitchDegPerSec: 0, rollDegPerSec: 0, gravity: { x: 0, y: 9.8, z: 0 } }
+        expect(resolveGyroAxes(uprightTurn, 'auto', false).yaw).toBeGreaterThan(25)
+
+        const uprightWheel = { yawDegPerSec: 0, pitchDegPerSec: 0, rollDegPerSec: 40, gravity: { x: 0, y: 9.8, z: 0 } }
+        expect(resolveGyroAxes(uprightWheel, 'auto', false).yaw).toBeGreaterThan(25)
+
+        // Overhead/negative gravity flips sign appropriately in smart auto
+        const overhead = { yawDegPerSec: 40, pitchDegPerSec: 0, rollDegPerSec: 0, gravity: { x: 0, y: -9.8, z: 0 } }
+        expect(resolveGyroAxes(overhead, 'auto', false).yaw).toBeLessThan(-25)
+
+        // Explicit player_space keeps pure JibbSmart gravity projection
+        expect(resolveGyroAxes(flatRoll, 'player_space', false).yaw).toBeCloseTo(40, 2)
+        expect(resolveGyroAxes(uprightTurn, 'player_space', false).yaw).toBeCloseTo(40, 2)
         const tilted45 = { yawDegPerSec: 40, pitchDegPerSec: 10, rollDegPerSec: 40, gravity: { x: 0, y: 6.9, z: 6.9 } }
-        expect(resolveGyroAxes(tilted45, 'auto', false).yaw).toBeCloseTo(56.57, 1)
+        expect(resolveGyroAxes(tilted45, 'player_space', false).yaw).toBeCloseTo(56.57, 1)
 
         // Manual modes & swap
         expect(resolveGyroAxes(tilted45, 'yaw', false)).toEqual({ yaw: 40, pitch: 10 })
         expect(resolveGyroAxes(tilted45, 'roll', false)).toEqual({ yaw: 40, pitch: 10 })
-        expect(resolveGyroAxes(tilted45, 'combined', false)).toEqual({ yaw: 80, pitch: 10 })
+        expect(resolveGyroAxes(tilted45, 'combined', false)).toEqual({ yaw: 74, pitch: 10 })
         expect(resolveGyroAxes(tilted45, 'yaw', true)).toEqual({ yaw: 10, pitch: 40 })
 
         // WebHID/Pose samples without gravity stay untouched in auto mode
@@ -233,14 +355,110 @@ describe('Gyroscope protocol, WebHID security, processor, and driver integration
         expect(resolveGyroAxes(noGrav, 'auto', false)).toEqual({ yaw: 35, pitch: -12 })
     })
 
-    test('v1.4.2: GyroInputService prefers Generic Sensor over DeviceMotion and stops sensors cleanly', () => {
-        const origWindow = (global as any).window
-        const origNavigator = (global as any).navigator
+    test('v1.4.3: parseWinRtSensorLine and WinSensorBridge handle lifecycle, ref-counting, non-win32, and unavailable cache', () => {
+        expect(parseWinRtSensorLine('  ')).toBeNull()
+        expect(parseWinRtSensorLine('NO_SENSOR')).toEqual({ type: 'unavailable', reason: 'no_sensor' })
+        expect(parseWinRtSensorLine('READY|ROG Xbox Ally X RC73XA')).toEqual({ type: 'ready', model: 'ROG Xbox Ally X RC73XA' })
+        expect(parseWinRtSensorLine('S|10.5|-20.25|3.0|-0.1|-9.8|0.2|1', 1234)).toEqual({
+            type: 'sample',
+            gx: 10.5,
+            gy: -20.25,
+            gz: 3.0,
+            ax: -0.1,
+            ay: -9.8,
+            az: 0.2,
+            hasAccel: true,
+            ts: 1234,
+        })
+        expect(parseWinRtSensorLine('S|bad|1|2|3|4|5|1')).toBeNull()
+        expect(parseWinRtSensorLine('S|1|2')).toBeNull()
+
+        // Non-win32 never spawns
+        const linuxSpawn = jest.fn()
+        const linuxBridge = new WinSensorBridge({ platform: 'linux', spawnFn: linuxSpawn })
+        const sub0 = Object.assign(new EventEmitter(), { isDestroyed: () => false, send: jest.fn() }) as NativeGyroSubscriber
+        expect(linuxBridge.subscribe(sub0)).toEqual({ supported: false, active: false, model: '' })
+        expect(linuxSpawn).not.toHaveBeenCalled()
+
+        // win32 ref-counted lifecycle
+        const fakeChild = Object.assign(new EventEmitter(), {
+            stdout: new EventEmitter(),
+            kill: jest.fn(() => true),
+        }) as unknown as SpawnLike & EventEmitter
+        let nowMs = 1000
+        const spawnFn = jest.fn((_cmd, _args, opts) => {
+            expect(opts.shell).toBeUndefined()
+            expect(opts.windowsHide).toBe(true)
+            return fakeChild
+        })
+        const bridge = new WinSensorBridge({ platform: 'win32', spawnFn, nowFn: () => nowMs })
+        const sent1: NativeGyroPayload[] = []
+        const sent2: NativeGyroPayload[] = []
+        const sub1 = Object.assign(new EventEmitter(), {
+            isDestroyed: () => false,
+            send: (_ch: string, payload: NativeGyroPayload) => { sent1.push(payload) },
+        }) as NativeGyroSubscriber
+        const sub2 = Object.assign(new EventEmitter(), {
+            isDestroyed: () => false,
+            send: (_ch: string, payload: NativeGyroPayload) => { sent2.push(payload) },
+        }) as NativeGyroSubscriber
+
+        bridge.subscribe(sub1)
+        bridge.subscribe(sub2)
+        expect(spawnFn).toHaveBeenCalledTimes(1)
+
+        fakeChild.stdout!.emit('data', 'READY|ROG Xbox Ally X\nS|12.0|')
+        fakeChild.stdout!.emit('data', '-34.0|5.0|0.0|-9.8|0.0|1\n')
+        expect(sent1).toHaveLength(2)
+        expect(sent2).toHaveLength(2)
+        expect(sent1[0]).toEqual({ type: 'ready', model: 'ROG Xbox Ally X' })
+        expect(sent1[1]).toMatchObject({ type: 'sample', gx: 12, gy: -34, gz: 5, hasAccel: true })
+
+        // Destroying sub1 keeps process alive for sub2
+        sub1.emit('destroyed')
+        expect(fakeChild.kill).not.toHaveBeenCalled()
+
+        // Unsubscribing last subscriber kills process
+        bridge.unsubscribe(sub2)
+        expect(fakeChild.kill).toHaveBeenCalledTimes(1)
+
+        // NO_SENSOR caches unavailable for 30 s
+        const fakeChild2 = Object.assign(new EventEmitter(), {
+            stdout: new EventEmitter(),
+            kill: jest.fn(() => true),
+        }) as unknown as SpawnLike & EventEmitter
+        spawnFn.mockReturnValueOnce(fakeChild2)
+        bridge.subscribe(sub2)
+        fakeChild2.stdout!.emit('data', 'NO_SENSOR\n')
+        bridge.unsubscribe(sub2)
+        expect(bridge.subscribe(sub2).supported).toBe(false)
+        expect(spawnFn).toHaveBeenCalledTimes(2)
+        nowMs += 31_000
+        bridge.subscribe(sub2)
+        expect(spawnFn).toHaveBeenCalledTimes(3)
+        bridge.dispose()
+        // Cleanly clear all refs in mock test
+        fakeChild.stdout?.removeAllListeners()
+        fakeChild.removeAllListeners()
+        fakeChild2.stdout?.removeAllListeners()
+        fakeChild2.removeAllListeners()
+        sub1.removeAllListeners()
+        sub2.removeAllListeners()
+        sub0.removeAllListeners()
+    })
+
+    test('v1.4.3: GyroInputService prioritizes winrt_native, keeps generic_sensor active, and zeroes frozen devicemotion buffers', async () => {
+        const origWindowDesc = Object.getOwnPropertyDescriptor(global, 'window')
+        const origNavDesc = Object.getOwnPropertyDescriptor(global, 'navigator')
         const listeners: Record<string, (e?: any) => void> = {}
+        let nativeListener: ((payload: NativeGyroPayload) => void) | null = null
+        let stopNativeCalled = false
         let gyroStopped = false
         let accelStopped = false
         let gyroReading: (() => void) | null = null
         let accelReading: (() => void) | null = null
+        let fakeNow = 1000
+        jest.spyOn(performance, 'now').mockImplementation(() => fakeNow)
 
         class MockGyroscope {
             x = 0
@@ -265,34 +483,92 @@ describe('Gyroscope protocol, WebHID security, processor, and driver integration
             stop() { accelStopped = true }
         }
 
-        Object.defineProperty(global, 'navigator', { configurable: true, value: {} })
-        Object.defineProperty(global, 'window', {
-            configurable: true,
-            value: {
-                screen: { orientation: { angle: 0 } },
-                Gyroscope: MockGyroscope,
-                Accelerometer: MockAccelerometer,
-                DeviceMotionEvent: function DeviceMotionEvent() {},
-                addEventListener: (ev: string, fn: (e?: any) => void) => { listeners[ev] = fn },
-                removeEventListener: jest.fn(),
-            },
-        })
-
         const service = new GyroInputService()
-        service.start()
-        accelReading?.()
-        gyroReading?.()
-        listeners.devicemotion?.({ rotationRate: { alpha: 80, beta: 0, gamma: 0 } })
+        const dmService = new GyroInputService()
+        try {
+            Object.defineProperty(global, 'navigator', { configurable: true, value: {} })
+            Object.defineProperty(global, 'window', {
+                configurable: true,
+                value: {
+                    screen: { orientation: { angle: 0 } },
+                    Gyroscope: MockGyroscope,
+                    Accelerometer: MockAccelerometer,
+                    DeviceMotionEvent: function DeviceMotionEvent() {},
+                    addEventListener: (ev: string, fn: (e?: any) => void) => { listeners[ev] = fn },
+                    removeEventListener: jest.fn(),
+                    XenonStream: {
+                        startNativeGyro: () => Promise.resolve({ supported: true, active: true, model: 'RC73XA' }),
+                        stopNativeGyro: () => { stopNativeCalled = true; return Promise.resolve(true) },
+                        onNativeGyro: (fn: (payload: NativeGyroPayload) => void) => {
+                            nativeListener = fn
+                            return () => { nativeListener = null }
+                        },
+                    },
+                },
+            })
 
-        const consumed = service.consumeSample([], performance.now())
-        expect(consumed?.source).toBe('generic_sensor')
-        expect(consumed?.sample.yawDegPerSec).toBeCloseTo(57.2958, 1)
-        expect(consumed?.sample.gravity?.y).toBeCloseTo(9.8, 1)
+            service.start()
 
-        service.stop()
-        expect(gyroStopped).toBe(true)
-        expect(accelStopped).toBe(true)
-        Object.defineProperty(global, 'window', { configurable: true, value: origWindow })
-        Object.defineProperty(global, 'navigator', { configurable: true, value: origNavigator })
+            // 1) WinRT native wins over generic_sensor, pose, and devicemotion
+            accelReading?.()
+            gyroReading?.()
+            listeners.devicemotion?.({ rotationRate: { alpha: 80, beta: 0, gamma: 0 } })
+            nativeListener?.({ type: 'ready', model: 'RC73XA' })
+            nativeListener?.({ type: 'sample', gx: 10, gy: -30, gz: 5, ax: 0, ay: -9.8, az: 0, hasAccel: true, ts: fakeNow })
+
+            const padWithPose: any = { connected: true, pose: { angularVelocity: [1, 1, 1] } }
+            const winRtConsumed = service.consumeSample([padWithPose], fakeNow)
+            expect(winRtConsumed?.source).toBe('winrt_native')
+            expect(winRtConsumed?.sample.yawDegPerSec).toBeCloseTo(30, 1)
+            expect(service.getStatus().deviceName).toContain('RC73XA')
+
+            // 2) After winrt goes idle (>250 ms), generic_sensor stays active instead of flickering to devicemotion
+            fakeNow += 300
+            gyroReading?.()
+            listeners.devicemotion?.({ rotationRate: { alpha: 80, beta: 0, gamma: 0 } })
+            expect(service.consumeSample([], fakeNow)?.source).toBe('generic_sensor')
+
+            fakeNow += 500 // paused ON_CHANGE (>450 ms) -> still generic_sensor, velocity zeroed
+            const pausedGeneric = service.consumeSample([], fakeNow)
+            expect(pausedGeneric?.source).toBe('generic_sensor')
+            expect(pausedGeneric?.sample.yawDegPerSec).toBe(0)
+
+            service.stop()
+            expect(gyroStopped).toBe(true)
+            expect(accelStopped).toBe(true)
+            expect(stopNativeCalled).toBe(true)
+
+            // 3) DeviceMotion frozen shared-memory buffer detector zeroes stuck 35.7 deg/s after 450 ms
+            delete (global as any).window.Gyroscope
+            delete (global as any).window.Accelerometer
+            delete (global as any).window.XenonStream
+            fakeNow = 5000
+            dmService.start()
+            listeners.devicemotion?.({
+                rotationRate: { alpha: -0.8, beta: -35.7, gamma: -29.0 },
+                accelerationIncludingGravity: { x: 0, y: 9.8, z: 0 },
+            })
+            expect(dmService.consumeSample([], fakeNow)?.sample.yawDegPerSec).toBeCloseTo(35.7, 1)
+
+            fakeNow += 500
+            listeners.devicemotion?.({
+                rotationRate: { alpha: -0.8, beta: -35.7, gamma: -29.0 },
+                accelerationIncludingGravity: { x: 0, y: 9.8, z: 0 },
+            })
+            const unfrozen = dmService.consumeSample([], fakeNow)
+            expect(unfrozen?.source).toBe('devicemotion')
+            expect(unfrozen?.sample.yawDegPerSec).toBe(0)
+            expect(unfrozen?.sample.pitchDegPerSec).toBe(0)
+            expect(unfrozen?.sample.rollDegPerSec).toBe(0)
+            expect(unfrozen?.sample.gravity?.y).toBeCloseTo(9.8, 1)
+        } finally {
+            service.stop()
+            dmService.stop()
+            await Promise.resolve()
+            if (origWindowDesc) Object.defineProperty(global, 'window', origWindowDesc)
+            else delete (global as any).window
+            if (origNavDesc) Object.defineProperty(global, 'navigator', origNavDesc)
+            else delete (global as any).navigator
+        }
     })
 })

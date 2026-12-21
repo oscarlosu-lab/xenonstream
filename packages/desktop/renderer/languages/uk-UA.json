@@ -156,7 +156,7 @@
                 "oskModeSteam": "Лише клавіатура Steam",
                 "oskModeOff": "Вимкнено",
                 "gyroYawAxisLabel": "Горизонтальна вісь повороту",
-                "gyroYawAxisAuto": "Авто (Player Space — рекомендовано)",
+                "gyroYawAxisAuto": "Авто (розумна комбінація — рекомендовано)",
                 "gyroYawAxisYaw": "Рискання / Yaw (поворот пласко)",
                 "gyroYawAxisRoll": "Крен / Roll (нахил як кермо)",
                 "gyroYawAxisCombined": "Комбіновано (Yaw + Roll)",
@@ -167,7 +167,12 @@
                 "gyroSourceGenericSensor": "Загальний датчик",
                 "gyroSourceGamepadPose": "Поза геймпада",
                 "gyroSourceDeviceMotion": "DeviceMotion",
-                "gyroSourceNone": "Немає сигналу"
+                "gyroSourceNone": "Немає сигналу",
+                "gyroYawAxisPlayerSpace": "Простір гравця (гравітація)",
+                "gyroAntiDeadzoneLabel": "Анти-мертва зона правого стіка",
+                "gyroSourceWinrtNative": "Windows (нативно)",
+                "gyroCalibratedToast": "Калібрування збережено",
+                "gyroResetCalibrationBtn": "Скинути калібрування"
             },
             "streaming": {
                 "pageTitle": "Налаштування: Трансляція",

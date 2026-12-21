@@ -156,7 +156,7 @@
                 "oskModeSteam": "لوحة مفاتيح Steam فقط",
                 "oskModeOff": "إيقاف",
                 "gyroYawAxisLabel": "محور الدوران الأفقي",
-                "gyroYawAxisAuto": "تلقائي (وضع اللاعب — موصى به)",
+                "gyroYawAxisAuto": "تلقائي (دمج ذكي — موصى به)",
                 "gyroYawAxisYaw": "انعراج Yaw (تدوير مسطح)",
                 "gyroYawAxisRoll": "إمالة Roll (كمقود القيادة)",
                 "gyroYawAxisCombined": "مدمج (Yaw + Roll)",
@@ -167,7 +167,12 @@
                 "gyroSourceGenericSensor": "مستشعر عام",
                 "gyroSourceGamepadPose": "وضعية وحدة التحكم",
                 "gyroSourceDeviceMotion": "DeviceMotion",
-                "gyroSourceNone": "لا توجد إشارة"
+                "gyroSourceNone": "لا توجد إشارة",
+                "gyroYawAxisPlayerSpace": "فضاء اللاعب (الجاذبية)",
+                "gyroAntiDeadzoneLabel": "مضاد المنطقة الميتة للعصا اليمنى",
+                "gyroSourceWinrtNative": "Windows أصلي",
+                "gyroCalibratedToast": "تم حفظ المعايرة",
+                "gyroResetCalibrationBtn": "إعادة تعيين المعايرة"
             },
             "streaming": {
                 "pageTitle": "الإعدادات: البث",

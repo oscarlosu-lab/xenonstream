@@ -156,7 +156,7 @@
                 "oskModeSteam": "केवल Steam कीबोर्ड",
                 "oskModeOff": "बंद",
                 "gyroYawAxisLabel": "क्षैतिज मोड़ अक्ष",
-                "gyroYawAxisAuto": "ऑटो (प्लेयर स्पेस — अनुशंसित)",
+                "gyroYawAxisAuto": "ऑटो (स्मार्ट संयुक्त — अनुशंसित)",
                 "gyroYawAxisYaw": "यॉ (सपाट घुमाएँ)",
                 "gyroYawAxisRoll": "रोल (स्टीयरिंग जैसा झुकाएँ)",
                 "gyroYawAxisCombined": "संयुक्त (Yaw + Roll)",
@@ -167,7 +167,12 @@
                 "gyroSourceGenericSensor": "जेनेरिक सेंसर",
                 "gyroSourceGamepadPose": "गेमपैड पोज़",
                 "gyroSourceDeviceMotion": "DeviceMotion",
-                "gyroSourceNone": "कोई सिग्नल नहीं"
+                "gyroSourceNone": "कोई सिग्नल नहीं",
+                "gyroYawAxisPlayerSpace": "प्लेयर स्पेस (गुरुत्वाकर्षण)",
+                "gyroAntiDeadzoneLabel": "राइट स्टिक एंटी-डेडज़ोन",
+                "gyroSourceWinrtNative": "Windows नेटिव",
+                "gyroCalibratedToast": "कैलिब्रेशन सहेजा गया",
+                "gyroResetCalibrationBtn": "कैलिब्रेशन रीसेट करें"
             },
             "streaming": {
                 "pageTitle": "सेटिंग्स: स्ट्रीमिंग",

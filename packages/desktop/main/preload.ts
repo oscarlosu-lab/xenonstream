@@ -1,6 +1,7 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import pkg from '../package.json'
 import type { DeviceLogin } from '../device-login'
+import type { NativeGyroPayload, WinSensorBridgeStatus } from './helpers/winSensorBridge'
 
 // Sequential ids: replies are matched by id, so they only need to be unique, not random
 let nextRequestId = 0
@@ -85,6 +86,26 @@ export const Preload = {
 
     isWebUI(){
         return false
+    },
+
+    startNativeGyro(): Promise<WinSensorBridgeStatus> {
+        return ipcRenderer.invoke('xenonstream:native-gyro-start')
+    },
+
+    stopNativeGyro(): Promise<boolean> {
+        return ipcRenderer.invoke('xenonstream:native-gyro-stop')
+    },
+
+    onNativeGyro(listener: (payload: NativeGyroPayload) => void): () => void {
+        const handler = (_event: unknown, payload: NativeGyroPayload) => {
+            if (payload) {
+                listener(payload)
+            }
+        }
+        ipcRenderer.on('xenonstream:native-gyro', handler)
+        return () => {
+            ipcRenderer.removeListener('xenonstream:native-gyro', handler)
+        }
     },
 }
 

@@ -235,7 +235,10 @@ export default class Application {
                 this.openMainWindow()
             }
         })
-        ElectronApp.on('before-quit', () => this._isQuitting = true)
+        ElectronApp.on('before-quit', () => {
+            this._isQuitting = true
+            this._ipc?.dispose()
+        })
     }
 
     _webApi:xboxWebApi

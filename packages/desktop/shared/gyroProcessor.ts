@@ -2,7 +2,13 @@ import type { GyroAngularVelocity } from './gyroProtocol'
 
 export type GyroMode = 'off' | 'right_stick' | 'mouse'
 export type GyroActivation = 'always' | 'left_trigger' | 'right_trigger' | 'left_or_right_trigger' | 'left_bumper'
-export type GyroYawAxis = 'auto' | 'yaw' | 'roll' | 'combined'
+export type GyroYawAxis = 'auto' | 'player_space' | 'yaw' | 'roll' | 'combined'
+
+export interface GyroBias {
+    biasYaw: number
+    biasPitch: number
+    biasRoll: number
+}
 
 export interface GyroConfig {
     mode: GyroMode
@@ -11,9 +17,13 @@ export interface GyroConfig {
     swapAxes: boolean
     sensitivity: number
     deadzone: number
+    antiDeadzone: number
     smoothing: number
     invertX: boolean
     invertY: boolean
+    biasYaw: number
+    biasPitch: number
+    biasRoll: number
 }
 
 export const DEFAULT_GYRO_CONFIG: GyroConfig = {
@@ -23,13 +33,17 @@ export const DEFAULT_GYRO_CONFIG: GyroConfig = {
     swapAxes: false,
     sensitivity: 100,
     deadzone: 2,
+    antiDeadzone: 12,
     smoothing: 20,
     invertX: false,
     invertY: false,
+    biasYaw: 0,
+    biasPitch: 0,
+    biasRoll: 0,
 }
 
 const VALID_MODES = new Set<string>(['off', 'right_stick', 'mouse'])
-const VALID_YAW_AXES = new Set<string>(['auto', 'yaw', 'roll', 'combined'])
+const VALID_YAW_AXES = new Set<string>(['auto', 'player_space', 'yaw', 'roll', 'combined'])
 const VALID_ACTIVATIONS = new Set<string>([
     'always',
     'left_trigger',
@@ -73,11 +87,25 @@ export function clampGyroDeadzone(value: unknown): number {
     return Math.max(0, Math.min(15, Math.round(value * 10) / 10))
 }
 
+export function clampGyroAntiDeadzone(value: unknown): number {
+    if (typeof value !== 'number' || !Number.isFinite(value)) {
+        return DEFAULT_GYRO_CONFIG.antiDeadzone
+    }
+    return Math.max(0, Math.min(35, Math.round(value)))
+}
+
 export function clampGyroSmoothing(value: unknown): number {
     if (typeof value !== 'number' || !Number.isFinite(value)) {
         return DEFAULT_GYRO_CONFIG.smoothing
     }
     return Math.max(0, Math.min(80, Math.round(value)))
+}
+
+export function clampGyroBias(value: unknown): number {
+    if (typeof value !== 'number' || !Number.isFinite(value)) {
+        return 0
+    }
+    return Math.max(-20, Math.min(20, Math.round(value * 100) / 100))
 }
 
 export function sanitizeGyroConfig(raw: Partial<Record<string, unknown>> | undefined): GyroConfig {
@@ -91,9 +119,13 @@ export function sanitizeGyroConfig(raw: Partial<Record<string, unknown>> | undef
         swapAxes: Boolean(raw.swapAxes ?? raw.input_gyro_swap_axes),
         sensitivity: clampGyroSensitivity(raw.sensitivity ?? raw.input_gyro_sensitivity),
         deadzone: clampGyroDeadzone(raw.deadzone ?? raw.input_gyro_deadzone),
+        antiDeadzone: clampGyroAntiDeadzone(raw.antiDeadzone ?? raw.input_gyro_anti_deadzone),
         smoothing: clampGyroSmoothing(raw.smoothing ?? raw.input_gyro_smoothing),
         invertX: Boolean(raw.invertX ?? raw.input_gyro_invert_x),
         invertY: Boolean(raw.invertY ?? raw.input_gyro_invert_y),
+        biasYaw: clampGyroBias(raw.biasYaw ?? raw.input_gyro_bias_yaw),
+        biasPitch: clampGyroBias(raw.biasPitch ?? raw.input_gyro_bias_pitch),
+        biasRoll: clampGyroBias(raw.biasRoll ?? raw.input_gyro_bias_roll),
     }
 }
 
@@ -106,13 +138,33 @@ export function resolveGyroAxes(
     if (yawAxis === 'roll') {
         rawYaw = sample.rollDegPerSec
     } else if (yawAxis === 'combined') {
-        rawYaw = sample.yawDegPerSec + sample.rollDegPerSec
+        rawYaw = sample.yawDegPerSec + sample.rollDegPerSec * 0.85
+    } else if (yawAxis === 'player_space') {
+        if (sample.gravity) {
+            const { y, z } = sample.gravity
+            if (Number.isFinite(y) && Number.isFinite(z)) {
+                const yzMag = Math.hypot(y, z)
+                if (yzMag >= 2.0) {
+                    const worldYaw = sample.yawDegPerSec * (y / yzMag) + sample.rollDegPerSec * (z / yzMag)
+                    const total = Math.hypot(sample.yawDegPerSec, sample.rollDegPerSec)
+                    rawYaw = Math.sign(worldYaw) * Math.min(Math.abs(worldYaw) * 1.41, total)
+                }
+            }
+        }
     } else if (yawAxis === 'auto' && sample.gravity) {
+        // Smart Handheld Combined: ensures BOTH flat horizontal panning (yaw) and steering-wheel tilting (roll)
+        // drive horizontal aim in every handheld posture, matching Armoury Crate SE's Combined Yaw & Roll feel.
         const { y, z } = sample.gravity
         if (Number.isFinite(y) && Number.isFinite(z)) {
             const yzMag = Math.hypot(y, z)
             if (yzMag >= 2.0) {
-                rawYaw = sample.yawDegPerSec * (y / yzMag) + sample.rollDegPerSec * (z / yzMag)
+                const signY = y < -4.5 ? -1 : 1
+                const signZ = z < -4.5 ? -1 : 1
+                const wy = signY * Math.max(0.75, Math.abs(y) / yzMag)
+                const wz = signZ * Math.max(0.75, Math.abs(z) / yzMag)
+                const combined = sample.yawDegPerSec * wy + sample.rollDegPerSec * wz
+                const cap = Math.hypot(sample.yawDegPerSec, sample.rollDegPerSec) * 1.25
+                rawYaw = Math.sign(combined) * Math.min(Math.abs(combined), cap)
             }
         }
     }
@@ -155,16 +207,53 @@ export interface GyroOutput {
 }
 
 const PIXELS_PER_DEG = 1.6
-const RIGHT_STICK_FULL_DEG_PER_SEC = 120
+const RIGHT_STICK_FULL_DEG_PER_SEC = 100
+const STILLNESS_MAX_ABS_DPS = 15
+const STILLNESS_MAX_SPREAD_DPS = 1.5
+const STILLNESS_WINDOW_MS = 1000
+const STILLNESS_MIN_SAMPLES = 15
+const AUTO_BIAS_CLAMP = 15
+
+interface StillnessWindow {
+    elapsedMs: number
+    count: number
+    minY: number
+    maxY: number
+    sumY: number
+    minP: number
+    maxP: number
+    sumP: number
+    minR: number
+    maxR: number
+    sumR: number
+}
+
+function emptyStillnessWindow(): StillnessWindow {
+    return {
+        elapsedMs: 0,
+        count: 0,
+        minY: Infinity,
+        maxY: -Infinity,
+        sumY: 0,
+        minP: Infinity,
+        maxP: -Infinity,
+        sumP: 0,
+        minR: Infinity,
+        maxR: -Infinity,
+        sumR: 0,
+    }
+}
 
 export class GyroProcessor {
     private smoothYaw = 0
     private smoothPitch = 0
     private remX = 0
     private remY = 0
-    private biasYaw = 0
-    private biasPitch = 0
-    private stationaryMs = 0
+    private autoBiasYaw = 0
+    private autoBiasPitch = 0
+    private autoBiasRoll = 0
+    private autoBiasLocked = false
+    private stillness: StillnessWindow = emptyStillnessWindow()
 
     reset(): void {
         this.smoothYaw = 0
@@ -173,10 +262,88 @@ export class GyroProcessor {
         this.remY = 0
     }
 
-    calibrate(sample: GyroAngularVelocity, config: GyroConfig = DEFAULT_GYRO_CONFIG): void {
-        const mapped = resolveGyroAxes(sample, config.yawAxis, config.swapAxes)
-        this.biasYaw = Math.max(-10, Math.min(10, mapped.yaw))
-        this.biasPitch = Math.max(-10, Math.min(10, mapped.pitch))
+    resetAutoBias(): void {
+        this.autoBiasYaw = 0
+        this.autoBiasPitch = 0
+        this.autoBiasRoll = 0
+        this.autoBiasLocked = false
+        this.stillness = emptyStillnessWindow()
+    }
+
+    getAutoBias(): GyroBias {
+        return {
+            biasYaw: this.autoBiasYaw,
+            biasPitch: this.autoBiasPitch,
+            biasRoll: this.autoBiasRoll,
+        }
+    }
+
+    calibrate(sample: GyroAngularVelocity): GyroBias {
+        this.resetAutoBias()
+        this.reset()
+        return {
+            biasYaw: clampGyroBias(sample.yawDegPerSec),
+            biasPitch: clampGyroBias(sample.pitchDegPerSec),
+            biasRoll: clampGyroBias(sample.rollDegPerSec),
+        }
+    }
+
+    private updateAutoBias(ry: number, rp: number, rr: number, dtSec: number): void {
+        if (
+            Math.abs(ry) > STILLNESS_MAX_ABS_DPS
+            || Math.abs(rp) > STILLNESS_MAX_ABS_DPS
+            || Math.abs(rr) > STILLNESS_MAX_ABS_DPS
+        ) {
+            this.stillness = emptyStillnessWindow()
+            return
+        }
+
+        const w = this.stillness
+        w.minY = Math.min(w.minY, ry)
+        w.maxY = Math.max(w.maxY, ry)
+        w.minP = Math.min(w.minP, rp)
+        w.maxP = Math.max(w.maxP, rp)
+        w.minR = Math.min(w.minR, rr)
+        w.maxR = Math.max(w.maxR, rr)
+
+        if (
+            (w.maxY - w.minY) > STILLNESS_MAX_SPREAD_DPS
+            || (w.maxP - w.minP) > STILLNESS_MAX_SPREAD_DPS
+            || (w.maxR - w.minR) > STILLNESS_MAX_SPREAD_DPS
+        ) {
+            this.stillness = {
+                elapsedMs: dtSec * 1000,
+                count: 1,
+                minY: ry,
+                maxY: ry,
+                sumY: ry,
+                minP: rp,
+                maxP: rp,
+                sumP: rp,
+                minR: rr,
+                maxR: rr,
+                sumR: rr,
+            }
+            return
+        }
+
+        w.sumY += ry
+        w.sumP += rp
+        w.sumR += rr
+        w.count += 1
+        w.elapsedMs += dtSec * 1000
+
+        if (w.elapsedMs >= STILLNESS_WINDOW_MS && w.count >= STILLNESS_MIN_SAMPLES) {
+            const meanY = w.sumY / w.count
+            const meanP = w.sumP / w.count
+            const meanR = w.sumR / w.count
+            const blend = this.autoBiasLocked ? 0.25 : 0.85
+            this.autoBiasYaw = Math.max(-AUTO_BIAS_CLAMP, Math.min(AUTO_BIAS_CLAMP, this.autoBiasYaw * (1 - blend) + meanY * blend))
+            this.autoBiasPitch = Math.max(-AUTO_BIAS_CLAMP, Math.min(AUTO_BIAS_CLAMP, this.autoBiasPitch * (1 - blend) + meanP * blend))
+            this.autoBiasRoll = Math.max(-AUTO_BIAS_CLAMP, Math.min(AUTO_BIAS_CLAMP, this.autoBiasRoll * (1 - blend) + meanR * blend))
+            this.autoBiasLocked = true
+            this.stillness = emptyStillnessWindow()
+        }
     }
 
     process(
@@ -186,27 +353,31 @@ export class GyroProcessor {
         active: boolean,
     ): GyroOutput {
         const clampedDt = Math.max(0.001, Math.min(0.1, Number.isFinite(dtSec) ? dtSec : 1 / 60))
-        const mapped = resolveGyroAxes(sample, config.yawAxis, config.swapAxes)
 
-        // Gentle stationary drift tracking
-        const rawMag = Math.hypot(mapped.yaw, mapped.pitch)
-        if (rawMag <= Math.max(config.deadzone, 2.5)) {
-            this.stationaryMs += clampedDt * 1000
-            if (this.stationaryMs >= 1500) {
-                this.biasYaw = Math.max(-5, Math.min(5, this.biasYaw * 0.98 + mapped.yaw * 0.02))
-                this.biasPitch = Math.max(-5, Math.min(5, this.biasPitch * 0.98 + mapped.pitch * 0.02))
-            }
-        } else {
-            this.stationaryMs = 0
-        }
+        // Subtract user-calibrated 3-axis bias BEFORE stillness tracking & axis resolution
+        // so switching yawAxis/swapAxes preserves calibration seamlessly.
+        const residualYaw = sample.yawDegPerSec - (config.biasYaw || 0)
+        const residualPitch = sample.pitchDegPerSec - (config.biasPitch || 0)
+        const residualRoll = sample.rollDegPerSec - (config.biasRoll || 0)
+
+        this.updateAutoBias(residualYaw, residualPitch, residualRoll, clampedDt)
 
         if (!active || config.mode === 'off') {
             this.reset()
             return { stickX: 0, stickY: 0, mouseX: 0, mouseY: 0 }
         }
 
-        let yaw = mapped.yaw - this.biasYaw
-        let pitch = mapped.pitch - this.biasPitch
+        const correctedSample: GyroAngularVelocity = {
+            yawDegPerSec: residualYaw - this.autoBiasYaw,
+            pitchDegPerSec: residualPitch - this.autoBiasPitch,
+            rollDegPerSec: residualRoll - this.autoBiasRoll,
+            gravity: sample.gravity,
+            rawDegPerSec: sample.rawDegPerSec,
+        }
+        const mapped = resolveGyroAxes(correctedSample, config.yawAxis, config.swapAxes)
+
+        let yaw = mapped.yaw
+        let pitch = mapped.pitch
 
         const mag = Math.hypot(yaw, pitch)
         if (mag <= config.deadzone || mag === 0) {
@@ -228,9 +399,22 @@ export class GyroProcessor {
         const sens = config.sensitivity / 100
 
         if (config.mode === 'right_stick') {
-            const stickX = Math.max(-1, Math.min(1, (this.smoothYaw * sens) / RIGHT_STICK_FULL_DEG_PER_SEC))
-            const stickY = Math.max(-1, Math.min(1, (this.smoothPitch * sens) / RIGHT_STICK_FULL_DEG_PER_SEC))
-            return { stickX, stickY, mouseX: 0, mouseY: 0 }
+            const nx = (this.smoothYaw * sens) / RIGHT_STICK_FULL_DEG_PER_SEC
+            const ny = (this.smoothPitch * sens) / RIGHT_STICK_FULL_DEG_PER_SEC
+            const outInputMag = Math.hypot(nx, ny)
+            if (outInputMag <= 0) {
+                return { stickX: 0, stickY: 0, mouseX: 0, mouseY: 0 }
+            }
+            const clampedMag = Math.min(1, outInputMag)
+            const anti = Math.max(0, Math.min(0.35, (config.antiDeadzone ?? 0) / 100))
+            const ramp = Math.min(1, clampedMag / 0.05)
+            const outMag = Math.min(1, clampedMag + anti * ramp * (1 - clampedMag))
+            return {
+                stickX: (nx / outInputMag) * outMag,
+                stickY: (ny / outInputMag) * outMag,
+                mouseX: 0,
+                mouseY: 0,
+            }
         }
 
         const exactX = this.smoothYaw * clampedDt * PIXELS_PER_DEG * sens * 10 + this.remX

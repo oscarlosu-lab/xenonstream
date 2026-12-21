@@ -87,6 +87,18 @@ export default {
             isWebUI(){
                 return true
             },
+
+            startNativeGyro(){
+                return Promise.resolve({ supported: false, active: false, model: '' })
+            },
+
+            stopNativeGyro(){
+                return Promise.resolve(false)
+            },
+
+            onNativeGyro(){
+                return () => {}
+            },
         }
     },
 }

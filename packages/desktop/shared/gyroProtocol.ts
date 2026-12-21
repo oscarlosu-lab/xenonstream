@@ -18,9 +18,11 @@ export interface GyroAngularVelocity {
     pitchDegPerSec: number
     rollDegPerSec: number
     gravity?: GyroGravityVector
+    rawDegPerSec?: { x: number; y: number; z: number }
 }
 
 const RAD_TO_DEG = 180 / Math.PI
+const neg = (v: number): number => (v === 0 ? 0 : -v)
 
 function sanitizeGravity(gravity?: GyroGravityVector): GyroGravityVector | undefined {
     if (!gravity) {
@@ -45,13 +47,15 @@ function normalizeScreenAngle(angleDeg: number): 0 | 90 | 180 | 270 {
 }
 
 function rotateXYForScreen(x: number, y: number, screenAngleDeg: number): [number, number] {
+    // Matches Chromium's SensorReadingRemapper::RemapSensorReadingXYZ:
+    // x' = x * cos(angle) - y * sin(angle), y' = x * sin(angle) + y * cos(angle)
     switch (normalizeScreenAngle(screenAngleDeg)) {
         case 90:
-            return [y, -x]
+            return [-y, x]
         case 180:
             return [-x, -y]
         case 270:
-            return [-y, x]
+            return [y, -x]
         default:
             return [x, y]
     }
@@ -66,11 +70,41 @@ export function convertScreenGyroReading(
     const rx = Number.isFinite(gxRadPerSec) ? gxRadPerSec : 0
     const ry = Number.isFinite(gyRadPerSec) ? gyRadPerSec : 0
     const rz = Number.isFinite(gzRadPerSec) ? gzRadPerSec : 0
+    const degX = rx * RAD_TO_DEG
+    const degY = ry * RAD_TO_DEG
+    const degZ = rz * RAD_TO_DEG
     return {
-        yawDegPerSec: -ry * RAD_TO_DEG,
-        pitchDegPerSec: -rx * RAD_TO_DEG,
-        rollDegPerSec: -rz * RAD_TO_DEG,
+        yawDegPerSec: neg(degY),
+        pitchDegPerSec: neg(degX),
+        rollDegPerSec: neg(degZ),
         gravity: sanitizeGravity(gravity),
+        rawDegPerSec: { x: degX, y: degY, z: degZ },
+    }
+}
+
+export function convertWinRtGyroReading(
+    gxDegPerSec: number,
+    gyDegPerSec: number,
+    gzDegPerSec: number,
+    screenAngleDeg = 0,
+    gravity?: GyroGravityVector,
+): GyroAngularVelocity {
+    const gx = Number.isFinite(gxDegPerSec) ? gxDegPerSec : 0
+    const gy = Number.isFinite(gyDegPerSec) ? gyDegPerSec : 0
+    const gz = Number.isFinite(gzDegPerSec) ? gzDegPerSec : 0
+    const [sx, sy] = rotateXYForScreen(gx, gy, screenAngleDeg)
+    const cleanGravity = sanitizeGravity(gravity)
+    let rotatedGravity: GyroGravityVector | undefined
+    if (cleanGravity) {
+        const [ax, ay] = rotateXYForScreen(cleanGravity.x, cleanGravity.y, screenAngleDeg)
+        rotatedGravity = { x: ax, y: ay, z: cleanGravity.z }
+    }
+    return {
+        yawDegPerSec: neg(sy),
+        pitchDegPerSec: neg(sx),
+        rollDegPerSec: neg(gz),
+        gravity: rotatedGravity,
+        rawDegPerSec: { x: gx, y: gy, z: gz },
     }
 }
 
@@ -96,10 +130,11 @@ export function convertDeviceMotionRotationRate(
         rotatedGravity = { x: gx, y: gy, z: cleanGravity.z }
     }
     return {
-        yawDegPerSec: -sy,
-        pitchDegPerSec: -sx,
-        rollDegPerSec: -rawZ,
+        yawDegPerSec: neg(sy),
+        pitchDegPerSec: neg(sx),
+        rollDegPerSec: neg(rawZ),
         gravity: rotatedGravity,
+        rawDegPerSec: { x: rawX, y: rawY, z: rawZ },
     }
 }
 

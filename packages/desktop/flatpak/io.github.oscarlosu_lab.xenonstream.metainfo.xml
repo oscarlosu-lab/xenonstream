@@ -26,6 +26,17 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="1.4.3" date="2026-12-21">
+      <description>
+        <ul>
+          <li>Added a native Windows WinRT sensor bridge polling Gyrometer and Accelerometer synchronously (~100 Hz) to eliminate Chromium/WinRT ReadingChanged stalls on Windows handhelds.</li>
+          <li>Added a frozen sensor buffer guard (zeroes readings stuck bit-identically for over 450 ms) and stopped Generic Sensor flicker back to DeviceMotion.</li>
+          <li>Upgraded Auto horizontal turn axis to Smart Handheld Combined (with explicit Player Space mode), added variance-based stillness auto-calibration, and persisted 3-axis manual bias with one-click Calibrate / Reset in Settings.</li>
+          <li>Added circular Right-Stick Anti-Deadzone (default 12%, 0–35%) for symmetric aiming, plus raw sensor diagnostics and a Windows Native source badge.</li>
+          <li>Restored trusted-origin permission allowlist for sensors, HID, pointer lock, fullscreen, media, clipboard, keyboard lock, and notifications while denying untrusted origins.</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.4.2" date="2026-12-21">
       <description>
         <ul>
