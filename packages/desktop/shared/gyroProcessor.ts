@@ -208,8 +208,9 @@ export interface GyroOutput {
 
 const PIXELS_PER_DEG = 1.6
 const RIGHT_STICK_FULL_DEG_PER_SEC = 100
-const STILLNESS_MAX_ABS_DPS = 15
-const STILLNESS_MAX_SPREAD_DPS = 1.5
+const STILLNESS_MAX_ABS_DPS = 6.5
+const STILLNESS_MAX_SPREAD_DPS = 0.65
+const STILLNESS_MAX_GRAVITY_SPREAD = 0.25
 const STILLNESS_WINDOW_MS = 1000
 const STILLNESS_MIN_SAMPLES = 15
 const AUTO_BIAS_CLAMP = 15
@@ -226,6 +227,12 @@ interface StillnessWindow {
     minR: number
     maxR: number
     sumR: number
+    minGx: number
+    maxGx: number
+    minGy: number
+    maxGy: number
+    minGz: number
+    maxGz: number
 }
 
 function emptyStillnessWindow(): StillnessWindow {
@@ -241,6 +248,12 @@ function emptyStillnessWindow(): StillnessWindow {
         minR: Infinity,
         maxR: -Infinity,
         sumR: 0,
+        minGx: Infinity,
+        maxGx: -Infinity,
+        minGy: Infinity,
+        maxGy: -Infinity,
+        minGz: Infinity,
+        maxGz: -Infinity,
     }
 }
 
@@ -288,7 +301,13 @@ export class GyroProcessor {
         }
     }
 
-    private updateAutoBias(ry: number, rp: number, rr: number, dtSec: number): void {
+    private updateAutoBias(
+        ry: number,
+        rp: number,
+        rr: number,
+        dtSec: number,
+        gravity?: { x: number; y: number; z: number },
+    ): void {
         if (
             Math.abs(ry) > STILLNESS_MAX_ABS_DPS
             || Math.abs(rp) > STILLNESS_MAX_ABS_DPS
@@ -306,8 +325,30 @@ export class GyroProcessor {
         w.minR = Math.min(w.minR, rr)
         w.maxR = Math.max(w.maxR, rr)
 
+        const hasGrav = Boolean(
+            gravity
+            && Number.isFinite(gravity.x)
+            && Number.isFinite(gravity.y)
+            && Number.isFinite(gravity.z),
+        )
+        if (hasGrav && gravity) {
+            w.minGx = Math.min(w.minGx, gravity.x)
+            w.maxGx = Math.max(w.maxGx, gravity.x)
+            w.minGy = Math.min(w.minGy, gravity.y)
+            w.maxGy = Math.max(w.maxGy, gravity.y)
+            w.minGz = Math.min(w.minGz, gravity.z)
+            w.maxGz = Math.max(w.maxGz, gravity.z)
+        }
+
+        const gravMoved = hasGrav && (
+            (w.maxGx - w.minGx) > STILLNESS_MAX_GRAVITY_SPREAD
+            || (w.maxGy - w.minGy) > STILLNESS_MAX_GRAVITY_SPREAD
+            || (w.maxGz - w.minGz) > STILLNESS_MAX_GRAVITY_SPREAD
+        )
+
         if (
-            (w.maxY - w.minY) > STILLNESS_MAX_SPREAD_DPS
+            gravMoved
+            || (w.maxY - w.minY) > STILLNESS_MAX_SPREAD_DPS
             || (w.maxP - w.minP) > STILLNESS_MAX_SPREAD_DPS
             || (w.maxR - w.minR) > STILLNESS_MAX_SPREAD_DPS
         ) {
@@ -323,6 +364,12 @@ export class GyroProcessor {
                 minR: rr,
                 maxR: rr,
                 sumR: rr,
+                minGx: hasGrav && gravity ? gravity.x : Infinity,
+                maxGx: hasGrav && gravity ? gravity.x : -Infinity,
+                minGy: hasGrav && gravity ? gravity.y : Infinity,
+                maxGy: hasGrav && gravity ? gravity.y : -Infinity,
+                minGz: hasGrav && gravity ? gravity.z : Infinity,
+                maxGz: hasGrav && gravity ? gravity.z : -Infinity,
             }
             return
         }
@@ -360,7 +407,19 @@ export class GyroProcessor {
         const residualPitch = sample.pitchDegPerSec - (config.biasPitch || 0)
         const residualRoll = sample.rollDegPerSec - (config.biasRoll || 0)
 
-        this.updateAutoBias(residualYaw, residualPitch, residualRoll, clampedDt)
+        const hasManualBias = (config.biasYaw !== 0 || config.biasPitch !== 0 || config.biasRoll !== 0)
+        const aimingWithTrigger = active && config.activation !== 'always'
+
+        if (hasManualBias) {
+            if (this.autoBiasYaw !== 0 || this.autoBiasPitch !== 0 || this.autoBiasRoll !== 0 || this.autoBiasLocked) {
+                this.resetAutoBias()
+            }
+        } else if (aimingWithTrigger) {
+            // Never learn drift bias while the player is actively holding the aim trigger
+            this.stillness = emptyStillnessWindow()
+        } else {
+            this.updateAutoBias(residualYaw, residualPitch, residualRoll, clampedDt, sample.gravity)
+        }
 
         if (!active || config.mode === 'off') {
             this.reset()

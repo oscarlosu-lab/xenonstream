@@ -72,6 +72,9 @@ export default class CompactGamepadDriver extends GamepadDriver {
     _gyroConfig: GyroConfig = { ...DEFAULT_GYRO_CONFIG }
     _gyroService: GyroInputService | null = null
     _gyroProcessor = new GyroProcessor()
+    _lastGyroStickX = 0
+    _lastGyroStickY = 0
+    _lastGyroOutputMs = 0
     _paused = false
     _sentNeutralWhilePaused = false
     _unpauseGuardUntil = 0
@@ -106,6 +109,9 @@ export default class CompactGamepadDriver extends GamepadDriver {
             this._gyroService?.stop()
             this._gyroService = null
             this._gyroProcessor.reset()
+            this._lastGyroStickX = 0
+            this._lastGyroStickY = 0
+            this._lastGyroOutputMs = 0
         } else if (this._running) {
             if (!this._gyroService) {
                 this._gyroService = new GyroInputService()
@@ -122,6 +128,9 @@ export default class CompactGamepadDriver extends GamepadDriver {
         if (paused) {
             this._sentNeutralWhilePaused = false
             this._gyroProcessor.reset()
+            this._lastGyroStickX = 0
+            this._lastGyroStickY = 0
+            this._lastGyroOutputMs = 0
         } else {
             this._unpauseGuardUntil = performance.now() + 180
         }
@@ -208,6 +217,9 @@ export default class CompactGamepadDriver extends GamepadDriver {
         this._gyroService?.stop()
         this._gyroService = null
         this._gyroProcessor.reset()
+        this._lastGyroStickX = 0
+        this._lastGyroStickY = 0
+        this._lastGyroOutputMs = 0
         super.stop()
         for(const index in this._vibrationIntervals){
             clearInterval(this._vibrationIntervals[index])
@@ -275,10 +287,13 @@ export default class CompactGamepadDriver extends GamepadDriver {
                 }
             }
             const consumed = this._gyroService.consumeSample(active, now)
+            const gyroActive = isGyroActiveForState(states[0], this._gyroConfig.activation)
             if (consumed) {
-                const gyroActive = isGyroActiveForState(states[0], this._gyroConfig.activation)
                 const out = this._gyroProcessor.process(consumed.sample, consumed.dtSec, this._gyroConfig, gyroActive)
                 if (this._gyroConfig.mode === 'right_stick') {
+                    this._lastGyroStickX = out.stickX
+                    this._lastGyroStickY = out.stickY
+                    this._lastGyroOutputMs = gyroActive ? now : 0
                     states[0].RightThumbXAxis = Math.max(-1, Math.min(1, (states[0].RightThumbXAxis || 0) + out.stickX))
                     states[0].RightThumbYAxis = Math.max(-1, Math.min(1, (states[0].RightThumbYAxis || 0) + out.stickY))
                 } else if (this._gyroConfig.mode === 'mouse' && (out.mouseX !== 0 || out.mouseY !== 0)) {
@@ -294,6 +309,20 @@ export default class CompactGamepadDriver extends GamepadDriver {
                         })
                     }
                 }
+            } else if (
+                this._gyroConfig.mode === 'right_stick'
+                && gyroActive
+                && this._lastGyroOutputMs > 0
+                && (now - this._lastGyroOutputMs) <= 120
+            ) {
+                // Hold the last processed stick vector briefly across single-tick polling gaps
+                // so 60 Hz xCloud packets never snap to 0 between lower-rate sensor samples.
+                states[0].RightThumbXAxis = Math.max(-1, Math.min(1, (states[0].RightThumbXAxis || 0) + this._lastGyroStickX))
+                states[0].RightThumbYAxis = Math.max(-1, Math.min(1, (states[0].RightThumbYAxis || 0) + this._lastGyroStickY))
+            } else if (!gyroActive || (now - this._lastGyroOutputMs) > 120) {
+                this._lastGyroStickX = 0
+                this._lastGyroStickY = 0
+                this._lastGyroOutputMs = 0
             }
         }
 

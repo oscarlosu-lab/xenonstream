@@ -359,6 +359,14 @@ describe('Gyroscope protocol, WebHID/permission security, WinRT bridge, processo
         expect(parseWinRtSensorLine('  ')).toBeNull()
         expect(parseWinRtSensorLine('NO_SENSOR')).toEqual({ type: 'unavailable', reason: 'no_sensor' })
         expect(parseWinRtSensorLine('READY|ROG Xbox Ally X RC73XA')).toEqual({ type: 'ready', model: 'ROG Xbox Ally X RC73XA' })
+        expect(parseWinRtSensorLine('READY|ROG Xbox Ally X RC73XA|MTA|8')).toEqual({
+            type: 'ready',
+            model: 'ROG Xbox Ally X RC73XA',
+            apartment: 'MTA',
+            minGyroMs: 8,
+        })
+        expect(parseWinRtSensorLine('D|98|1|0|')).toEqual({ type: 'diag', hz: 98, rebinds: 1, nullCount: 0 })
+        expect(parseWinRtSensorLine('D|0|2|15|COM error')).toEqual({ type: 'diag', hz: 0, rebinds: 2, nullCount: 15, lastErr: 'COM error' })
         expect(parseWinRtSensorLine('S|10.5|-20.25|3.0|-0.1|-9.8|0.2|1', 1234)).toEqual({
             type: 'sample',
             gx: 10.5,
@@ -386,7 +394,8 @@ describe('Gyroscope protocol, WebHID/permission security, WinRT bridge, processo
             kill: jest.fn(() => true),
         }) as unknown as SpawnLike & EventEmitter
         let nowMs = 1000
-        const spawnFn = jest.fn((_cmd, _args, opts) => {
+        const spawnFn = jest.fn((_cmd, args, opts) => {
+            expect(args).toContain('-MTA')
             expect(opts.shell).toBeUndefined()
             expect(opts.windowsHide).toBe(true)
             return fakeChild
@@ -422,6 +431,50 @@ describe('Gyroscope protocol, WebHID/permission security, WinRT bridge, processo
         bridge.unsubscribe(sub2)
         expect(fakeChild.kill).toHaveBeenCalledTimes(1)
 
+        // Per-WebContents ref-counting: subscribing same subscriber twice requires two unsubscribes
+        const fakeChildRef = Object.assign(new EventEmitter(), {
+            stdout: new EventEmitter(),
+            kill: jest.fn(() => true),
+        }) as unknown as SpawnLike & EventEmitter
+        spawnFn.mockReturnValueOnce(fakeChildRef)
+        bridge.subscribe(sub2)
+        bridge.subscribe(sub2)
+        expect(spawnFn).toHaveBeenCalledTimes(2)
+        bridge.unsubscribe(sub2)
+        expect(fakeChildRef.kill).not.toHaveBeenCalled()
+        bridge.unsubscribe(sub2)
+        expect(fakeChildRef.kill).toHaveBeenCalledTimes(1)
+
+        // Unexpected exit while subscribed schedules auto-restart
+        jest.useFakeTimers()
+        const fakeChildCrash = Object.assign(new EventEmitter(), {
+            stdout: new EventEmitter(),
+            kill: jest.fn(() => true),
+        }) as unknown as SpawnLike & EventEmitter
+        const fakeChildRestart = Object.assign(new EventEmitter(), {
+            stdout: new EventEmitter(),
+            kill: jest.fn(() => true),
+        }) as unknown as SpawnLike & EventEmitter
+        try {
+            spawnFn.mockReturnValueOnce(fakeChildCrash)
+            spawnFn.mockReturnValueOnce(fakeChildRestart)
+            bridge.subscribe(sub2)
+            expect(spawnFn).toHaveBeenCalledTimes(3)
+            fakeChildCrash.emit('exit', 1)
+            jest.advanceTimersByTime(1600)
+            expect(spawnFn).toHaveBeenCalledTimes(4)
+            bridge.unsubscribe(sub2)
+            expect(fakeChildRestart.kill).toHaveBeenCalledTimes(1)
+        } finally {
+            jest.useRealTimers()
+            fakeChildRef.stdout?.removeAllListeners()
+            fakeChildRef.removeAllListeners()
+            fakeChildCrash.stdout?.removeAllListeners()
+            fakeChildCrash.removeAllListeners()
+            fakeChildRestart.stdout?.removeAllListeners()
+            fakeChildRestart.removeAllListeners()
+        }
+
         // NO_SENSOR caches unavailable for 30 s
         const fakeChild2 = Object.assign(new EventEmitter(), {
             stdout: new EventEmitter(),
@@ -432,10 +485,10 @@ describe('Gyroscope protocol, WebHID/permission security, WinRT bridge, processo
         fakeChild2.stdout!.emit('data', 'NO_SENSOR\n')
         bridge.unsubscribe(sub2)
         expect(bridge.subscribe(sub2).supported).toBe(false)
-        expect(spawnFn).toHaveBeenCalledTimes(2)
+        expect(spawnFn).toHaveBeenCalledTimes(5)
         nowMs += 31_000
         bridge.subscribe(sub2)
-        expect(spawnFn).toHaveBeenCalledTimes(3)
+        expect(spawnFn).toHaveBeenCalledTimes(6)
         bridge.dispose()
         // Cleanly clear all refs in mock test
         fakeChild.stdout?.removeAllListeners()
@@ -509,10 +562,10 @@ describe('Gyroscope protocol, WebHID/permission security, WinRT bridge, processo
 
             service.start()
 
-            // 1) WinRT native wins over generic_sensor, pose, and devicemotion
-            accelReading?.()
-            gyroReading?.()
-            listeners.devicemotion?.({ rotationRate: { alpha: 80, beta: 0, gamma: 0 } })
+            // 1) Exclusive WinRT ownership: browser sensors are NOT started while native WinRT is active
+            expect(gyroReading).toBeNull()
+            expect(accelReading).toBeNull()
+            expect(listeners.devicemotion).toBeUndefined()
             nativeListener?.({ type: 'ready', model: 'RC73XA' })
             nativeListener?.({ type: 'sample', gx: 10, gy: -30, gz: 5, ax: 0, ay: -9.8, az: 0, hasAccel: true, ts: fakeNow })
 
@@ -521,12 +574,21 @@ describe('Gyroscope protocol, WebHID/permission security, WinRT bridge, processo
             expect(winRtConsumed?.source).toBe('winrt_native')
             expect(winRtConsumed?.sample.yawDegPerSec).toBeCloseTo(30, 1)
             expect(service.getStatus().deviceName).toContain('RC73XA')
+            expect(gyroReading).toBeNull()
 
-            // 2) After winrt goes idle (>250 ms), generic_sensor stays active instead of flickering to devicemotion
+            // 2) While winrt is within its 1000 ms priority window (e.g. 300 ms gap), never flicker or open browser sensors
             fakeNow += 300
+            expect(service.consumeSample([], fakeNow)).toBeNull()
+            expect(gyroReading).toBeNull()
+
+            // After winrt goes idle (>1000 ms), browser sensors lazily start and generic_sensor stays active
+            fakeNow += 800
+            expect(service.consumeSample([], fakeNow)).toBeNull()
+            expect(gyroReading).not.toBeNull()
             gyroReading?.()
             listeners.devicemotion?.({ rotationRate: { alpha: 80, beta: 0, gamma: 0 } })
             expect(service.consumeSample([], fakeNow)?.source).toBe('generic_sensor')
+            expect(service.getStatus().hz).toBeGreaterThanOrEqual(1)
 
             fakeNow += 500 // paused ON_CHANGE (>450 ms) -> still generic_sensor, velocity zeroed
             const pausedGeneric = service.consumeSample([], fakeNow)
@@ -565,6 +627,141 @@ describe('Gyroscope protocol, WebHID/permission security, WinRT bridge, processo
             service.stop()
             dmService.stop()
             await Promise.resolve()
+            if (origWindowDesc) Object.defineProperty(global, 'window', origWindowDesc)
+            else delete (global as any).window
+            if (origNavDesc) Object.defineProperty(global, 'navigator', origNavDesc)
+            else delete (global as any).navigator
+        }
+    })
+
+    test('v1.4.4: GyroProcessor protects autoBias during active aiming, slow pans, gravity shifts, and manual bias', () => {
+        // 1) Holding left_trigger during a steady 4 deg/s aiming turn never corrupts autoBias
+        const procTrigger = new GyroProcessor()
+        const triggerCfg = sanitizeGyroConfig({
+            mode: 'right_stick',
+            activation: 'left_trigger',
+            deadzone: 0,
+            antiDeadzone: 0,
+            smoothing: 0,
+        })
+        for (let i = 0; i < 150; i++) {
+            procTrigger.process({ yawDegPerSec: 4.0, pitchDegPerSec: 0, rollDegPerSec: 0 }, 1 / 60, triggerCfg, true)
+        }
+        expect(procTrigger.getAutoBias().biasYaw).toBe(0)
+
+        // 2) Steady 9 deg/s pan in always mode exceeds STILLNESS_MAX_ABS_DPS (6.5) -> never absorbed
+        const procPan = new GyroProcessor()
+        const alwaysCfg = sanitizeGyroConfig({
+            mode: 'right_stick',
+            activation: 'always',
+            deadzone: 0,
+            antiDeadzone: 0,
+            smoothing: 0,
+        })
+        for (let i = 0; i < 150; i++) {
+            procPan.process({ yawDegPerSec: 9.0, pitchDegPerSec: 0, rollDegPerSec: 0 }, 1 / 60, alwaysCfg, true)
+        }
+        expect(procPan.getAutoBias().biasYaw).toBe(0)
+
+        // 3) Steady 3 deg/s drift while tilting gravity (gy shifting by 0.5 m/s^2) -> never absorbed
+        const procGrav = new GyroProcessor()
+        for (let i = 0; i < 150; i++) {
+            const gy = i % 2 === 0 ? 6.5 : 7.0
+            procGrav.process(
+                { yawDegPerSec: 0, pitchDegPerSec: 3.0, rollDegPerSec: 0, gravity: { x: 0, y: gy, z: 6.9 } },
+                1 / 60,
+                alwaysCfg,
+                true,
+            )
+        }
+        expect(procGrav.getAutoBias().biasPitch).toBe(0)
+
+        // 4) Persisted manual bias keeps autoBias frozen at 0
+        const procManual = new GyroProcessor()
+        const manualCfg = sanitizeGyroConfig({
+            mode: 'right_stick',
+            activation: 'always',
+            deadzone: 0,
+            antiDeadzone: 0,
+            smoothing: 0,
+            biasPitch: -3.1,
+        })
+        for (let i = 0; i < 150; i++) {
+            procManual.process({ yawDegPerSec: 0.5, pitchDegPerSec: -3.1, rollDegPerSec: 0.2 }, 1 / 60, manualCfg, true)
+        }
+        expect(procManual.getAutoBias()).toEqual({ biasYaw: 0, biasPitch: 0, biasRoll: 0 })
+    })
+
+    test('v1.4.4: CompactGamepadDriver holds right_stick gyro briefly across single-tick polling gaps and clears when stale or inactive', () => {
+        const origWindowDesc = Object.getOwnPropertyDescriptor(global, 'window')
+        const origNavDesc = Object.getOwnPropertyDescriptor(global, 'navigator')
+        let fakeNow = 1000
+        const perfSpy = jest.spyOn(performance, 'now').mockImplementation(() => fakeNow)
+        const fakeButtons = (lt: number) =>
+            Array.from({ length: 17 }, (_, i) => ({ pressed: i === 6 && lt > 0, value: i === 6 ? lt : 0 }))
+
+        let ltVal = 1
+        const pad: any = {
+            id: 'ROG Xbox Ally X',
+            connected: true,
+            mapping: 'standard',
+            get buttons() { return fakeButtons(ltVal) },
+            axes: [0, 0, 0, 0],
+        }
+        let driver: CompactGamepadDriver | null = null
+        try {
+            Object.defineProperty(global, 'window', {
+                configurable: true,
+                value: { addEventListener: () => {}, removeEventListener: () => {} },
+            })
+            Object.defineProperty(global, 'navigator', {
+                configurable: true,
+                value: { getGamepads: () => [pad] },
+            })
+
+            driver = new CompactGamepadDriver({
+                gyroConfig: { mode: 'right_stick', activation: 'left_trigger', sensitivity: 100, deadzone: 0, antiDeadzone: 0, smoothing: 0 },
+            })
+            driver.setApplication({ getChannelProcessor: () => undefined } as any)
+            driver.start()
+
+            // Feed one sample through the driver's gyro service
+            const service = driver._gyroService!
+            const origConsume = service.consumeSample.bind(service)
+            let calls = 0
+            service.consumeSample = (pads, now) => {
+                calls += 1
+                if (calls === 1) {
+                    return { sample: { yawDegPerSec: 60, pitchDegPerSec: 0, rollDegPerSec: 0 }, dtSec: 1 / 60, source: 'winrt_native' }
+                }
+                return null
+            }
+
+            const s1 = driver.requestStates()
+            expect(s1[0].RightThumbXAxis).toBeCloseTo(0.6, 2)
+
+            // 16 ms later: single missed sample holds smoothly instead of snapping to 0
+            fakeNow += 16
+            const s2 = driver.requestStates()
+            expect(s2[0].RightThumbXAxis).toBeCloseTo(0.6, 2)
+
+            // >120 ms later: stale hold clears to 0
+            fakeNow += 150
+            const s3 = driver.requestStates()
+            expect(s3[0].RightThumbXAxis).toBe(0)
+
+            // Re-seed and verify releasing trigger clears immediately
+            calls = 0
+            driver.requestStates()
+            fakeNow += 16
+            ltVal = 0
+            const s4 = driver.requestStates()
+            expect(s4[0].RightThumbXAxis).toBe(0)
+
+            service.consumeSample = origConsume
+        } finally {
+            perfSpy.mockRestore()
+            driver?.stop()
             if (origWindowDesc) Object.defineProperty(global, 'window', origWindowDesc)
             else delete (global as any).window
             if (origNavDesc) Object.defineProperty(global, 'navigator', origNavDesc)

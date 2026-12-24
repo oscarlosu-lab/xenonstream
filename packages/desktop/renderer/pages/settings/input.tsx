@@ -70,6 +70,8 @@ function GyroLiveTester({ config, onSaveCalibration, onResetCalibration }: GyroL
         gy: number
         gz: number
         hasGravity: boolean
+        hz: number
+        rebinds: number
         dotX: number
         dotY: number
         active: boolean
@@ -86,6 +88,8 @@ function GyroLiveTester({ config, onSaveCalibration, onResetCalibration }: GyroL
         gy: 0,
         gz: 0,
         hasGravity: false,
+        hz: 0,
+        rebinds: 0,
         dotX: 0,
         dotY: 0,
         active: false,
@@ -140,13 +144,15 @@ function GyroLiveTester({ config, onSaveCalibration, onResetCalibration }: GyroL
                     gy: grav ? Math.round(grav.y * 10) / 10 : 0,
                     gz: grav ? Math.round(grav.z * 10) / 10 : 0,
                     hasGravity: Boolean(grav),
+                    hz: status.hz ?? 0,
+                    rebinds: status.rebinds ?? 0,
                     dotX: Math.max(-1, Math.min(1, out.stickX)),
                     dotY: Math.max(-1, Math.min(1, out.stickY)),
                     active: true,
                 })
             } else {
-                setReadout((prev) => (prev.active || prev.source !== status.source || prev.deviceName !== status.deviceName
-                    ? { ...prev, source: status.source, deviceName: status.deviceName, active: false }
+                setReadout((prev) => (prev.active || prev.source !== status.source || prev.deviceName !== status.deviceName || prev.hz !== (status.hz ?? 0)
+                    ? { ...prev, source: status.source, deviceName: status.deviceName, hz: status.hz ?? 0, rebinds: status.rebinds ?? 0, active: false }
                     : prev))
             }
         }, 50)
@@ -212,9 +218,11 @@ function GyroLiveTester({ config, onSaveCalibration, onResetCalibration }: GyroL
 
     const dotLeft = 48 + readout.dotX * 38
     const dotTop = 48 + readout.dotY * 38
+    const hzSuffix = readout.source !== 'none' && readout.hz > 0 ? ` · ${readout.hz} Hz` : ''
+    const rebindSuffix = readout.source === 'winrt_native' && readout.rebinds > 0 ? ` · ↻${readout.rebinds}` : ''
     const sourceBadgeText = readout.source === 'winrt_native' && readout.deviceName
-        ? `${sourceLabels.winrt_native} · ${readout.deviceName.replace(/^Windows Native\s*\(?|\)$/g, '')}`
-        : sourceLabels[readout.source]
+        ? `${sourceLabels.winrt_native} · ${readout.deviceName.replace(/^Windows Native\s*\(?|\)$/g, '')}${hzSuffix}${rebindSuffix}`
+        : `${sourceLabels[readout.source]}${hzSuffix}`
 
     return (
         <div

@@ -26,6 +26,16 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="1.4.4" date="2026-12-24">
+      <description>
+        <ul>
+          <li>Switched Windows WinRT native sensor polling to MTA mode with AboveNormal priority and a drift-free 10 ms Stopwatch pacer (~100 Hz instead of ~26 Hz STA jitter).</li>
+          <li>Added automatic sensor handle rebinding (null streak, wake jump, frozen Timestamp), a 3.5 s silence watchdog, backoff auto-restart, and per-window reference counting.</li>
+          <li>Prevented competing Chromium sensor clients while Windows Native owns the IMU, added live Hz and rebind diagnostics in Settings, and aligned fallback priority timing.</li>
+          <li>Added a 120 ms single-tick hold for smoother right-stick gyro output and protected auto-bias calibration during active aiming and manual calibration.</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.4.3" date="2026-12-21">
       <description>
         <ul>

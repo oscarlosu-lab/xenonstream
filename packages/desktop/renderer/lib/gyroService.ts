@@ -18,6 +18,8 @@ export interface GyroDeviceStatus {
     connected: boolean
     source: GyroSource
     deviceName: string
+    hz?: number
+    rebinds?: number
 }
 
 export interface ConsumedGyroSample {
@@ -28,11 +30,14 @@ export interface ConsumedGyroSample {
 
 const RAD_TO_DEG = 180 / Math.PI
 const SAMPLE_STALE_MS = 150
+const WINRT_SAMPLE_STALE_MS = 250
 const FROZEN_BUFFER_MS = 450
 const FROZEN_MIN_MAG_DPS = 1.5
 const HID_PRIORITY_MS = 250
-const WINRT_PRIORITY_MS = 250
+const WINRT_PRIORITY_MS = 1000
+const NATIVE_FALLBACK_MS = 1800
 const STATUS_STALE_MS = 2000
+const HZ_WINDOW_MS = 1000
 
 function getScreenOrientationAngle(): number {
     if (typeof window === 'undefined') {
@@ -158,7 +163,14 @@ export class GyroInputService {
     private hidDisconnectListener: ((event: any) => void) | null = null
     private deviceMotionListener: ((event: any) => void) | null = null
     private nativeGyroUnsub: (() => void) | null = null
+    private nativeFallbackTimer: ReturnType<typeof setTimeout> | null = null
+    private browserSensorsStarted = false
     private nativeDeviceModel = ''
+    private nativeDiagHz = 0
+    private nativeRebinds = 0
+    private winRtSampleTimes: number[] = []
+    private sensorSampleTimes: number[] = []
+    private motionSampleTimes: number[] = []
     private genericGyro: any = null
     private genericAccel: any = null
     private genericGyroListener: (() => void) | null = null
@@ -212,8 +224,23 @@ export class GyroInputService {
                 this.nativeGyroUnsub = window.XenonStream.onNativeGyro((payload) => {
                     if (!this.started || !payload) return
                     if (payload.type === 'ready') {
+                        this.clearNativeFallbackTimer()
+                        this.stopBrowserSensors()
                         this.nativeDeviceModel = payload.model || ''
+                    } else if (payload.type === 'unavailable') {
+                        this.clearNativeFallbackTimer()
+                        this.startBrowserSensors()
+                    } else if (payload.type === 'diag') {
+                        this.nativeDiagHz = payload.hz
+                        this.nativeRebinds = payload.rebinds
                     } else if (payload.type === 'sample') {
+                        this.clearNativeFallbackTimer()
+                        this.stopBrowserSensors()
+                        const nowMs = performance.now()
+                        this.winRtSampleTimes.push(nowMs)
+                        while (this.winRtSampleTimes.length > 0 && (nowMs - this.winRtSampleTimes[0]) > HZ_WINDOW_MS) {
+                            this.winRtSampleTimes.shift()
+                        }
                         const gravity: GyroGravityVector | undefined = payload.hasAccel
                             && Number.isFinite(payload.ax)
                             && Number.isFinite(payload.ay)
@@ -231,19 +258,52 @@ export class GyroInputService {
                                 getScreenOrientationAngle(),
                                 gravity,
                             ),
-                            timestampMs: performance.now(),
+                            timestampMs: nowMs,
                         }
                     }
                 })
+                this.nativeFallbackTimer = setTimeout(() => {
+                    this.nativeFallbackTimer = null
+                    if (this.started && !this.latestWinRtSample) {
+                        this.startBrowserSensors()
+                    }
+                }, NATIVE_FALLBACK_MS)
                 void window.XenonStream.startNativeGyro().then((status) => {
-                    if (this.started && status?.model) {
+                    if (!this.started) return
+                    if (status?.model) {
                         this.nativeDeviceModel = status.model
                     }
-                }).catch(() => {})
+                    if (status && status.supported === false) {
+                        this.clearNativeFallbackTimer()
+                        this.startBrowserSensors()
+                    }
+                }).catch(() => {
+                    if (this.started) {
+                        this.clearNativeFallbackTimer()
+                        this.startBrowserSensors()
+                    }
+                })
             } catch {
                 // Ignore native bridge errors and fall back to browser sensor APIs
+                this.startBrowserSensors()
             }
+        } else {
+            this.startBrowserSensors()
         }
+    }
+
+    private clearNativeFallbackTimer(): void {
+        if (this.nativeFallbackTimer !== null) {
+            clearTimeout(this.nativeFallbackTimer)
+            this.nativeFallbackTimer = null
+        }
+    }
+
+    private startBrowserSensors(): void {
+        if (this.browserSensorsStarted || !this.started) {
+            return
+        }
+        this.browserSensorsStarted = true
 
         if (typeof window !== 'undefined') {
             const win = window as unknown as {
@@ -278,6 +338,10 @@ export class GyroInputService {
                     const onGyroReading = () => {
                         const nowMs = performance.now()
                         this.genericGyroLastReadingMs = nowMs
+                        this.sensorSampleTimes.push(nowMs)
+                        while (this.sensorSampleTimes.length > 0 && (nowMs - this.sensorSampleTimes[0]) > HZ_WINDOW_MS) {
+                            this.sensorSampleTimes.shift()
+                        }
                         const sample = convertScreenGyroReading(gyro.x, gyro.y, gyro.z, this.latestGravity)
                         this.latestSensorSample = {
                             sample,
@@ -305,6 +369,10 @@ export class GyroInputService {
                 const beta = typeof rate.beta === 'number' && Number.isFinite(rate.beta) ? rate.beta : 0
                 const gamma = typeof rate.gamma === 'number' && Number.isFinite(rate.gamma) ? rate.gamma : 0
                 const nowMs = performance.now()
+                this.motionSampleTimes.push(nowMs)
+                while (this.motionSampleTimes.length > 0 && (nowMs - this.motionSampleTimes[0]) > HZ_WINDOW_MS) {
+                    this.motionSampleTimes.shift()
+                }
 
                 if (
                     !this.lastMotionRaw
@@ -344,6 +412,16 @@ export class GyroInputService {
             }
             window.addEventListener('devicemotion', this.deviceMotionListener)
         }
+    }
+
+    private stopBrowserSensors(): void {
+        if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function' && this.deviceMotionListener) {
+            window.removeEventListener('devicemotion', this.deviceMotionListener)
+        }
+        this.deviceMotionListener = null
+        this.stopGenericGyro()
+        this.stopGenericAccel()
+        this.browserSensorsStarted = false
     }
 
     private stopGenericGyro(): void {
@@ -394,6 +472,7 @@ export class GyroInputService {
         this.hidConnectListener = null
         this.hidDisconnectListener = null
 
+        this.clearNativeFallbackTimer()
         if (this.nativeGyroUnsub) {
             try {
                 this.nativeGyroUnsub()
@@ -410,12 +489,7 @@ export class GyroInputService {
             }
         }
 
-        if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function' && this.deviceMotionListener) {
-            window.removeEventListener('devicemotion', this.deviceMotionListener)
-        }
-        this.deviceMotionListener = null
-        this.stopGenericGyro()
-        this.stopGenericAccel()
+        this.stopBrowserSensors()
 
         const devices = this.openedDevices.slice()
         this.openedDevices = []
@@ -439,6 +513,11 @@ export class GyroInputService {
         this.lastMotionRaw = null
         this.genericGyroLastReadingMs = 0
         this.nativeDeviceModel = ''
+        this.nativeDiagHz = 0
+        this.nativeRebinds = 0
+        this.winRtSampleTimes = []
+        this.sensorSampleTimes = []
+        this.motionSampleTimes = []
         this.lastConsumedTimestampMs = 0
     }
 
@@ -521,7 +600,7 @@ export class GyroInputService {
 
         const hidIdle = !this.latestHidSample || (nowMs - this.latestHidSample.timestampMs) > HID_PRIORITY_MS
 
-        if (hidIdle && this.latestWinRtSample && (nowMs - this.latestWinRtSample.timestampMs) <= SAMPLE_STALE_MS) {
+        if (hidIdle && this.latestWinRtSample && (nowMs - this.latestWinRtSample.timestampMs) <= WINRT_SAMPLE_STALE_MS) {
             this.lastConsumedTimestampMs = nowMs
             return {
                 sample: this.latestWinRtSample.sample,
@@ -531,6 +610,11 @@ export class GyroInputService {
         }
 
         const winRtIdle = !this.latestWinRtSample || (nowMs - this.latestWinRtSample.timestampMs) > WINRT_PRIORITY_MS
+
+        if (hidIdle && winRtIdle && this.latestWinRtSample && !this.browserSensorsStarted && this.started) {
+            // Native WinRT stopped sending samples for >1 s: lazily spin up browser sensor fallback.
+            this.startBrowserSensors()
+        }
 
         if (hidIdle && winRtIdle) {
             for (let i = 0; i < gamepads.length; i++) {
@@ -625,7 +709,14 @@ export class GyroInputService {
                 deviceName: this.openedDevices[0].name,
             }
         }
-        if (this.latestWinRtSample && (nowMs - this.latestWinRtSample.timestampMs) <= STATUS_STALE_MS) {
+        const pruneHz = (times: number[]): number => {
+            while (times.length > 0 && (nowMs - times[0]) > HZ_WINDOW_MS) {
+                times.shift()
+            }
+            return times.length
+        }
+        if (this.latestWinRtSample && (nowMs - this.latestWinRtSample.timestampMs) <= WINRT_PRIORITY_MS) {
+            const measuredHz = pruneHz(this.winRtSampleTimes)
             return {
                 supported: true,
                 connected: true,
@@ -633,6 +724,8 @@ export class GyroInputService {
                 deviceName: this.nativeDeviceModel
                     ? `Windows Native (${this.nativeDeviceModel})`
                     : 'Windows Native (WinRT)',
+                hz: measuredHz > 0 ? measuredHz : this.nativeDiagHz,
+                rebinds: this.nativeRebinds,
             }
         }
         if (this.latestSensorSample && (nowMs - this.latestSensorSample.timestampMs) <= STATUS_STALE_MS) {
@@ -641,6 +734,7 @@ export class GyroInputService {
                 connected: true,
                 source: 'generic_sensor',
                 deviceName: 'Generic Sensor Gyroscope',
+                hz: pruneHz(this.sensorSampleTimes),
             }
         }
         if (this.latestMotionSample && (nowMs - this.latestMotionSample.timestampMs) <= STATUS_STALE_MS) {
@@ -649,6 +743,7 @@ export class GyroInputService {
                 connected: true,
                 source: 'devicemotion',
                 deviceName: 'DeviceMotion Gyroscope',
+                hz: pruneHz(this.motionSampleTimes),
             }
         }
         return {

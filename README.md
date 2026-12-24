@@ -5,18 +5,18 @@
 [![Release](https://img.shields.io/github/v/release/oscarlosu-lab/xenonstream?style=flat-square&color=107c10&label=Release)](https://github.com/oscarlosu-lab/xenonstream/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/oscarlosu-lab/xenonstream/total?style=flat-square&logo=github&color=4ade80&label=Downloads)](https://github.com/oscarlosu-lab/xenonstream/releases)
 [![Xbox Suite Downloads](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/oscarlosu-lab/oscarlosu-lab/main/badges/xbox-suite.json&style=flat-square&logo=github&label=Xbox%20Suite)](https://github.com/oscarlosu-lab/xenonstream/releases)
-[![Platforms](https://img.shields.io/badge/Platforms-Windows%20%7C%20Linux%20%7C%20Steam%20Deck%20%7C%20macOS-0078D6?style=flat-square&logo=xbox)](https://github.com/oscarlosu-lab/xenonstream/releases/latest)
+[![Platforms](https://img.shields.io/badge/Platforms-Windows%20%7C%20Linux%20%7C%20Steam%20Deck-0078D6?style=flat-square&logo=xbox)](https://github.com/oscarlosu-lab/xenonstream/releases/latest)
 [![Electron](https://img.shields.io/badge/Electron-45.7.0-47848F?style=flat-square&logo=electron)](packages/desktop/package.json)
 [![License](https://img.shields.io/github/license/oscarlosu-lab/xenonstream?style=flat-square)](LICENSE)
 [![Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20Project-FF5E5B?style=flat-square&logo=ko-fi&logoColor=white)](https://ko-fi.com/oscarlosu)
 
-**XenonStream** is an open-source, cross-platform **Xbox Cloud Gaming (xCloud)** and **Xbox Remote Play** desktop client for **Windows 10/11**, **Linux (X11 / Wayland / Flatpak / AppImage / DEB)**, **Steam Deck**, **macOS (Universal DMG)**, and Windows PC gaming handhelds (**ASUS ROG Ally**, **Lenovo Legion Go**, **MSI Claw**), built with TypeScript, Electron 45, and [`xbox-xcloud-player`](https://github.com/unknownskl/xbox-xcloud-player).
+**XenonStream** is an open-source, cross-platform **Xbox Cloud Gaming (xCloud)** and **Xbox Remote Play** desktop client for **Windows 10/11**, **Linux (X11 / Wayland / Flatpak / AppImage / DEB)**, **Steam Deck**, and Windows PC gaming handhelds (**ASUS ROG Ally**, **Lenovo Legion Go**, **MSI Claw**), built with TypeScript, Electron 45, and [`xbox-xcloud-player`](https://github.com/unknownskl/xbox-xcloud-player).
 
 _DISCLAIMER: XenonStream is not affiliated with Microsoft, Xbox, or Moonlight. All rights and trademarks belong to their respective owners._
 
 ---
 
-## Key Features (`v1.4.3`)
+## Key Features (`v1.4.4`)
 
 | Area | Capabilities |
 |---|---|
@@ -26,7 +26,7 @@ _DISCLAIMER: XenonStream is not affiliated with Microsoft, Xbox, or Moonlight. A
 | **Auth & Security** | Renderer **`sandbox: true`** + strict `http:`/`https:` IPC `openExternal` allowlist, **DPAPI / Keychain (`safeStorage`)** token encryption (`enc:v1:`), automatic **401 token refresh** + 20 s `xal-node` auth timeouts/retries, **Multi-Account** switcher, **Microsoft QR login**, isolated **Multi-Instance** profiles (`--profile=<name>`), **1-Click SHA-256 Verified Updater**, and hardened Express 5 Web UI (`127.0.0.1` default bind, rate-limiting, WS origin check). |
 | **Input & Co-op** | `CompactGamepadDriver` (standard pads prioritized first, hotplug, **0–100% vibration strength slider + Test button**, trigger-rumble fallback, clean loop stop), **configurable Gamepad System Menu shortcut** (default `LB + RB + Menu` hold `400 ms`) + unified in-UI/in-stream overlay, **auto-focused zero-dead-zone Game Pass gamepad navigation**, **cross-platform Gyroscope aiming** (Steam Deck / DualSense / Switch Pro / Windows handhelds via WebHID, **native Windows WinRT (~100 Hz) sensor polling**, Gamepad Pose, Generic Sensor & DeviceMotion with frozen-buffer guard, **Smart Combined Auto / Player Space**, X/Y swap, **Right-Stick Anti-Deadzone**, **variance auto-calibration & persisted 3-axis bias**, and **live calibration tester** → Right Stick or Mouse), opt-in **Local Co-op** (up to 4 pads), opt-in **Touch Overlay** (*Standard / Racing / Minimal*), **Custom Button Remapping**, M&K mutual exclusivity + sensitivity slider + `Esc` = Xbox Home / `Shift+Esc` = `Esc`, and standalone `Alt` suppression. |
 | **Streaming UX & Diagnostics** | **Obsidian Neon Emerald-Cyan UI**, **instant-collapse top bar chevron (`▲`/`▼`)**, live **`✨` Pipeline popover** (Upscaler + HDR + Frame Pacing + A/B Split), **draggable 36px green real-time FPS HUD** (`F9` toggle, `<fps>FPS`, `z-index: 100`, viewport-clamped), persisted stream volume, instant **PNG Screenshots** (`p` / camera button), **In-Game Text Entry & Dialogs** (`ShowVirtualKeyboard` / `ShowMessageDialog`), hide/show video toggle, on-demand `StreamDebug`, `stream-path.log` with 5 MB rotation, and **`chrome://gpu`** + **`chrome://webrtc-internals`**, **streaming profiles** (general or per cloud game), **cloud play time counter** with optional monthly limit, **region speed test & connection summary**, and a clear **notice with Try again** when a session drops. |
-| **Audio, Library & i18n** | Live **Audio Output (`setSinkId`) & Microphone** selector, Console **Power On/Off/Refresh** buttons, resilient xCloud library with isolated **`catalog-cache.json`** (~30 MB off `config.json`), **Game Pass** filter, **sticky category tabs, Playable toggle & accent- and punctuation-tolerant name search**, opt-in **Discord Rich Presence**, **16 languages** (incl. Arabic RTL & `EN ↔ System` quick toggle), **Electron `45.7.0`**, and **477 automated tests**. |
+| **Audio, Library & i18n** | Live **Audio Output (`setSinkId`) & Microphone** selector, Console **Power On/Off/Refresh** buttons, resilient xCloud library with isolated **`catalog-cache.json`** (~30 MB off `config.json`), **Game Pass** filter, **sticky category tabs, Playable toggle & accent- and punctuation-tolerant name search**, opt-in **Discord Rich Presence**, **16 languages** (incl. Arabic RTL & `EN ↔ System` quick toggle), **Electron `45.7.0`**, and **479 automated tests**. |
 
 See [CHANGELOG.md](CHANGELOG.md), [NOTICE](NOTICE), and [the project website](https://oscarlosu-lab.github.io/xenonstream/) for full details.
 
@@ -36,9 +36,9 @@ See [CHANGELOG.md](CHANGELOG.md), [NOTICE](NOTICE), and [the project website](ht
 
 Download the latest release from [GitHub Releases](https://github.com/oscarlosu-lab/xenonstream/releases/latest):
 
-- **Windows**: `XenonStream-Setup-1.4.3.exe` (NSIS installer) or `XenonStream-1.4.3-win.zip` (portable).
+- **Windows**: `XenonStream-Setup-1.4.4.exe` (NSIS installer) or `XenonStream-1.4.4-win.zip` (portable).
 - **Linux / Steam Deck**: `.AppImage`, `.deb`, or `.flatpak` (`io.github.oscarlosu_lab.xenonstream`).
-- **macOS**: Universal `.dmg` (Apple Silicon + Intel).
+- **macOS**: Builds paused starting with `v1.4.4` (last macOS Universal DMG: [`v1.4.3`](https://github.com/oscarlosu-lab/xenonstream/releases/tag/v1.4.3)).
 - **NVIDIA on Linux** (optional): video is decoded by the processor unless you install `nvidia-vaapi-driver` and start XenonStream with `--use-angle=gl-egl --enable-features=VaapiOnNvidiaGPUs`. *System menu → connection summary* says whether the graphics card can decode. If the picture fails, start it without them.
 - **Compile from source**: see [Local Development](#local-development).
 
