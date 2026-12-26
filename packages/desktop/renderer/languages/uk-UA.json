@@ -568,7 +568,8 @@
                     "remote": "Вибрано для Remote Play",
                     "default": "Пресет за замовчуванням"
                 }
-            }
+            },
+            "resolutionFallback1080": "Немає відеокадрів у 1440p — автоматичне перемикання на 1080p."
         },
         "updater": {
             "unableToCheckForUpdates": "Не вдалося перевірити наявність оновлень зараз. Спробуйте ще раз.",
@@ -845,6 +846,14 @@
             "gpuDecoding": "Декодування відео на відеокарті",
             "available": "Доступно",
             "unavailable": "Недоступно"
+        },
+        "steamShortcut": {
+            "addApp": "Додати XenonStream до Steam",
+            "addGame": "Додати до Steam",
+            "adding": "Додавання до Steam...",
+            "added": "Додано до Steam із зображеннями. Перезапустіть Steam, якщо ярлик не з'явився одразу.",
+            "failed": "Не вдалося додати ярлик до Steam.",
+            "hint": "Записує ярлик і зображення (poster / hero / logo / header) у Steam / Steam Deck."
         }
     }
 }

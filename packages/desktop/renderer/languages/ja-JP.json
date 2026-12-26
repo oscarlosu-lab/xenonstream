@@ -568,7 +568,8 @@
                     "remote": "Remote Play 用に選択",
                     "default": "既定のプリセット"
                 }
-            }
+            },
+            "resolutionFallback1080": "1440pで映像フレームが届きませんでした — 自動的に1080pへ切り替えました。"
         },
         "updater": {
             "unableToCheckForUpdates": "現在、更新プログラムを確認できません。もう一度お試しください。",
@@ -845,6 +846,14 @@
             "gpuDecoding": "グラフィックカードでの映像デコード",
             "available": "利用可能",
             "unavailable": "利用不可"
+        },
+        "steamShortcut": {
+            "addApp": "XenonStreamをSteamに追加",
+            "addGame": "Steamに追加",
+            "adding": "Steamに追加中...",
+            "added": "アートワーク付きでSteamに追加しました。表示されない場合はSteamを再起動してください。",
+            "failed": "Steamにショートカットを追加できませんでした。",
+            "hint": "Steam / Steam Deckにショートカットと画像（poster / hero / logo / header）を書き込みます。"
         }
     }
 }

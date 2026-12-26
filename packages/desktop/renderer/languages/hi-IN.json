@@ -568,7 +568,8 @@
                     "remote": "Remote Play के लिए चुना गया",
                     "default": "डिफ़ॉल्ट प्रीसेट"
                 }
-            }
+            },
+            "resolutionFallback1080": "1440p पर कोई वीडियो फ्रेम नहीं मिला — अपने-आप 1080p पर स्विच किया गया।"
         },
         "updater": {
             "unableToCheckForUpdates": "इस समय अपडेट की जाँच नहीं की जा सकी। पुनः प्रयास करें।",
@@ -845,6 +846,14 @@
             "gpuDecoding": "ग्राफ़िक्स कार्ड से वीडियो डिकोडिंग",
             "available": "उपलब्ध",
             "unavailable": "उपलब्ध नहीं"
+        },
+        "steamShortcut": {
+            "addApp": "XenonStream को Steam में जोड़ें",
+            "addGame": "Steam में जोड़ें",
+            "adding": "Steam में जोड़ा जा रहा है...",
+            "added": "आर्टवर्क के साथ Steam में जोड़ा गया। तुरंत न दिखे तो Steam पुनः प्रारंभ करें।",
+            "failed": "Steam में शॉर्टकट नहीं जोड़ा जा सका।",
+            "hint": "Steam / Steam Deck में शॉर्टकट और ग्रिड आर्टवर्क (poster / hero / logo / header) लिखता है।"
         }
     }
 }

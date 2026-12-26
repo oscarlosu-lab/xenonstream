@@ -21,7 +21,8 @@ import { applyEscapeAsHome, pressHomeButton } from '../../lib/escapekey'
 import { applyRemoteOfferErrorHandling, applySystemUiSupport, clearSystemUiOverlays, SYSTEM_UI_CAPABILITIES } from '../../lib/systemui'
 import { applyLowLatencyReceivers, filterIceCandidates, followConsolePicture, logIceList, logSelectedIcePath, logStreamPath, waitForIceToSend } from '../../lib/streamPath'
 import { beginLaunch, earlyIceAllowed, legacyLaunchEnabled, markLaunch, recordEarlyIceFailure, reportLaunch, setMainLaunchMarks, watchFirstVideoFrame } from '../../lib/launchTiming'
-import { configureStreamResolution } from '../../lib/streamresolution'
+import { configureStreamResolution, sendResolutionPreference } from '../../lib/streamresolution'
+import { ResolutionFallbackHandle, shouldArmResolutionFallback, startResolutionFallbackWatch } from '../../../shared/resolutionFallback'
 import { waitForPictureHeight } from '../../lib/pictureReady'
 import { waitsForChosenPicture } from '../../../shared/streamLaunch'
 import { CLARITY_SVG_FILTER_ID, getClaritySharpenKernel, getClarityVideoFilter } from '../../../lib/clarityBoost'
@@ -55,6 +56,18 @@ function Stream() {
     const stopStreamRef = React.useRef<Promise<unknown>>(Promise.resolve())
     const [recovering, setRecovering] = React.useState(false)
     const recoveryTimerRef = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+    const [fallbackResolution, setFallbackResolution] = React.useState<number | undefined>(undefined)
+    const [fallbackNotice, setFallbackNotice] = React.useState(false)
+    const fallbackTriggeredRef = React.useRef(false)
+    const activeResolution = fallbackResolution ?? settings.stream_resolution
+
+    React.useEffect(() => {
+        if (!fallbackNotice) {
+            return
+        }
+        const timer = setTimeout(() => setFallbackNotice(false), 8000)
+        return () => clearTimeout(timer)
+    }, [fallbackNotice])
 
     React.useEffect(() => {
         // Lets the app turn pad navigation on for the dialog while the stream route is open.
@@ -91,7 +104,7 @@ function Stream() {
             Ipc.send('streaming', 'startStream', {
                 type: streamType,
                 target: serverId,
-                resolution: settings.stream_resolution,
+                resolution: activeResolution,
                 legacyLaunch: legacyLaunchEnabled(),
             }).then((result:string) => {
                 if(!isMounted) {
@@ -251,7 +264,7 @@ function Stream() {
             isMounted = false
             stopWatching()
         }
-    }, [router.query.serverid, sessionId, xPlayer])
+    }, [router.query.serverid, sessionId, xPlayer, activeResolution])
 
     React.useEffect(() => {
         if(xPlayer === undefined){
@@ -264,6 +277,7 @@ function Stream() {
         let pathLogInterval: ReturnType<typeof setInterval> | undefined
         let stopFollowingPicture: (() => void) | undefined
         let stopPictureWait: (() => void) | undefined
+        let fallbackWatch: ResolutionFallbackHandle | undefined
         let pictureShown = false
         // Cloud play time counts from the first picture (queue and pre-roll ads are left out) until the stream ends.
         let stopCloudPlaytime: (() => void) | undefined
@@ -279,8 +293,8 @@ function Stream() {
             holder.appendChild(streamDiv)
         }
         xPlayer.bind()
-        if(settings.stream_resolution > 0){
-            configureStreamResolution(xPlayer, settings.stream_resolution)
+        if(activeResolution > 0){
+            configureStreamResolution(xPlayer, activeResolution)
         }
 
         // Set bitrates & video codec profiles
@@ -337,6 +351,7 @@ function Stream() {
                 if(isUnmounting){
                     return
                 }
+                fallbackWatch?.markFrameReceived()
                 markLaunch('first-frame')
                 if(streamType === 'cloud' && stopCloudPlaytime === undefined){
                     stopCloudPlaytime = startCloudPlaytime((startedAt, endedAt) => {
@@ -393,6 +408,52 @@ function Stream() {
             }
         }
         peer?.addEventListener?.('connectionstatechange', peerStateHandler)
+
+        if (shouldArmResolutionFallback(activeResolution, settings.video_enabled, fallbackTriggeredRef.current)) {
+            fallbackWatch = startResolutionFallbackWatch({
+                hasVideoFrame: async () => {
+                    const video = xPlayer._videoComponent?._videoRender ?? document.querySelector<HTMLVideoElement>('#streamComponent video')
+                    if (video && video.videoWidth > 0 && video.readyState >= 2) {
+                        return true
+                    }
+                    if (peer && typeof peer.getStats === 'function') {
+                        const stats = await peer.getStats()
+                        let decoded = false
+                        stats.forEach((report: any) => {
+                            if (report?.type === 'inbound-rtp' && report?.kind === 'video' && (report.framesDecoded || 0) > 0) {
+                                decoded = true
+                            }
+                        })
+                        return decoded
+                    }
+                    return false
+                },
+                isConnected: () => peer?.connectionState === 'connected',
+                onRequestKeyframe: () => {
+                    logStreamPath('1440p black-screen guard: requesting keyframe')
+                    xPlayer.getChannelProcessor?.('control')?.requestKeyframeRequest?.()
+                },
+                onLiveDowngrade: (targetHeight) => {
+                    logStreamPath(`1440p black-screen guard: sending live downgrade to ${targetHeight}p`)
+                    sendResolutionPreference(xPlayer, targetHeight, true)
+                },
+                onReconnectAtFallback: (targetHeight) => {
+                    if (isUnmounting || fallbackTriggeredRef.current) {
+                        return
+                    }
+                    fallbackTriggeredRef.current = true
+                    setFallbackNotice(true)
+                    logStreamPath(`1440p black-screen guard: reconnecting once at ${targetHeight}p`)
+                    onDisconnect()
+                    xPlayer.close()
+                    startingSessionRef.current = false
+                    disconnectRequestedRef.current = false
+                    setFallbackResolution(targetHeight)
+                    setxPlayer(undefined)
+                    setSessionId('')
+                },
+            })
+        }
 
         markLaunch('offer-start')
         xPlayer.createOffer().then((offer:any) => {
@@ -487,12 +548,12 @@ function Stream() {
                     connStatus.innerText = t('streamWindow.clientHasBeenDisconnected')
                     const loader = document.getElementById('component_streamcomponent_loader')
                     const readVideo = () => xPlayer._videoComponent?._videoRender ?? document.querySelector<HTMLVideoElement>('#streamComponent video')
-                    if(loader !== null && !pictureShown && settings.video_enabled !== false && waitsForChosenPicture(streamType, settings.stream_resolution)){
+                    if(loader !== null && !pictureShown && settings.video_enabled !== false && waitsForChosenPicture(streamType, activeResolution)){
                         // The server restarts the picture to change its resolution: show that as loading, not as a frozen game.
                         loader.className = 'preparing'
                         connStatus.innerText = t('streamWindow.preparingPicture')
                         stopPictureWait?.()
-                        stopPictureWait = waitForPictureHeight(readVideo, settings.stream_resolution, () => {
+                        stopPictureWait = waitForPictureHeight(readVideo, activeResolution, () => {
                             stopPictureWait = undefined
                             pictureShown = true
                             loader.className = 'hidden'
@@ -604,6 +665,7 @@ function Stream() {
             isUnmounting = true
             iceSignal.cancelled = true
             stopPictureWait?.()
+            fallbackWatch?.stop()
             stopFrameWatch()
             peer?.removeEventListener?.('connectionstatechange', peerStateHandler)
             clearRecoveryTimer()
@@ -924,6 +986,27 @@ function Stream() {
                 onDisconnect()
             }} queuePosition={ queuePosition }></StreamPreload> }
 
+            { (fallbackNotice && streamEnd === undefined) ? (
+                <div
+                    role="status"
+                    style={{
+                        position: 'fixed',
+                        top: 16,
+                        left: '50%',
+                        transform: 'translateX(-50%)',
+                        zIndex: 9999,
+                        padding: '8px 16px',
+                        borderRadius: 8,
+                        background: 'rgba(15, 23, 42, 0.9)',
+                        border: '1px solid rgba(251, 191, 36, 0.45)',
+                        color: '#fef3c7',
+                        fontSize: 13,
+                        pointerEvents: 'none',
+                    }}
+                >
+                    { t('streamWindow.resolutionFallback1080') }
+                </div>
+            ) : null }
             { (recovering && streamEnd === undefined) ? <StreamRecoveringBanner /> : null }
             { (streamEnd !== undefined) ? <StreamEndDialog
                 cause={ streamEnd.cause }

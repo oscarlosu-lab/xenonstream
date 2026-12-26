@@ -568,7 +568,8 @@
                     "remote": "Escolhida para Remote Play",
                     "default": "Predefinição padrão"
                 }
-            }
+            },
+            "resolutionFallback1080": "Nenhum quadro de vídeo recebido em 1440p — alternado automaticamente para 1080p."
         },
         "updater": {
             "unableToCheckForUpdates": "Não foi possível verificar atualizações no momento. Tente novamente.",
@@ -845,6 +846,14 @@
             "gpuDecoding": "Decodificação de vídeo na placa gráfica",
             "available": "Disponível",
             "unavailable": "Indisponível"
+        },
+        "steamShortcut": {
+            "addApp": "Adicionar XenonStream ao Steam",
+            "addGame": "Adicionar ao Steam",
+            "adding": "Adicionando ao Steam...",
+            "added": "Adicionado ao Steam com artes. Reinicie o Steam se não aparecer imediatamente.",
+            "failed": "Não foi possível adicionar o atalho ao Steam.",
+            "hint": "Grava o atalho e as artes (poster / hero / logo / header) no Steam / Steam Deck."
         }
     }
 }

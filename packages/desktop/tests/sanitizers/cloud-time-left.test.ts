@@ -1,7 +1,7 @@
 jest.mock('electron', () => ({ __esModule: true, default: { app: { isReady: () => true, isPackaged: false, getPath: () => '' } } }))
 jest.mock('electron-store', () => ({ __esModule: true, default: jest.fn(() => ({ get: jest.fn(), set: jest.fn(), delete: jest.fn() })) }))
 
-import { deductPlayed, GAME_TIME_TARGET, normalizeReading, remindTimeLeft, secondsLeftAt, timeLeftFromMessage } from '../../shared/cloudTimeLeft'
+import { deductPlayed, GAME_TIME_TARGET, normalizeReading, remindTimeLeft, secondsLeftAt, sumFiniteTimeBuckets, timeLeftFromMessage } from '../../shared/cloudTimeLeft'
 
 const message = (content: object) => ({ type: 'Message', target: GAME_TIME_TARGET, content: JSON.stringify(content) })
 
@@ -54,5 +54,41 @@ describe('cloud time left', () => {
         await ipc.addCloudPlaytime({ startedAt: now - 60_000, endedAt: now })
         expect((await ipc.getCloudUsage()).timeLeft.seconds).toBe(3540)
         ipc.destroy()
+    })
+
+    test('sums multiple finite cloud time buckets while ignoring unlimited and invalid entries', () => {
+        expect(sumFiniteTimeBuckets([
+            { SecondsLeft: 3600 },
+            { remainingSeconds: 1800 },
+            { RemainingMinutes: 30 },
+            { SecondsLeft: 99999, IsUnlimited: true },
+            { SecondsLeft: -10 },
+            { SecondsLeft: 1e12 },
+            null,
+        ])).toBe(7200)
+
+        expect(sumFiniteTimeBuckets([{ SecondsLeft: 9999, isUnlimited: true }])).toBeUndefined()
+        expect(sumFiniteTimeBuckets([])).toBeUndefined()
+
+        expect(timeLeftFromMessage(message({
+            IsTimerActive: true,
+            SecondsLeft: 3600,
+            Buckets: [
+                { SecondsLeft: 3600, IsUnlimited: false },
+                { RemainingSeconds: 7200, IsUnlimited: false },
+                { SecondsLeft: 50000, IsUnlimited: true },
+            ],
+        }))).toBe(10800)
+
+        // Inactive timer still returns undefined even if buckets are present
+        expect(timeLeftFromMessage(message({
+            IsTimerActive: false,
+            Buckets: [{ SecondsLeft: 3600 }],
+        }))).toBeUndefined()
+
+        // Multi-month purchased pack total above 744h is retained cleanly
+        const multiMonthSeconds = 900 * 3600
+        expect(normalizeReading({ seconds: multiMonthSeconds, at: 1000 })?.seconds).toBe(multiMonthSeconds)
+        expect(normalizeReading({ seconds: 1e12, at: 1000 })).toBeUndefined()
     })
 })

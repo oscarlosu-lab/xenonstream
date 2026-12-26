@@ -568,7 +568,8 @@
                     "remote": "为远程游玩选择",
                     "default": "默认预设"
                 }
-            }
+            },
+            "resolutionFallback1080": "1440p 未收到视频画面 — 已自动切换至 1080p。"
         },
         "updater": {
             "unableToCheckForUpdates": "暂时无法检查更新，请重试。",
@@ -845,6 +846,14 @@
             "gpuDecoding": "显卡视频解码",
             "available": "可用",
             "unavailable": "不可用"
+        },
+        "steamShortcut": {
+            "addApp": "将 XenonStream 添加到 Steam",
+            "addGame": "添加到 Steam",
+            "adding": "正在添加到 Steam...",
+            "added": "已连同封面添加到 Steam。如未立即显示，请重启 Steam。",
+            "failed": "无法将快捷方式添加到 Steam。",
+            "hint": "将快捷方式和网格封面（poster / hero / logo / header）写入 Steam / Steam Deck。"
         }
     }
 }

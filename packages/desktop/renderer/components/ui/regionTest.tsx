@@ -18,19 +18,27 @@ function RegionTest() {
     const { t } = useTranslation()
     const [state, setState] = React.useState<TestState>({ status: 'idle' })
     const mounted = React.useRef(true)
+    const running = React.useRef(false)
     React.useEffect(() => {
         mounted.current = true
         return () => {
             mounted.current = false
+            if (running.current) {
+                running.current = false
+                Promise.resolve(Ipc.send('xCloud', 'cancelTestRegions')).catch(() => {})
+            }
         }
     }, [])
 
     function run() {
         if (state.status === 'running') return
+        running.current = true
         setState({ status: 'running' })
         Ipc.send('xCloud', 'testRegions').then((result: { regions?: RegionResult[] }) => {
+            running.current = false
             if (mounted.current) setState({ status: 'done', regions: result?.regions ?? [] })
         }).catch(() => {
+            running.current = false
             if (mounted.current) setState({ status: 'error' })
         })
     }

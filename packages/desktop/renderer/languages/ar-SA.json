@@ -568,7 +568,8 @@
                     "remote": "مختار للتشغيل عن بُعد",
                     "default": "الإعداد الافتراضي"
                 }
-            }
+            },
+            "resolutionFallback1080": "لم يصل أي إطار فيديو بدقة 1440p — تم التحويل تلقائيًا إلى 1080p."
         },
         "updater": {
             "unableToCheckForUpdates": "تعذّر التحقق من التحديثات في الوقت الحالي. حاول مرة أخرى.",
@@ -845,6 +846,14 @@
             "gpuDecoding": "فك ترميز الفيديو ببطاقة الرسومات",
             "available": "متاح",
             "unavailable": "غير متاح"
+        },
+        "steamShortcut": {
+            "addApp": "إضافة XenonStream إلى Steam",
+            "addGame": "إضافة إلى Steam",
+            "adding": "جارٍ الإضافة إلى Steam...",
+            "added": "تمت الإضافة إلى Steam مع الصور. أعد تشغيل Steam إذا لم تظهر فورًا.",
+            "failed": "تعذّر إضافة الاختصار إلى Steam.",
+            "hint": "يكتب الاختصار والصور (poster / hero / logo / header) في Steam / Steam Deck."
         }
     }
 }

@@ -106,6 +106,21 @@ describe('testRegions', () => {
     test('without regions there is nothing to measure', async () => {
         expect(await testRegions([])).toEqual([])
     })
+
+    test('aborting stops remaining region probes immediately', async () => {
+        const controller = new AbortController()
+        const connect = jest.fn(async () => {
+            controller.abort()
+            return 12
+        })
+        const results = await testRegions(['A', 'B', 'C', 'D', 'E'].map((name) => region(name)), {
+            lookup: (host) => Promise.resolve(host),
+            connect,
+            pause,
+        }, controller.signal)
+        expect(results.length).toBeLessThanOrEqual(3)
+        expect(connect.mock.calls.length).toBeLessThanOrEqual(3)
+    })
 })
 
 describe('testRegions request', () => {
@@ -120,5 +135,7 @@ describe('testRegions request', () => {
         expect(measure).toHaveBeenCalledTimes(1)
         await ipc.testRegions()
         expect(measure).toHaveBeenCalledTimes(2)
+        await expect(ipc.cancelTestRegions()).resolves.toBe(true)
+        ipc.destroy()
     })
 })

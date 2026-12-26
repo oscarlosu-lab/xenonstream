@@ -568,7 +568,8 @@
                     "remote": "Remote Play için seçildi",
                     "default": "Varsayılan ön ayar"
                 }
-            }
+            },
+            "resolutionFallback1080": "1440p çözünürlükte video karesi alınamadı — otomatik olarak 1080p'ye geçildi."
         },
         "updater": {
             "unableToCheckForUpdates": "Şu anda güncelleştirmeler denetlenemiyor. Yeniden deneyin.",
@@ -845,6 +846,14 @@
             "gpuDecoding": "Ekran kartıyla video kod çözme",
             "available": "Kullanılabilir",
             "unavailable": "Kullanılamıyor"
+        },
+        "steamShortcut": {
+            "addApp": "XenonStream'i Steam'e ekle",
+            "addGame": "Steam'e ekle",
+            "adding": "Steam'e ekleniyor...",
+            "added": "Görsellerle birlikte Steam'e eklendi. Hemen görünmezse Steam'i yeniden başlatın.",
+            "failed": "Kısayol Steam'e eklenemedi.",
+            "hint": "Steam / Steam Deck için kısayol ve kapak görsellerini (poster / hero / logo / header) yazar."
         }
     }
 }

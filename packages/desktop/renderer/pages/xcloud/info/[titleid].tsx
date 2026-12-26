@@ -29,9 +29,47 @@ function xCloudInfo() {
     const { t, i18n } = useTranslation()
     const hasEntitlement = productDetails.data?.hasEntitlement === true
     const { settings, setSettings } = useSettings()
+    const [canSteam, setCanSteam] = React.useState(false)
+    const [steamStatus, setSteamStatus] = React.useState<'idle' | 'adding' | 'added' | 'failed'>('idle')
     const pinId = typeof router.query.titleid === 'string' ? router.query.titleid : ''
     const pinned = pinId !== '' && isPinned(settings.xcloud_pinned, pinId)
     const titleProfile = titleStreamProfile(settings.stream_title_profiles, pinId)
+
+    React.useEffect(() => {
+        if (typeof window === 'undefined' || window.XenonStream?.isWebUI?.() === true) {
+            return
+        }
+        let active = true
+        Promise.resolve(Ipc.send('app', 'canAddToSteam')).then((ok) => {
+            if (active && ok === true) {
+                setCanSteam(true)
+            }
+        }).catch(() => {})
+        return () => {
+            active = false
+        }
+    }, [])
+
+    function handleAddGameToSteam(){
+        if (steamStatus === 'adding' || pinId === '') {
+            return
+        }
+        setSteamStatus('adding')
+        const artwork = {
+            poster: catalog?.Image_Poster?.URL,
+            hero: catalog?.Image_Hero?.URL,
+            header: catalog?.Image_Tile?.URL || catalog?.Image_Hero?.URL,
+        }
+        Promise.resolve(Ipc.send('app', 'addToSteam', {
+            titleId: pinId,
+            name: productName,
+            artwork,
+        })).then((res: { ok?: boolean } | undefined) => {
+            setSteamStatus(res?.ok === true ? 'added' : 'failed')
+        }).catch(() => {
+            setSteamStatus('failed')
+        })
+    }
     const imageUrl = (url?:string) => {
         if(!url){
             return '/images/logo.png'
@@ -119,6 +157,18 @@ function xCloudInfo() {
                                     className='btn'
                                     onClick={ () => window.XenonStream.openExternal(storePage) }
                                 />
+                            </div>
+                        ) : null }
+                        { pinId !== '' && hasEntitlement && canSteam ? (
+                            <div style={{ marginTop: 10 }}>
+                                <Button
+                                    id="title_add_to_steam"
+                                    className='btn'
+                                    label={ steamStatus === 'adding' ? t('steamShortcut.adding') : t('steamShortcut.addGame') }
+                                    onClick={ handleAddGameToSteam }
+                                />
+                                { steamStatus === 'added' ? <small style={{ display: 'block', marginTop: 4, color: '#4ade80' }}>{t('steamShortcut.added')}</small> : null }
+                                { steamStatus === 'failed' ? <small style={{ display: 'block', marginTop: 4, color: '#f87171' }}>{t('steamShortcut.failed')}</small> : null }
                             </div>
                         ) : null }
                     </div>

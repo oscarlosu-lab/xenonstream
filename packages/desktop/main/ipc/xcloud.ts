@@ -44,6 +44,7 @@ export default class IpcxCloud extends IpcBase {
     private _waitEntries: Set<{ timeoutId: ReturnType<typeof setTimeout>; resolveCallback: (value: any) => void }> = new Set()
     private _isDestroyed = false
     private _regionTest: Promise<RegionResult[]> | undefined
+    private _regionTestAbort: AbortController | undefined
 
     constructor(application:Application){
         super(application)
@@ -307,10 +308,23 @@ export default class IpcxCloud extends IpcBase {
 
     // Measures the regions of the account. A second request while it runs gets the same result.
     async testRegions(){
-        this._regionTest ??= testRegions(this._application._cloudRegions).finally(() => {
-            this._regionTest = undefined
-        })
+        if(!this._regionTest){
+            const controller = new AbortController()
+            this._regionTestAbort = controller
+            this._regionTest = testRegions(this._application._cloudRegions, undefined, controller.signal).finally(() => {
+                if(this._regionTestAbort === controller){
+                    this._regionTestAbort = undefined
+                }
+                this._regionTest = undefined
+            })
+        }
         return { regions: await this._regionTest }
+    }
+
+    cancelTestRegions(){
+        this._regionTestAbort?.abort()
+        this._regionTestAbort = undefined
+        return Promise.resolve(true)
     }
 
     // A running cloud stream reports the play time since its last report. Reports from the future are clipped.
@@ -359,6 +373,8 @@ export default class IpcxCloud extends IpcBase {
 
     destroy(): void {
         this._isDestroyed = true
+        this._regionTestAbort?.abort()
+        this._regionTestAbort = undefined
         const entries = Array.from(this._waitEntries)
         this._waitEntries.clear()
         for(const entry of entries){

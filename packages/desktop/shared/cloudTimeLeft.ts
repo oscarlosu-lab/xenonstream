@@ -14,6 +14,8 @@ const WARN_AT_SECONDS = [TIME_LEFT_WARN_SECONDS, 5 * 60]
 const WARN_SHOWN_SECONDS = 15
 const LAST_SECONDS = 60
 const MAX_SECONDS = CLOUD_USAGE_MAX_LIMIT_HOURS * 3600
+// Allow summing monthly quota + purchased packs up to one full year while still rejecting bogus values (e.g. 1e12).
+export const MAX_MULTI_BUCKET_SECONDS = 365 * 24 * 3600
 
 export interface TimeLeftReading {
     seconds: number
@@ -21,8 +23,45 @@ export interface TimeLeftReading {
     at: number
 }
 
-function validSeconds(value: unknown): value is number {
-    return typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= MAX_SECONDS
+function validSeconds(value: unknown, maxSeconds = MAX_SECONDS): value is number {
+    return typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= maxSeconds
+}
+
+/**
+ * Sums all finite cloud play-time buckets (base quota + purchased time packs).
+ * Entries marked unlimited, non-finite, negative, or implausibly large are ignored.
+ */
+export function sumFiniteTimeBuckets(buckets: unknown): number | undefined {
+    if (!Array.isArray(buckets) || buckets.length === 0) {
+        return undefined
+    }
+    let total = 0
+    let found = false
+    for (const raw of buckets) {
+        if (!raw || typeof raw !== 'object') {
+            continue
+        }
+        const entry = raw as Record<string, unknown>
+        if (entry.IsUnlimited === true || entry.isUnlimited === true || entry.unlimited === true) {
+            continue
+        }
+        const secCandidate = entry.SecondsLeft ?? entry.secondsLeft ?? entry.RemainingSeconds ?? entry.remainingSeconds
+        const minCandidate = entry.RemainingMinutes ?? entry.remainingMinutes
+        let bucketSeconds: number | undefined
+        if (typeof secCandidate === 'number') {
+            bucketSeconds = secCandidate
+        } else if (typeof minCandidate === 'number' && Number.isFinite(minCandidate)) {
+            bucketSeconds = minCandidate * 60
+        }
+        if (bucketSeconds !== undefined && validSeconds(bucketSeconds, MAX_MULTI_BUCKET_SECONDS)) {
+            total += bucketSeconds
+            found = true
+        }
+    }
+    if (!found || !validSeconds(total, MAX_MULTI_BUCKET_SECONDS)) {
+        return undefined
+    }
+    return total
 }
 
 /** Remaining seconds of a message from the stream; undefined when it says nothing about a running timer. */
@@ -37,13 +76,23 @@ export function timeLeftFromMessage(message: unknown): number | undefined {
             return undefined
         }
     }
-    const { SecondsLeft, IsTimerActive } = (data ?? {}) as { SecondsLeft?: unknown; IsTimerActive?: unknown }
-    return IsTimerActive === true && validSeconds(SecondsLeft) ? SecondsLeft : undefined
+    const payload = (data ?? {}) as Record<string, unknown>
+    if (payload.IsTimerActive !== true) {
+        return undefined
+    }
+    const bucketTotal = sumFiniteTimeBuckets(
+        payload.Buckets ?? payload.buckets ?? payload.TimeBuckets ?? payload.timeBuckets ?? payload.Entitlements ?? payload.entitlements,
+    )
+    if (bucketTotal !== undefined) {
+        return bucketTotal
+    }
+    const { SecondsLeft } = payload
+    return validSeconds(SecondsLeft) ? SecondsLeft : undefined
 }
 
 export function normalizeReading(value: unknown): TimeLeftReading | undefined {
     const { seconds, at } = (value ?? {}) as { seconds?: unknown; at?: unknown }
-    return validSeconds(seconds) && typeof at === 'number' && Number.isFinite(at) && at > 0 ? { seconds, at } : undefined
+    return validSeconds(seconds, MAX_MULTI_BUCKET_SECONDS) && typeof at === 'number' && Number.isFinite(at) && at > 0 ? { seconds, at } : undefined
 }
 
 /** Takes play time off the last reading, so it stays right after a long game. */

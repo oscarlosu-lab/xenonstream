@@ -4,6 +4,7 @@ import electron from 'electron'
 import { isSteamSession, STEAM_KEYBOARD_URL } from '../helpers/onScreenKeyboard'
 import { buildLaunchCommand, LaunchEnvironment } from '../helpers/instanceProfile'
 import { canCreateShortcut, createDesktopShortcut } from '../helpers/desktopShortcut'
+import { addSteamShortcutWithArtwork, canAddToSteam, SteamShortcutArtworkUrls } from '../helpers/steamShortcut'
 import { noticeAnswered, noticeReceived } from '../helpers/notice'
 
 interface setForceRegionIpArgs {
@@ -236,6 +237,19 @@ export default class IpcApp extends IpcBase {
         } catch(error) {
             this._application.log('Ipc:App', 'Could not create the desktop shortcut:', error)
             return Promise.resolve(false)
+        }
+    }
+
+    canAddToSteam(){
+        return Promise.resolve(canAddToSteam(process.platform, process.env))
+    }
+
+    async addToSteam(args: { titleId?: string; name?: string; artwork?: SteamShortcutArtworkUrls } = {}){
+        try {
+            return await addSteamShortcutWithArtwork(args ?? {}, this.launchEnvironment())
+        } catch(error) {
+            this._application.log('Ipc:App', 'Could not add Steam shortcut:', error)
+            return { ok: false, profilesUpdated: 0, artworkCount: 0, reason: 'error' }
         }
     }
 

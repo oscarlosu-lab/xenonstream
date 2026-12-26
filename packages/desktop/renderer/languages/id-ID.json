@@ -568,7 +568,8 @@
                     "remote": "Dipilih untuk Remote Play",
                     "default": "Preset default"
                 }
-            }
+            },
+            "resolutionFallback1080": "Tidak ada frame video diterima di 1440p — beralih otomatis ke 1080p."
         },
         "updater": {
             "unableToCheckForUpdates": "Tidak dapat memeriksa pembaruan saat ini. Coba lagi.",
@@ -845,6 +846,14 @@
             "gpuDecoding": "Dekode video dengan kartu grafis",
             "available": "Tersedia",
             "unavailable": "Tidak tersedia"
+        },
+        "steamShortcut": {
+            "addApp": "Tambahkan XenonStream ke Steam",
+            "addGame": "Tambahkan ke Steam",
+            "adding": "Menambahkan ke Steam...",
+            "added": "Ditambahkan ke Steam beserta artwork. Mulai ulang Steam jika belum muncul.",
+            "failed": "Gagal menambahkan pintasan ke Steam.",
+            "hint": "Menulis pintasan dan artwork grid (poster / hero / logo / header) ke Steam / Steam Deck."
         }
     }
 }

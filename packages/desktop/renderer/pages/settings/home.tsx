@@ -33,9 +33,38 @@ interface accountData {
 function SettingsHome() {
     const [user, setUser] = React.useState<userData>({})
     const [accounts, setAccounts] = React.useState<accountData[]>([])
+    const [canSteam, setCanSteam] = React.useState(false)
+    const [steamStatus, setSteamStatus] = React.useState<'idle' | 'adding' | 'added' | 'failed'>('idle')
     const { t } = useTranslation()
     const { settings, setSettings } = useSettings()
     const isWebUI = window.XenonStream.isWebUI()
+
+    React.useEffect(() => {
+        if (isWebUI) {
+            return
+        }
+        let active = true
+        Promise.resolve(Ipc.send('app', 'canAddToSteam')).then((ok) => {
+            if (active && ok === true) {
+                setCanSteam(true)
+            }
+        }).catch(() => {})
+        return () => {
+            active = false
+        }
+    }, [isWebUI])
+
+    function handleAddToSteam(){
+        if (steamStatus === 'adding') {
+            return
+        }
+        setSteamStatus('adding')
+        Promise.resolve(Ipc.send('app', 'addToSteam', {})).then((res: { ok?: boolean } | undefined) => {
+            setSteamStatus(res?.ok === true ? 'added' : 'failed')
+        }).catch(() => {
+            setSteamStatus('failed')
+        })
+    }
 
     React.useEffect(() => {
         Ipc.send('app', 'getAccounts').then((accounts) => {
@@ -171,6 +200,19 @@ function SettingsHome() {
                         </label>
                     </p>
                     <p style={{ fontSize: 14, opacity: 0.75 }}>{t('settings.interface.tvModeHint')}</p>
+                    {canSteam && !isWebUI ? (
+                        <div style={{ marginTop: 12 }}>
+                            <Button
+                                id="setting_add_to_steam"
+                                className="btn"
+                                label={steamStatus === 'adding' ? t('steamShortcut.adding') : t('steamShortcut.addApp')}
+                                onClick={handleAddToSteam}
+                            />
+                            {steamStatus === 'added' ? <p style={{ fontSize: 13, marginTop: 6, color: '#4ade80' }}>{t('steamShortcut.added')}</p> : null}
+                            {steamStatus === 'failed' ? <p style={{ fontSize: 13, marginTop: 6, color: '#f87171' }}>{t('steamShortcut.failed')}</p> : null}
+                            <p style={{ fontSize: 13, opacity: 0.75, marginTop: 4 }}>{t('steamShortcut.hint')}</p>
+                        </div>
+                    ) : null}
                 </Card>
 
                 <Card>
