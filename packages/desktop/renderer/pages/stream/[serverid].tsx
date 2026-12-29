@@ -19,7 +19,7 @@ import { applyKeyboardSticks } from '../../lib/keyboardsticks'
 import { streamFromServerId, streamUsesNativeMouseKeyboard } from '../../../shared/kbmPresets'
 import { applyEscapeAsHome, pressHomeButton } from '../../lib/escapekey'
 import { applyRemoteOfferErrorHandling, applySystemUiSupport, clearSystemUiOverlays, SYSTEM_UI_CAPABILITIES } from '../../lib/systemui'
-import { applyLowLatencyReceivers, filterIceCandidates, followConsolePicture, logIceList, logSelectedIcePath, logStreamPath, waitForIceToSend } from '../../lib/streamPath'
+import { applyLowLatencyReceivers, filterIceCandidates, followConsolePicture, logIceList, logSelectedIcePath, logStreamPath, waitForIceToSend, watchStartupAudioJitter } from '../../lib/streamPath'
 import { beginLaunch, earlyIceAllowed, legacyLaunchEnabled, markLaunch, recordEarlyIceFailure, reportLaunch, setMainLaunchMarks, watchFirstVideoFrame } from '../../lib/launchTiming'
 import { configureStreamResolution, sendResolutionPreference } from '../../lib/streamresolution'
 import { ResolutionFallbackHandle, shouldArmResolutionFallback, startResolutionFallbackWatch } from '../../../shared/resolutionFallback'
@@ -277,6 +277,7 @@ function Stream() {
         let pathLogInterval: ReturnType<typeof setInterval> | undefined
         let stopFollowingPicture: (() => void) | undefined
         let stopPictureWait: (() => void) | undefined
+        let stopStartupAudioProbe: (() => void) | undefined
         let fallbackWatch: ResolutionFallbackHandle | undefined
         let pictureShown = false
         // Cloud play time counts from the first picture (queue and pre-roll ads are left out) until the stream ends.
@@ -553,11 +554,14 @@ function Stream() {
                         loader.className = 'preparing'
                         connStatus.innerText = t('streamWindow.preparingPicture')
                         stopPictureWait?.()
+                        const pictureWaitStart = Date.now()
                         stopPictureWait = waitForPictureHeight(readVideo, activeResolution, () => {
                             stopPictureWait = undefined
                             pictureShown = true
                             loader.className = 'hidden'
                             markLaunch('picture-ready')
+                            const vid = readVideo()
+                            logStreamPath(`picture-ready target=${activeResolution}p actual=${vid?.videoWidth || 0}x${vid?.videoHeight || 0} waited=${Date.now() - pictureWaitStart}ms`)
                         })
                     } else if(loader !== null){
                         loader.className = 'hidden'
@@ -581,6 +585,8 @@ function Stream() {
 
                     // Apply low-latency WebRTC receiver hints (jitterBufferTarget=0 / playoutDelayHint=0) and log ICE path
                     applyLowLatencyReceivers(xPlayer._webrtcClient)
+                    stopStartupAudioProbe?.()
+                    stopStartupAudioProbe = watchStartupAudioJitter(xPlayer._webrtcClient)
                     logSelectedIcePath(xPlayer._webrtcClient).catch(() => {})
                     if(pathLogInterval !== undefined){
                         clearInterval(pathLogInterval)
@@ -630,6 +636,8 @@ function Stream() {
                 } else if(event.state === 'closed') {
                     stopPictureWait?.()
                     stopPictureWait = undefined
+                    stopStartupAudioProbe?.()
+                    stopStartupAudioProbe = undefined
                     // Client has been disconnected. Clean up timers and end the session on the server before returning home.
                     if(keepaliveInterval !== undefined){
                         clearInterval(keepaliveInterval)
@@ -665,6 +673,8 @@ function Stream() {
             isUnmounting = true
             iceSignal.cancelled = true
             stopPictureWait?.()
+            stopStartupAudioProbe?.()
+            stopStartupAudioProbe = undefined
             fallbackWatch?.stop()
             stopFrameWatch()
             peer?.removeEventListener?.('connectionstatechange', peerStateHandler)

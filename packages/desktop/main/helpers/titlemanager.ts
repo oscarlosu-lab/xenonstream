@@ -36,6 +36,25 @@ const CATALOG_BATCH_SIZE = 100
 const CATALOG_CONCURRENCY = 3
 const CATALOG_COLLATOR = new Intl.Collator(undefined, { sensitivity: 'base', numeric: true })
 
+export function normalizeProductId(productId: unknown): string | undefined {
+    if (typeof productId !== 'string') {
+        return undefined
+    }
+    const trimmed = productId.trim()
+    return trimmed !== '' ? trimmed.toUpperCase() : undefined
+}
+
+export function hasNormalizedProductId(set: ReadonlySet<string> | undefined, id: unknown): boolean {
+    if (!set || typeof id !== 'string') {
+        return false
+    }
+    const trimmed = id.trim()
+    if (trimmed === '') {
+        return false
+    }
+    return set.has(trimmed) || set.has(trimmed.toUpperCase()) || set.has(trimmed.toLowerCase())
+}
+
 export function compareTitleNames(a: string, b: string): number {
     return CATALOG_COLLATOR.compare(a, b)
 }
@@ -123,6 +142,7 @@ export default class TitleManager {
     _http:HTTP
 
     _xCloudTitles = {}
+    _titlesByProductId = new Map<string, Title>()
     _productIdQueue:string[] = []
     _catalogRefresh:Promise<void> = Promise.resolve()
     _catalogGeneration = 0
@@ -161,11 +181,12 @@ export default class TitleManager {
 
     setCloudTitles(titles){
         this._xCloudTitles = {}
+        this._titlesByProductId = new Map<string, Title>()
         const generation = ++this._catalogGeneration
         this._catalogIsRefreshing = false
 
-        const entitledProductIds = []
-        const otherProductIds = []
+        const entitledProductIds:string[] = []
+        const otherProductIds:string[] = []
         for(const rawTitle of Object.values(titles.results || {}) as TitleDetails[]){
             if(!rawTitle?.titleId){
                 this._application.log('TitleManager', 'Ignoring title without a title ID:', rawTitle)
@@ -175,7 +196,9 @@ export default class TitleManager {
             const titleItem = new Title(rawTitle)
             this._xCloudTitles[rawTitle.titleId] = titleItem
 
-            if(titleItem.productId){
+            const normalizedProductId = normalizeProductId(titleItem.productId)
+            if(normalizedProductId){
+                this._titlesByProductId.set(normalizedProductId, titleItem)
                 if(titleItem.hasEntitlement){
                     entitledProductIds.push(titleItem.productId)
                 } else {
@@ -185,7 +208,17 @@ export default class TitleManager {
         }
 
         // Enrich every title, prioritising playable titles for the default view.
-        this._productIdQueue = Array.from(new Set([...entitledProductIds, ...otherProductIds]))
+        const seenNormalized = new Set<string>()
+        const queued:string[] = []
+        for(const productId of [...entitledProductIds, ...otherProductIds]){
+            const normalized = normalizeProductId(productId)
+            if(!normalized || seenNormalized.has(normalized)){
+                continue
+            }
+            seenNormalized.add(normalized)
+            queued.push(productId)
+        }
+        this._productIdQueue = queued
 
         let cachedCatalog:Record<string, titleInfoArgs> = {}
         try {
@@ -256,21 +289,40 @@ export default class TitleManager {
             return
         }
 
-        const currentProductIds = new Set(productIds)
-        const productsToCache = Object.entries({ ...cachedCatalog, ...allProducts }).reduce((current, [key, product]:[string, titleInfoArgs]) => {
-            if(product?.StoreId && currentProductIds.has(product.StoreId)){
-                current[key] = product
+        const currentProductIds = new Set(
+            productIds
+                .map((id) => normalizeProductId(id))
+                .filter((id): id is string => Boolean(id)),
+        )
+        const productsToCache: Record<string, titleInfoArgs> = {}
+        const keyByNormalizedStoreId = new Map<string, string>()
+        const assignCacheEntry = (key: string, product: titleInfoArgs) => {
+            const storeId = normalizeProductId(product?.StoreId)
+            if (!storeId || !currentProductIds.has(storeId)) {
+                return
             }
-            return current
-        }, {} as Record<string, titleInfoArgs>)
+            const existingKey = keyByNormalizedStoreId.get(storeId)
+            if (existingKey !== undefined && existingKey !== key) {
+                delete productsToCache[existingKey]
+            }
+            keyByNormalizedStoreId.set(storeId, key)
+            productsToCache[key] = product
+        }
+        for (const [key, product] of Object.entries(cachedCatalog || {})) {
+            assignCacheEntry(key, product)
+        }
+        for (const [key, product] of Object.entries(allProducts)) {
+            assignCacheEntry(key, product)
+        }
 
         this._store.set('xcloud_catalog_cache', productsToCache)
     }
 
     async processCatalogBatch(batch:string[], allProducts:Record<string, titleInfoArgs>, generation = this._catalogGeneration):Promise<void>{
         try {
+            const normalizedBatch = batch.map((id) => normalizeProductId(id) ?? id)
             const result:any = await this._http.post('catalog.gamepass.com', '/v3/products?market=US&language=en-US&hydration=RemoteHighSapphire0', {
-                'Products': batch,
+                'Products': normalizedBatch,
             }, {
                 'ms-cv': 0,
                 'calling-app-name': 'Xbox Cloud Gaming Web',
@@ -326,8 +378,16 @@ export default class TitleManager {
     }
 
     findTitleByProductId(productId:string){
+        const normalized = normalizeProductId(productId)
+        if(!normalized){
+            return undefined
+        }
+        const indexed = this._titlesByProductId.get(normalized)
+        if(indexed !== undefined){
+            return indexed
+        }
         for(const title in this._xCloudTitles){
-            if(this._xCloudTitles[title].productId === productId){
+            if(normalizeProductId(this._xCloudTitles[title].productId) === normalized){
                 return this._xCloudTitles[title]
             }
         }
@@ -379,7 +439,8 @@ export default class TitleManager {
         return Object.values(this._xCloudTitles as Record<string, Title>).map((titleObj) => {
             const attributes = extractCatalogAttributes(titleObj.catalogDetails)
             const supportsKbm = attributes.includes('ConsoleKeyboardMouse')
-                || Boolean(mkbProducts && (mkbProducts.has(titleObj.titleId) || (titleObj.productId && mkbProducts.has(titleObj.productId))))
+                || hasNormalizedProductId(mkbProducts, titleObj.titleId)
+                || hasNormalizedProductId(mkbProducts, titleObj.productId)
             const supportsController = Array.isArray(titleObj.supportedInputTypes) && titleObj.supportedInputTypes.length > 0
                 ? titleObj.supportedInputTypes.some((value: unknown) => typeof value === 'string' && value.toLowerCase().includes('controller'))
                 : true

@@ -97,6 +97,7 @@ export const defaultSettings = {
     video_hdr_vibrance: 0.2,
     video_hdr_black_crush: 0.02,
     video_hdr_wayland: false,
+    video_lsfg_compat: false,
     stream_fps_overlay: false,
     stream_fps_overlay_pos: { x: 16, y: 78 },
 

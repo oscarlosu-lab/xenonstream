@@ -5,6 +5,7 @@ import { randomUUID } from 'crypto'
 import Debug from 'debug'
 import { redactLog } from '../shared/redactLog'
 import { audioSyncFieldTrials } from './helpers/audioSync'
+import { applyLsfgEnvironment, lsfgWindowOptions, normalizeLsfgCompat } from '../shared/lsfgCompat'
 import { createWindow, xboxWorker, updater } from './helpers'
 import { ensureMinimumVisibleSize } from './helpers/create-window'
 import { parseDevServerPort } from './helpers/devServerUrl'
@@ -112,6 +113,10 @@ export default class Application {
         const audioTrials = audioSyncFieldTrials(this._store.get('settings'))
         if (audioTrials !== undefined) {
             ElectronApp.commandLine.appendSwitch('force-fieldtrials', audioTrials)
+        }
+        const lsfgEnabled = normalizeLsfgCompat(this._store.get('settings'))
+        if (applyLsfgEnvironment(process.env, process.platform, lsfgEnabled)) {
+            this.log('application', __filename+'[constructor()] Enabled ENABLE_LSFG_VK=1 for lsfg-vk compatibility')
         }
         this.loadApplicationDefaults()
 
@@ -339,8 +344,15 @@ export default class Application {
             title: formatInstanceWindowTitle(this._startupFlags.profile, this._startupFlags.consoleId),
             backgroundColor: '#060a0d',
         }
-        const storedSettings = this._store.get('settings', {}) as { ui_tv_mode?: boolean }
-        if(this._startupFlags.fullscreen === true || storedSettings.ui_tv_mode === true){
+        const storedSettings = this._store.get('settings', {}) as { ui_tv_mode?: boolean; video_lsfg_compat?: boolean }
+        const wantFullscreen = this._startupFlags.fullscreen === true || storedSettings.ui_tv_mode === true
+        const lsfgOpts = lsfgWindowOptions(process.platform, normalizeLsfgCompat(storedSettings), wantFullscreen)
+        if (lsfgOpts.fullscreen !== undefined) {
+            windowOptions.fullscreen = lsfgOpts.fullscreen
+            if (lsfgOpts.frame === false) {
+                windowOptions.frame = false
+            }
+        } else if (wantFullscreen) {
             windowOptions.fullscreen = true
         }
 
@@ -349,6 +361,9 @@ export default class Application {
             height: 800,
             ...windowOptions,
         })
+        if (lsfgOpts.maximizeAfterCreate) {
+            this._mainWindow.maximize()
+        }
         registerGyroHidPermissions(this._mainWindow.webContents.session)
         this._tvZoom = keepTvZoom(this._mainWindow, () => (this._store.get('settings', {}) as { ui_tv_mode?: boolean }).ui_tv_mode === true)
 

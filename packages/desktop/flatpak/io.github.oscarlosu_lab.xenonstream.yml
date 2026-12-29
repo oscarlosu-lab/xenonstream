@@ -79,6 +79,7 @@ modules:
           - |
             WANT_HDR=0
             if grep -Eqs '"video_hdr_wayland"[[:space:]]*:[[:space:]]*true' "${XDG_CONFIG_HOME:-$HOME/.config}"/*/config.json; then WANT_HDR=1; fi
+            if grep -Eqs '"video_lsfg_compat"[[:space:]]*:[[:space:]]*true' "${XDG_CONFIG_HOME:-$HOME/.config}"/*/config.json; then export ENABLE_LSFG_VK="${ENABLE_LSFG_VK:-1}"; fi
             case " $* " in *" --native-hdr "*) WANT_HDR=1;; esac
             case " $* " in *" --no-native-hdr "*) WANT_HDR=0;; esac
             WL="${WAYLAND_DISPLAY:-}"

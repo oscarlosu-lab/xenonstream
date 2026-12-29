@@ -27,7 +27,7 @@ function GameTitle({
                     data-gamepad-tile="true"
                     data-gamepad-initial-focus={ initialFocus ? '' : undefined }
                 >
-                    <Image src={ src } alt={ name } width='280' height='280' style={{
+                    <Image src={ src } alt={ name } width='280' height='280' loading='lazy' decoding='async' style={{
                         width: 140,
                         height: 140,
                         borderRadius: '4px',

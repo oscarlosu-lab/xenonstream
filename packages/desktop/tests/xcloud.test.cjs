@@ -231,6 +231,6 @@ test('tiles and info pages render without metadata and poll only during enrichme
     data = undefined
     const missingTile = renderToStaticMarkup(React.createElement(Tile, { titleId: 'missing' }))
     assert.match(missingTile, /\/xcloud\/info\/missing/)
-    assert.doesNotMatch(missingTile, /loading|\/stream\/xcloud_missing/)
+    assert.doesNotMatch(missingTile, />loading<|\/stream\/xcloud_missing/)
     assert.doesNotThrow(() => renderToStaticMarkup(React.createElement(Info)))
 })

@@ -1,4 +1,12 @@
 import { describeIceCandidate, pathVerdict } from '../../shared/iceLog'
+import {
+    createStartupAudioProbe,
+    extractInputChannelSample,
+    formatInputChannelTiming,
+    formatStartupAudioSummary,
+    type InputChannelSample,
+    recordStartupAudioSample,
+} from '../../shared/streamDiagnostics'
 import { decideIceSend } from '../../shared/streamLaunch'
 import Ipc from './ipc'
 
@@ -222,8 +230,80 @@ export async function logSelectedIcePath(peer: RTCPeerConnection | undefined) {
 }
 
 const lastTimingSample = new Map<string, { delay: number, emitted: number }>()
+const lastInputChannelSample = new Map<string, InputChannelSample>()
+
+/**
+ * Passively samples the inbound audio jitter buffer during the first `windowMs` after connect
+ * and emits one summary line to stream-path.log without changing WebRTC or NetEq behavior.
+ */
+export function watchStartupAudioJitter(
+    peer: RTCPeerConnection | undefined,
+    windowMs = 10_000,
+    intervalMs = 1000,
+): () => void {
+    if (!peer || typeof peer.getStats !== 'function') {
+        return () => {}
+    }
+
+    const probe = createStartupAudioProbe(Date.now())
+    let stopped = false
+    let emitted = false
+    let timer: ReturnType<typeof setInterval> | undefined
+
+    const finish = () => {
+        if (stopped) {
+            return
+        }
+        stopped = true
+        if (timer !== undefined) {
+            clearInterval(timer)
+            timer = undefined
+        }
+        if (!emitted && probe.sampleCount > 0) {
+            emitted = true
+            logStreamPath(formatStartupAudioSummary(probe))
+        }
+    }
+
+    const tick = async () => {
+        if (stopped) {
+            return
+        }
+        try {
+            const stats = await peer.getStats()
+            if (stopped) {
+                return
+            }
+            stats.forEach((report: any) => {
+                if (report?.type === 'inbound-rtp' && (report.kind === 'audio' || report.mediaType === 'audio')) {
+                    recordStartupAudioSample(probe, report.jitterBufferDelay, report.jitterBufferEmittedCount)
+                }
+            })
+        } catch {
+            // Peer connection may close mid-startup; stop cleanly.
+            finish()
+            return
+        }
+        if (Date.now() - probe.startedAtMs >= windowMs) {
+            finish()
+        }
+    }
+
+    void tick()
+    timer = setInterval(() => {
+        void tick()
+    }, intervalMs)
+    return finish
+}
 
 function logPlaybackTiming(stats: RTCStatsReport) {
+    const inputSample = extractInputChannelSample(stats)
+    if (inputSample) {
+        const previousInput = lastInputChannelSample.get(inputSample.id)
+        lastInputChannelSample.set(inputSample.id, inputSample)
+        emit(formatInputChannelTiming(inputSample, previousInput))
+    }
+
     stats.forEach((report) => {
         if(report.type !== 'inbound-rtp'){
             return

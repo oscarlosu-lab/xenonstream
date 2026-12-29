@@ -363,4 +363,35 @@ describe('Launch limits', () => {
         expect(jest.getTimerCount()).toBe(0)
         jest.useRealTimers()
     })
+
+    test('resolves immediately when the video element emits resize with the target height and cleans up listener', () => {
+        jest.useFakeTimers()
+        const listeners = new Map<string, () => void>()
+        const video = {
+            videoHeight: 1440,
+            addEventListener: jest.fn((event: string, cb: () => void) => {
+                listeners.set(event, cb)
+            }),
+            removeEventListener: jest.fn((event: string) => {
+                listeners.delete(event)
+            }),
+        } as unknown as HTMLVideoElement
+        const ready = jest.fn()
+
+        waitForPictureHeight(() => video, 720, ready)
+        expect(listeners.has('resize')).toBe(true)
+
+        ;(video as { videoHeight: number }).videoHeight = 720
+        listeners.get('resize')?.()
+        expect(ready).toHaveBeenCalledTimes(1)
+        expect(video.removeEventListener).toHaveBeenCalledWith('resize', expect.any(Function))
+        expect(jest.getTimerCount()).toBe(0)
+
+        const stopped = jest.fn()
+        const cancel = waitForPictureHeight(() => video, 1080, stopped)
+        cancel()
+        expect(stopped).not.toHaveBeenCalled()
+        expect(listeners.has('resize')).toBe(false)
+        jest.useRealTimers()
+    })
 })

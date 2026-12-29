@@ -58,4 +58,58 @@ describe('TitleManager catalog-cache isolation', () => {
         expect(mainStore.delete).toHaveBeenCalledWith('xcloud_catalog_cache')
         expect(mainData.xcloud_catalog_cache).toBeUndefined()
     })
+
+    it('matches lowercase productIds against uppercase StoreIds across cache, refresh, lookup, and mkb signals', async () => {
+        const mainStore = {
+            path: '/tmp/profile-case/config.json',
+            get: jest.fn(() => undefined),
+            set: jest.fn(),
+            delete: jest.fn(),
+        }
+        const manager = new TitleManager({ _store: mainStore, log: jest.fn() })
+        const sentBatches: string[][] = []
+        manager._http.post = jest.fn(async (_host: string, _path: string, body: any) => {
+            sentBatches.push(body.Products)
+            return {
+                Products: {
+                    BSR9NLHVF1KL: {
+                        StoreId: 'BSR9NLHVF1KL',
+                        XCloudTitleId: 'DAYZ',
+                        ProductTitle: 'DayZ',
+                        Categories: ['Action & adventure'],
+                    },
+                },
+            }
+        }) as any
+
+        await manager.setCloudTitles({
+            results: [
+                { titleId: 'DAYZ', details: { productId: 'bsr9nlhvf1kl', hasEntitlement: true } },
+            ],
+        })
+
+        expect(sentBatches).toEqual([['BSR9NLHVF1KL']])
+        expect(manager.findTitleByProductId('BSR9NLHVF1KL')?.titleId).toBe('DAYZ')
+        expect(manager.findTitleByProductId('bsr9nlhvf1kl')?.titleId).toBe('DAYZ')
+        expect(manager.findTitle('DAYZ')?.catalogDetails?.ProductTitle).toBe('DayZ')
+
+        const cached = manager._store.get('xcloud_catalog_cache') as Record<string, any>
+        expect(Object.keys(cached)).toEqual(['BSR9NLHVF1KL'])
+        expect(cached.BSR9NLHVF1KL.StoreId).toBe('BSR9NLHVF1KL')
+
+        const entries = manager.toCatalogEntries({ mkbProducts: new Set(['BSR9NLHVF1KL']) })
+        expect(entries[0].supportsKbm).toBe(true)
+
+        // Second load from cache should enrich immediately without waiting for network
+        manager._http.post = jest.fn(async () => {
+            throw new Error('offline')
+        }) as any
+        await manager.setCloudTitles({
+            results: [
+                { titleId: 'DAYZ', details: { productId: 'bsr9nlhvf1kl', hasEntitlement: true } },
+            ],
+        })
+        expect(manager.findTitle('DAYZ')?.catalogDetails?.ProductTitle).toBe('DayZ')
+        expect(Object.keys(manager._store.get('xcloud_catalog_cache') as Record<string, any>)).toEqual(['BSR9NLHVF1KL'])
+    })
 })

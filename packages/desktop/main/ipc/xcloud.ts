@@ -1,6 +1,6 @@
 import IpcBase from './base'
 import Application from '../application'
-import TitleManager, { CatalogExtraSignals } from '../helpers/titlemanager'
+import TitleManager, { CatalogExtraSignals, hasNormalizedProductId, normalizeProductId } from '../helpers/titlemanager'
 import { CatalogFeature, CatalogGeneration, CatalogInputFilter, CatalogLetter, CatalogPlayerMode, CatalogSort, OwnershipFilter } from '../../shared/catalogFilters'
 import { testRegions } from '../helpers/networkTest'
 import type { RegionResult } from '../../shared/networkTest'
@@ -280,8 +280,9 @@ export default class IpcxCloud extends IpcBase {
         const list:any = await this._titleManager.getMouseKeyboardTitles()
         const products = new Set<string>()
         for(const entry of Object.values(list || {}) as any[]){
-            if(typeof entry?.id === 'string' && entry.id !== ''){
-                products.add(entry.id)
+            const normalized = normalizeProductId(entry?.id)
+            if(normalized){
+                products.add(normalized)
             }
         }
         this._mkbProducts = products
@@ -352,7 +353,7 @@ export default class IpcxCloud extends IpcBase {
             }
             const products = await this.loadMouseKeyboardProducts()
             const title = this._titleManager.findTitle(args.titleId)
-            return products.has(args.titleId) || (title?.productId !== undefined && products.has(title.productId))
+            return hasNormalizedProductId(products, args.titleId) || hasNormalizedProductId(products, title?.productId)
         } catch(error) {
             this._application.log('Ipc:xCloud', 'Could not load the mouse and keyboard titles:', error)
             return false

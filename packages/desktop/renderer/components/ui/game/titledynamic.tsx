@@ -58,7 +58,10 @@ function GameTitleDynamic({
                         <Image
                             src={ image }
                             alt={ title }
-                            width='280' height='280' style={{
+                            width='280' height='280'
+                            loading='lazy'
+                            decoding='async'
+                            style={{
                                 width: 140,
                                 height: 140,
                                 borderRadius: '4px',

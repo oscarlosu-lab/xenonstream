@@ -135,6 +135,7 @@ function SettingsVideo() {
             video_hdr_vibrance: defaultSettings.video_hdr_vibrance,
             video_hdr_black_crush: defaultSettings.video_hdr_black_crush,
             video_hdr_wayland: defaultSettings.video_hdr_wayland,
+            video_lsfg_compat: defaultSettings.video_lsfg_compat,
             stream_fps_overlay: defaultSettings.stream_fps_overlay,
         })
     }
@@ -289,6 +290,16 @@ function SettingsVideo() {
                             <input type='checkbox' aria-label={t('settings.videoAudio.fpsOverlayLabel')} onChange={ setFpsOverlayEnabled } checked={Boolean(settings.stream_fps_overlay)} />
                         </span><br />
                         <small>{t('settings.videoAudio.fpsOverlayDescription')}</small>
+                    </p>
+
+                    <p>
+                        <label>{t('settings.videoAudio.lsfgCompatLabel')}</label>
+                        <span style={{ minWidth: 0 }}>
+                            <input type='checkbox' aria-label={t('settings.videoAudio.lsfgCompatLabel')} checked={Boolean(settings.video_lsfg_compat)} onChange={() => {
+                                setSettings({ ...settings, video_lsfg_compat: !settings.video_lsfg_compat })
+                            }} />
+                        </span><br />
+                        <small>{t('settings.videoAudio.lsfgCompatDescription')}</small>
                     </p>
                 </Card>
 
