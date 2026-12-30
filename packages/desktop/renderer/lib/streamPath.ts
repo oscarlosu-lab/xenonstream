@@ -185,7 +185,7 @@ export async function logSelectedIcePath(peer: RTCPeerConnection | undefined) {
         return
     }
     const stats = await peer.getStats()
-    logPlaybackTiming(stats)
+    logPlaybackTiming(stats, peer)
     let selectedPairId = ''
 
     stats.forEach((report) => {
@@ -230,7 +230,7 @@ export async function logSelectedIcePath(peer: RTCPeerConnection | undefined) {
 }
 
 const lastTimingSample = new Map<string, { delay: number, emitted: number }>()
-const lastInputChannelSample = new Map<string, InputChannelSample>()
+const lastInputChannelSample = new WeakMap<RTCPeerConnection, Map<string, InputChannelSample>>()
 
 /**
  * Passively samples the inbound audio jitter buffer during the first `windowMs` after connect
@@ -296,11 +296,16 @@ export function watchStartupAudioJitter(
     return finish
 }
 
-function logPlaybackTiming(stats: RTCStatsReport) {
+function logPlaybackTiming(stats: RTCStatsReport, peer?: RTCPeerConnection) {
     const inputSample = extractInputChannelSample(stats)
-    if (inputSample) {
-        const previousInput = lastInputChannelSample.get(inputSample.id)
-        lastInputChannelSample.set(inputSample.id, inputSample)
+    if (inputSample && peer) {
+        let byChannel = lastInputChannelSample.get(peer)
+        if (!byChannel) {
+            byChannel = new Map<string, InputChannelSample>()
+            lastInputChannelSample.set(peer, byChannel)
+        }
+        const previousInput = byChannel.get(inputSample.id)
+        byChannel.set(inputSample.id, inputSample)
         emit(formatInputChannelTiming(inputSample, previousInput))
     }
 

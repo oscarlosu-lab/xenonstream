@@ -198,7 +198,9 @@ export default class TitleManager {
 
             const normalizedProductId = normalizeProductId(titleItem.productId)
             if(normalizedProductId){
-                this._titlesByProductId.set(normalizedProductId, titleItem)
+                if(!this._titlesByProductId.has(normalizedProductId)){
+                    this._titlesByProductId.set(normalizedProductId, titleItem)
+                }
                 if(titleItem.hasEntitlement){
                     entitledProductIds.push(titleItem.productId)
                 } else {

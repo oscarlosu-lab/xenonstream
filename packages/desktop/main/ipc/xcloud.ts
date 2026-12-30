@@ -309,15 +309,22 @@ export default class IpcxCloud extends IpcBase {
 
     // Measures the regions of the account. A second request while it runs gets the same result.
     async testRegions(){
+        if(this._regionTestAbort?.signal.aborted){
+            this._regionTest = undefined
+            this._regionTestAbort = undefined
+        }
         if(!this._regionTest){
             const controller = new AbortController()
             this._regionTestAbort = controller
-            this._regionTest = testRegions(this._application._cloudRegions, undefined, controller.signal).finally(() => {
+            const runPromise = testRegions(this._application._cloudRegions, undefined, controller.signal).finally(() => {
                 if(this._regionTestAbort === controller){
                     this._regionTestAbort = undefined
                 }
-                this._regionTest = undefined
+                if(this._regionTest === runPromise){
+                    this._regionTest = undefined
+                }
             })
+            this._regionTest = runPromise
         }
         return { regions: await this._regionTest }
     }
@@ -325,6 +332,7 @@ export default class IpcxCloud extends IpcBase {
     cancelTestRegions(){
         this._regionTestAbort?.abort()
         this._regionTestAbort = undefined
+        this._regionTest = undefined
         return Promise.resolve(true)
     }
 

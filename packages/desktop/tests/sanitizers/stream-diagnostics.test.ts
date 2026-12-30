@@ -51,8 +51,8 @@ describe('streamDiagnostics passive telemetry helpers', () => {
         const second = extractInputChannelSample(stats2)
         expect(formatInputChannelTiming(second!, first!)).toBe('[stream-path] input channel state=open msgs=220 bytes=8800 rate=60.0/s')
 
-        // New channel id after reconnect omits rate rather than comparing unrelated counters
-        const reconnected = { id: 'dc-in-2', state: 'open', messagesSent: 5, bytesSent: 200, timestampMs: 13_000 }
+        // Same channel id reused across reconnect with lower counter omits rate rather than printing 0.0/s
+        const reconnected = { id: 'dc-in-1', state: 'open', messagesSent: 5, bytesSent: 200, timestampMs: 13_000 }
         expect(formatInputChannelTiming(reconnected, second!)).toBe('[stream-path] input channel state=open msgs=5 bytes=200')
     })
 })

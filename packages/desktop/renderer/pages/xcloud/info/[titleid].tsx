@@ -58,7 +58,7 @@ function xCloudInfo() {
         const artwork = {
             poster: catalog?.Image_Poster?.URL,
             hero: catalog?.Image_Hero?.URL,
-            header: catalog?.Image_Tile?.URL || catalog?.Image_Hero?.URL,
+            header: catalog?.Image_Hero?.URL || catalog?.Image_Tile?.URL,
         }
         Promise.resolve(Ipc.send('app', 'addToSteam', {
             titleId: pinId,

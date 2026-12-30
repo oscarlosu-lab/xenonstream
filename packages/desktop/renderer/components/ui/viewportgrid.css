@@ -11,9 +11,6 @@ div#component_viewportgrid_pagination button {
 div.component_scrollgrid_cell {
     width: 145px;
     height: 155px;
-    /* Defer offscreen layout/paint while keeping tiles mounted for gamepad focus. */
-    content-visibility: auto;
-    contain-intrinsic-size: 145px 155px;
     /* Keep the focused tile clear of the 70px header + sticky category bar and the button hints bar. */
     scroll-margin: 156px 0 16px;
 }

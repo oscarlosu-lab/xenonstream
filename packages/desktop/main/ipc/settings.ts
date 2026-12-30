@@ -1,6 +1,7 @@
 import IpcBase from './base'
 import { defaultSettings } from '../../renderer/context/userContext.defaults'
 import { setMainLanguage } from '../helpers/i18n'
+import { applyWindowFullscreenMode, normalizeLsfgCompat } from '../../shared/lsfgCompat'
 
 export default class IpcSettings extends IpcBase {
 
@@ -13,9 +14,12 @@ export default class IpcSettings extends IpcBase {
             const newSettings = {...defaultSettings, ...args}
 
             // TV mode applies at once, but only when the setting itself changes (F11 and stream fullscreen stay untouched)
-            if (prevSettings.ui_tv_mode !== newSettings.ui_tv_mode) {
+            const lsfgChangedWhileTv = newSettings.ui_tv_mode === true && prevSettings.video_lsfg_compat !== newSettings.video_lsfg_compat
+            if (prevSettings.ui_tv_mode !== newSettings.ui_tv_mode || lsfgChangedWhileTv) {
                 const win = this._application._mainWindow
-                if (win && !win.isDestroyed()) win.setFullScreen(newSettings.ui_tv_mode === true)
+                if (win && !win.isDestroyed()) {
+                    applyWindowFullscreenMode(win, process.platform, newSettings.ui_tv_mode === true, normalizeLsfgCompat(newSettings))
+                }
             }
 
             // Perform save

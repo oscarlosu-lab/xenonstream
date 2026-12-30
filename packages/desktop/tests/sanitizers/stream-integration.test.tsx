@@ -91,6 +91,14 @@ jest.mock('xbox-xcloud-player', () => {
         const inputProcessor: any = {
             pressButton: jest.fn(),
         }
+        const controlProcessor: any = {
+            start: jest.fn(),
+            send: jest.fn(),
+            requestKeyframeRequest: jest.fn(),
+        }
+        const messageProcessor: any = {
+            generateMessage: jest.fn((_path: string, data: Record<string, unknown>) => JSON.stringify(data)),
+        }
 
         const instance = {
             _elementId: elementId,
@@ -132,6 +140,12 @@ jest.mock('xbox-xcloud-player', () => {
                 }
                 if (name === 'input') {
                     return inputProcessor
+                }
+                if (name === 'control') {
+                    return controlProcessor
+                }
+                if (name === 'message') {
+                    return messageProcessor
                 }
                 return undefined
             }),
@@ -761,5 +775,98 @@ describe('Stream integration sanitizers', () => {
         }
         currentSettings = previous
         expect(jest.getTimerCount()).toBe(0)
+    })
+
+    it('Stream 1440p -> 1080p fallback ignores async closed event and waits for stopStream before reconnecting', async () => {
+        const logSpy = jest.spyOn(console, 'log').mockImplementation(() => {})
+        env.registerElement('streamComponentHolder')
+        env.registerElement('component_streamcomponent_connectionstatus')
+        env.registerElement('component_streamcomponent_loader')
+
+        const previousServerId = currentServerId
+        const previousSettings = currentSettings
+        currentServerId = 'xcloud_FALLBACK1'
+        currentSettings = {
+            ...previousSettings,
+            video_enabled: true,
+            stream_resolution: 1440,
+            app_lowresolution: false,
+        }
+        const backSpy = jest.spyOn((global as any).window.history, 'back').mockImplementation(() => {})
+
+        let resolveStop!: () => void
+        const stopPromise = new Promise<void>((resolve) => {
+            resolveStop = resolve
+        })
+        const startCalls: any[] = []
+        const stopCalls: any[] = []
+
+        mockIpcSend.mockImplementation((channel: string, action: string, args: any) => {
+            if (channel === 'streaming' && action === 'startStream') {
+                startCalls.push(args)
+                return Promise.resolve(`sess-${startCalls.length}`)
+            }
+            if (channel === 'streaming' && action === 'getPlayerState') {
+                return Promise.resolve({ id: args.sessionId, playerState: 'started', state: 'Provisioned' })
+            }
+            if (channel === 'streaming' && action === 'sendSdp') {
+                return Promise.resolve({ sdp: 'v=0\r\n' })
+            }
+            if (channel === 'streaming' && action === 'sendIce') {
+                return Promise.resolve([])
+            }
+            if (channel === 'streaming' && action === 'stopStream') {
+                stopCalls.push(args)
+                return stopPromise
+            }
+            return Promise.resolve(true)
+        })
+
+        const mounted = harness.mount(Stream, {})
+        await flushMicrotasks()
+        jest.advanceTimersByTime(1000)
+        await flushMicrotasks()
+        expect(startCalls).toHaveLength(1)
+        expect(startCalls[0].resolution).toBe(1440)
+
+        const streamEl = findElementByType(mounted.getOutput(), StreamComponent)
+        const player = streamEl.props.xPlayer
+        expect(player).toBeDefined()
+        player._webrtcClient.connectionState = 'connected'
+        player._webrtcClient.getStats.mockResolvedValue(new Map())
+        player.getEventBus().emit('connectionstate', { state: 'connected' })
+
+        // Trigger the 1440p black-screen guard timeline: 5s keyframe, 9s live downgrade, 14s reconnect
+        jest.advanceTimersByTime(5000)
+        await flushMicrotasks()
+        jest.advanceTimersByTime(4000)
+        await flushMicrotasks()
+        jest.advanceTimersByTime(5000)
+        await flushMicrotasks()
+
+        expect(stopCalls).toHaveLength(1)
+        expect(player.close).toHaveBeenCalled()
+
+        // Emitting async closed after fallback close must NOT show error dialog or navigate back
+        player.getEventBus().emit('connectionstate', { state: 'closed' })
+        await flushMicrotasks()
+        expect(backSpy).not.toHaveBeenCalled()
+        expect(findElementByType(mounted.getOutput(), StreamEndDialog)).toBeUndefined()
+
+        // Reconnect must NOT call startStream while stopStream is still pending
+        expect(startCalls).toHaveLength(1)
+
+        // Once stopStream finishes, reconnect starts at 1080p
+        resolveStop()
+        await flushMicrotasks()
+        await flushMicrotasks()
+        expect(startCalls).toHaveLength(2)
+        expect(startCalls[1].resolution).toBe(1080)
+
+        mounted.unmount()
+        backSpy.mockRestore()
+        logSpy.mockRestore()
+        currentServerId = previousServerId
+        currentSettings = previousSettings
     })
 })

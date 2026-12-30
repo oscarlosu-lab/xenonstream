@@ -1,14 +1,20 @@
 /**
- * Opt-in compatibility helpers for external frame-generation tools:
- * - Linux/SteamOS: lsfg-vk via ENABLE_LSFG_VK=1 (only when explicitly enabled and not already set)
- * - Windows: Lossless Scaling borderless fullscreen instead of exclusive fullscreen
+ * Experimental opt-in compatibility helpers for external frame-generation tools:
+ * - Linux/SteamOS: lsfg-vk via ENABLE_LSFG_VK=1 + Vulkan ANGLE presentation (only when explicitly enabled)
+ * - Windows: Lossless Scaling borderless-style maximized window instead of exclusive fullscreen
  * Zero third-party binaries are bundled or invoked by XenonStream.
  */
 
 export interface LsfgWindowOptions {
     fullscreen?: boolean
-    frame?: boolean
     maximizeAfterCreate?: boolean
+}
+
+export interface FullscreenWindowLike {
+    setFullScreen: (flag: boolean) => void
+    maximize?: () => void
+    unmaximize?: () => void
+    isMaximized?: () => boolean
 }
 
 export function normalizeLsfgCompat(settings: unknown): boolean {
@@ -27,6 +33,20 @@ export function applyLsfgEnvironment(
     return true
 }
 
+export function lsfgLinuxVulkanFeatures(platform: string, enabled: boolean): string[] {
+    if (platform === 'linux' && enabled === true) {
+        return ['Vulkan', 'VulkanFromANGLE', 'DefaultANGLEVulkan']
+    }
+    return []
+}
+
+export function lsfgLinuxAngleBackend(platform: string, enabled: boolean): string | undefined {
+    if (platform === 'linux' && enabled === true) {
+        return 'vulkan'
+    }
+    return undefined
+}
+
 export function lsfgWindowOptions(
     platform: string,
     enabled: boolean,
@@ -35,9 +55,26 @@ export function lsfgWindowOptions(
     if (platform === 'win32' && enabled === true && wantFullscreen === true) {
         return {
             fullscreen: false,
-            frame: false,
             maximizeAfterCreate: true,
         }
     }
     return {}
+}
+
+export function applyWindowFullscreenMode(
+    win: FullscreenWindowLike,
+    platform: string,
+    fullscreen: boolean,
+    lsfgEnabled: boolean,
+): void {
+    if (platform === 'win32' && lsfgEnabled === true) {
+        win.setFullScreen(false)
+        if (fullscreen) {
+            win.maximize?.()
+        } else if (win.isMaximized?.()) {
+            win.unmaximize?.()
+        }
+        return
+    }
+    win.setFullScreen(fullscreen)
 }

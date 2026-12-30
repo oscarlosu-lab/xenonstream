@@ -110,9 +110,9 @@ export function formatInputChannelTiming(
         `msgs=${current.messagesSent}`,
         `bytes=${current.bytesSent}`,
     ]
-    if (previous && previous.id === current.id) {
+    if (previous && previous.id === current.id && current.messagesSent >= previous.messagesSent) {
         const dtSec = (current.timestampMs - previous.timestampMs) / 1000
-        const msgDelta = Math.max(0, current.messagesSent - previous.messagesSent)
+        const msgDelta = current.messagesSent - previous.messagesSent
         if (dtSec > 0) {
             parts.push(`rate=${(msgDelta / dtSec).toFixed(1)}/s`)
         }

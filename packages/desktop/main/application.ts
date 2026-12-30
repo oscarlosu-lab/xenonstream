@@ -5,7 +5,7 @@ import { randomUUID } from 'crypto'
 import Debug from 'debug'
 import { redactLog } from '../shared/redactLog'
 import { audioSyncFieldTrials } from './helpers/audioSync'
-import { applyLsfgEnvironment, lsfgWindowOptions, normalizeLsfgCompat } from '../shared/lsfgCompat'
+import { applyLsfgEnvironment, lsfgLinuxAngleBackend, lsfgLinuxVulkanFeatures, lsfgWindowOptions, normalizeLsfgCompat } from '../shared/lsfgCompat'
 import { createWindow, xboxWorker, updater } from './helpers'
 import { ensureMinimumVisibleSize } from './helpers/create-window'
 import { parseDevServerPort } from './helpers/devServerUrl'
@@ -117,6 +117,17 @@ export default class Application {
         const lsfgEnabled = normalizeLsfgCompat(this._store.get('settings'))
         if (applyLsfgEnvironment(process.env, process.platform, lsfgEnabled)) {
             this.log('application', __filename+'[constructor()] Enabled ENABLE_LSFG_VK=1 for lsfg-vk compatibility')
+        }
+        const vulkanFeatures = lsfgLinuxVulkanFeatures(process.platform, lsfgEnabled)
+        if (vulkanFeatures.length > 0) {
+            ElectronApp.commandLine.appendSwitch(
+                'enable-features',
+                mergeFeatures(vulkanFeatures, ElectronApp.commandLine.getSwitchValue('enable-features')),
+            )
+        }
+        const angleBackend = lsfgLinuxAngleBackend(process.platform, lsfgEnabled)
+        if (angleBackend) {
+            ElectronApp.commandLine.appendSwitch('use-angle', angleBackend)
         }
         this.loadApplicationDefaults()
 
@@ -349,9 +360,6 @@ export default class Application {
         const lsfgOpts = lsfgWindowOptions(process.platform, normalizeLsfgCompat(storedSettings), wantFullscreen)
         if (lsfgOpts.fullscreen !== undefined) {
             windowOptions.fullscreen = lsfgOpts.fullscreen
-            if (lsfgOpts.frame === false) {
-                windowOptions.frame = false
-            }
         } else if (wantFullscreen) {
             windowOptions.fullscreen = true
         }

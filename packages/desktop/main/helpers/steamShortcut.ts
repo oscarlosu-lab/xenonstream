@@ -2,6 +2,7 @@ import fs from 'node:fs'
 import https from 'node:https'
 import os from 'node:os'
 import path from 'node:path'
+import { execFileSync } from 'node:child_process'
 import { app } from 'electron'
 import { LaunchEnvironment, launchTarget, validateProfileName } from './instanceProfile'
 
@@ -47,6 +48,7 @@ export interface SteamShortcutDeps {
     extraSteamRoots?: string[]
     fallbackIconPath?: string
     fetchImage?: (url: string) => Promise<Buffer | null>
+    readWindowsSteamPath?: () => string | null
 }
 
 const CRC32_TABLE = (() => {
@@ -117,7 +119,7 @@ function parseVdfMap(buf: Buffer, startOffset: number): { map: VdfObject; nextOf
             throw new Error(`Unsupported binary VDF field type: ${type}`)
         }
     }
-    return { map, nextOffset: offset }
+    throw new Error('Truncated VDF map: missing end marker')
 }
 
 /** Parses a Steam binary shortcuts.vdf buffer into an ordered list of shortcut entries. */
@@ -209,6 +211,54 @@ export function isTrustedSteamArtworkUrl(rawUrl: unknown): string | null {
     }
 }
 
+export function detectImageExtension(buf: Buffer | null | undefined): '.png' | '.jpg' | null {
+    if (!buf || buf.length < 3) {
+        return null
+    }
+    if (
+        buf.length >= 8
+        && buf[0] === 0x89
+        && buf[1] === 0x50
+        && buf[2] === 0x4e
+        && buf[3] === 0x47
+        && buf[4] === 0x0d
+        && buf[5] === 0x0a
+        && buf[6] === 0x1a
+        && buf[7] === 0x0a
+    ) {
+        return '.png'
+    }
+    if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) {
+        return '.jpg'
+    }
+    return null
+}
+
+export function parseWindowsSteamPathRegistryOutput(stdout: string): string | null {
+    if (!stdout) {
+        return null
+    }
+    const match = stdout.match(/SteamPath\s+REG_\w+\s+(.+)/i)
+    if (!match?.[1]) {
+        return null
+    }
+    const cleaned = match[1].trim().replace(/\//g, '\\')
+    return cleaned !== '' ? cleaned : null
+}
+
+function readWindowsSteamPathFromRegistry(): string | null {
+    try {
+        const stdout = execFileSync('reg', ['query', 'HKCU\\Software\\Valve\\Steam', '/v', 'SteamPath'], {
+            encoding: 'utf8',
+            timeout: 1500,
+            windowsHide: true,
+        })
+        return parseWindowsSteamPathRegistryOutput(stdout)
+    } catch {
+        return null
+    }
+}
+
 function downloadTrustedImage(rawUrl: string, redirectsLeft = MAX_REDIRECTS): Promise<Buffer | null> {
     const safeUrl = isTrustedSteamArtworkUrl(rawUrl)
     if (!safeUrl) {
@@ -230,7 +280,7 @@ function downloadTrustedImage(rawUrl: string, redirectsLeft = MAX_REDIRECTS): Pr
                 return
             }
             const contentType = String(res.headers['content-type'] ?? '').toLowerCase()
-            if (status !== 200 || (contentType && !contentType.startsWith('image/'))) {
+            if (status !== 200 || !contentType.startsWith('image/')) {
                 res.resume()
                 resolve(null)
                 return
@@ -246,7 +296,14 @@ function downloadTrustedImage(rawUrl: string, redirectsLeft = MAX_REDIRECTS): Pr
                 }
                 chunks.push(chunk)
             })
-            res.on('end', () => resolve(chunks.length > 0 ? Buffer.concat(chunks) : null))
+            res.on('end', () => {
+                if (chunks.length === 0) {
+                    resolve(null)
+                    return
+                }
+                const data = Buffer.concat(chunks)
+                resolve(detectImageExtension(data) ? data : null)
+            })
             res.on('error', () => resolve(null))
         })
         req.on('timeout', () => {
@@ -262,12 +319,17 @@ export function findSteamUserDataDirs(
     env: Record<string, string | undefined>,
     homeDir = os.homedir(),
     extraSteamRoots: readonly string[] = [],
+    readWindowsSteamPath?: () => string | null,
 ): string[] {
     if (platform !== 'win32' && platform !== 'linux') {
         return []
     }
     const candidates: string[] = [...extraSteamRoots]
     if (platform === 'win32') {
+        const regPath = (readWindowsSteamPath ?? readWindowsSteamPathFromRegistry)()
+        if (regPath) {
+            candidates.push(path.join(regPath, 'userdata'))
+        }
         const pf86 = env['PROGRAMFILES(X86)'] || env.ProgramFiles || 'C:\\Program Files (x86)'
         const pf = env.PROGRAMFILES || 'C:\\Program Files'
         candidates.push(
@@ -318,9 +380,9 @@ export function findSteamUserDataDirs(
 export function canAddToSteam(
     platform: string,
     env: Record<string, string | undefined>,
-    deps: Pick<SteamShortcutDeps, 'homeDir' | 'extraSteamRoots'> = {},
+    deps: Pick<SteamShortcutDeps, 'homeDir' | 'extraSteamRoots' | 'readWindowsSteamPath'> = {},
 ): boolean {
-    return findSteamUserDataDirs(platform, env, deps.homeDir, deps.extraSteamRoots).length > 0
+    return findSteamUserDataDirs(platform, env, deps.homeDir, deps.extraSteamRoots, deps.readWindowsSteamPath).length > 0
 }
 
 function buildSteamCommandSpec(
@@ -400,6 +462,35 @@ function resolveDefaultIconBuffer(fallbackIconPath?: string): { iconPath: string
     return { iconPath: '', buffer: null }
 }
 
+const USER_OWNED_FIELDS = new Set([
+    'tags',
+    'lastplaytime',
+    'ishidden',
+    'allowdesktopconfig',
+    'allowoverlay',
+    'openvr',
+])
+
+function findKeyCI(entry: VdfObject, name: string): string | undefined {
+    const lower = name.toLowerCase()
+    return Object.keys(entry).find((key) => key.toLowerCase() === lower)
+}
+
+function mergeShortcutEntry(existing: VdfObject, nextEntry: VdfObject): VdfObject {
+    const merged: VdfObject = { ...existing }
+    for (const [key, value] of Object.entries(nextEntry)) {
+        const existingKey = findKeyCI(merged, key)
+        if (USER_OWNED_FIELDS.has(key.toLowerCase())) {
+            if (existingKey === undefined) {
+                merged[key] = value
+            }
+            continue
+        }
+        merged[existingKey ?? key] = value
+    }
+    return merged
+}
+
 function upsertShortcutEntry(entries: VdfObject[], nextEntry: VdfObject): VdfObject[] {
     const nextExe = String(nextEntry.Exe ?? '').toLowerCase()
     const nextOpts = String(nextEntry.LaunchOptions ?? '').toLowerCase()
@@ -414,7 +505,7 @@ function upsertShortcutEntry(entries: VdfObject[], nextEntry: VdfObject): VdfObj
     })
 
     if (existingIdx >= 0) {
-        out[existingIdx] = { ...out[existingIdx], ...nextEntry }
+        out[existingIdx] = mergeShortcutEntry(out[existingIdx], nextEntry)
     } else {
         out.push(nextEntry)
     }
@@ -448,7 +539,13 @@ export async function addSteamShortcutWithArtwork(
     environment: LaunchEnvironment,
     deps: SteamShortcutDeps = {},
 ): Promise<SteamShortcutResult> {
-    const userDirs = findSteamUserDataDirs(environment.platform, environment.env, deps.homeDir, deps.extraSteamRoots)
+    const userDirs = findSteamUserDataDirs(
+        environment.platform,
+        environment.env,
+        deps.homeDir,
+        deps.extraSteamRoots,
+        deps.readWindowsSteamPath,
+    )
     if (userDirs.length === 0) {
         return { ok: false, profilesUpdated: 0, artworkCount: 0, reason: 'steam_not_found' }
     }
@@ -476,7 +573,8 @@ export async function addSteamShortcutWithArtwork(
     const finalPoster = posterBuf ?? fallbackBuffer
     const finalHero = heroBuf ?? headerBuf ?? posterBuf ?? fallbackBuffer
     const finalHeader = headerBuf ?? heroBuf ?? posterBuf ?? fallbackBuffer
-    const finalLogo = logoBuf ?? fallbackBuffer
+    // Only write a custom logo for games; never stamp the XenonStream logo over game heroes.
+    const finalLogo = isGame ? logoBuf : (logoBuf ?? fallbackBuffer)
 
     const entry: VdfObject = {
         appid: appId,
@@ -516,14 +614,15 @@ export async function addSteamShortcutWithArtwork(
             const gridDir = path.join(configDir, 'grid')
             fs.mkdirSync(gridDir, { recursive: true })
             const assets: Array<[string, Buffer | null]> = [
-                [`${appId}p.png`, finalPoster],
-                [`${appId}_hero.png`, finalHero],
-                [`${appId}_logo.png`, finalLogo],
-                [`${appId}.png`, finalHeader],
+                [`${appId}p`, finalPoster],
+                [`${appId}_hero`, finalHero],
+                [`${appId}_logo`, finalLogo],
+                [`${appId}`, finalHeader],
             ]
-            for (const [fileName, data] of assets) {
-                if (data && data.length > 0) {
-                    fs.writeFileSync(path.join(gridDir, fileName), data)
+            for (const [stem, data] of assets) {
+                const ext = detectImageExtension(data)
+                if (data && ext) {
+                    fs.writeFileSync(path.join(gridDir, `${stem}${ext}`), data)
                     artworkCount += 1
                 }
             }

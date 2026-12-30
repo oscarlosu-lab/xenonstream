@@ -43,7 +43,7 @@ export function sumFiniteTimeBuckets(buckets: unknown): number | undefined {
         }
         const entry = raw as Record<string, unknown>
         if (entry.IsUnlimited === true || entry.isUnlimited === true || entry.unlimited === true) {
-            continue
+            return undefined
         }
         const secCandidate = entry.SecondsLeft ?? entry.secondsLeft ?? entry.RemainingSeconds ?? entry.remainingSeconds
         const minCandidate = entry.RemainingMinutes ?? entry.remainingMinutes
@@ -64,6 +64,19 @@ export function sumFiniteTimeBuckets(buckets: unknown): number | undefined {
     return total
 }
 
+function hasUnlimitedBucket(buckets: unknown): boolean {
+    if (!Array.isArray(buckets)) {
+        return false
+    }
+    return buckets.some((raw) => {
+        if (!raw || typeof raw !== 'object') {
+            return false
+        }
+        const entry = raw as Record<string, unknown>
+        return entry.IsUnlimited === true || entry.isUnlimited === true || entry.unlimited === true
+    })
+}
+
 /** Remaining seconds of a message from the stream; undefined when it says nothing about a running timer. */
 export function timeLeftFromMessage(message: unknown): number | undefined {
     const { target, content } = (message ?? {}) as { target?: unknown; content?: unknown }
@@ -80,9 +93,11 @@ export function timeLeftFromMessage(message: unknown): number | undefined {
     if (payload.IsTimerActive !== true) {
         return undefined
     }
-    const bucketTotal = sumFiniteTimeBuckets(
-        payload.Buckets ?? payload.buckets ?? payload.TimeBuckets ?? payload.timeBuckets ?? payload.Entitlements ?? payload.entitlements,
-    )
+    const rawBuckets = payload.Buckets ?? payload.buckets ?? payload.TimeBuckets ?? payload.timeBuckets ?? payload.Entitlements ?? payload.entitlements
+    if (hasUnlimitedBucket(rawBuckets)) {
+        return undefined
+    }
+    const bucketTotal = sumFiniteTimeBuckets(rawBuckets)
     if (bucketTotal !== undefined) {
         return bucketTotal
     }

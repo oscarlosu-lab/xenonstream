@@ -12,11 +12,16 @@ import {
     canAddToSteam,
     computeSteamShortcutAppId,
     crc32Utf8,
+    detectImageExtension,
     findSteamUserDataDirs,
     isTrustedSteamArtworkUrl,
     parseShortcutsVdf,
+    parseWindowsSteamPathRegistryOutput,
     serializeShortcutsVdf,
 } from '../../main/helpers/steamShortcut'
+
+const PNG_MAGIC = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
+const JPG_MAGIC = Buffer.from([0xff, 0xd8, 0xff, 0xe0])
 
 describe('Steam shortcuts and grid artwork helper', () => {
     const tempDirs: string[] = []
@@ -56,6 +61,10 @@ describe('Steam shortcuts and grid artwork helper', () => {
         const buf = serializeShortcutsVdf(original)
         expect(parseShortcutsVdf(buf)).toEqual(original)
         expect(parseShortcutsVdf(Buffer.alloc(0))).toEqual([])
+        // Truncated VDF missing final 0x08 must throw instead of silently losing shortcuts
+        expect(() => parseShortcutsVdf(buf.subarray(0, buf.length - 1))).toThrow(/missing end marker/i)
+        // Unsupported VDF field type must throw
+        expect(() => parseShortcutsVdf(Buffer.from([0x07, 0x61, 0x00, 0x08]))).toThrow(/Unsupported binary VDF/i)
     })
 
     test('validates trusted Xbox/Microsoft artwork URLs strictly', () => {
@@ -104,9 +113,10 @@ describe('Steam shortcuts and grid artwork helper', () => {
         fs.writeFileSync(vdfPath, serializeShortcutsVdf([existingEntry]))
 
         const fallbackIcon = path.join(home, 'logo.png')
-        fs.writeFileSync(fallbackIcon, Buffer.from('FALLBACK_PNG'))
-        const posterBuf = Buffer.from('POSTER_PNG')
-        const heroBuf = Buffer.from('HERO_PNG')
+        const fallbackBuf = Buffer.concat([PNG_MAGIC, Buffer.from('FALLBACK')])
+        fs.writeFileSync(fallbackIcon, fallbackBuf)
+        const posterBuf = Buffer.concat([PNG_MAGIC, Buffer.from('POSTER')])
+        const heroBuf = Buffer.concat([JPG_MAGIC, Buffer.from('HERO')])
         const fetchImage = jest.fn(async (url: string) => {
             if (url.includes('poster')) return posterBuf
             if (url.includes('hero')) return heroBuf
@@ -126,7 +136,7 @@ describe('Steam shortcuts and grid artwork helper', () => {
                 name: 'Halo Infinite',
                 artwork: {
                     poster: 'https://store-images.s-microsoft.com/poster.png',
-                    hero: 'https://store-images.s-microsoft.com/hero.png',
+                    hero: 'https://store-images.s-microsoft.com/hero.jpg',
                 },
             },
             env,
@@ -135,7 +145,8 @@ describe('Steam shortcuts and grid artwork helper', () => {
 
         expect(first.ok).toBe(true)
         expect(first.profilesUpdated).toBe(1)
-        expect(first.artworkCount).toBe(4)
+        // Game shortcut skips XenonStream logo when no game logo URL is provided
+        expect(first.artworkCount).toBe(3)
         expect(fs.existsSync(`${vdfPath}.bak`)).toBe(true)
 
         const parsed = parseShortcutsVdf(fs.readFileSync(vdfPath))
@@ -145,18 +156,78 @@ describe('Steam shortcuts and grid artwork helper', () => {
         expect(parsed[1].LaunchOptions).toBe('--connect=xcloud_halo_inf')
 
         const gridDir = path.join(configDir, 'grid')
-        expect(fs.readFileSync(path.join(gridDir, `${first.appId}p.png`)).toString()).toBe('POSTER_PNG')
-        expect(fs.readFileSync(path.join(gridDir, `${first.appId}_hero.png`)).toString()).toBe('HERO_PNG')
-        expect(fs.readFileSync(path.join(gridDir, `${first.appId}.png`)).toString()).toBe('HERO_PNG')
-        expect(fs.readFileSync(path.join(gridDir, `${first.appId}_logo.png`)).toString()).toBe('FALLBACK_PNG')
+        expect(fs.readFileSync(path.join(gridDir, `${first.appId}p.png`)).equals(posterBuf)).toBe(true)
+        expect(fs.readFileSync(path.join(gridDir, `${first.appId}_hero.jpg`)).equals(heroBuf)).toBe(true)
+        expect(fs.readFileSync(path.join(gridDir, `${first.appId}.jpg`)).equals(heroBuf)).toBe(true)
+        expect(fs.existsSync(path.join(gridDir, `${first.appId}_logo.png`))).toBe(false)
 
-        // Second run updates in place instead of duplicating
+        // App shortcut writes all 4 assets (including fallback logo)
+        const appShortcut = await addSteamShortcutWithArtwork(
+            { name: 'XenonStream' },
+            env,
+            { homeDir: home, extraSteamRoots: [steamRoot], fallbackIconPath: fallbackIcon, fetchImage },
+        )
+        expect(appShortcut.ok).toBe(true)
+        expect(appShortcut.artworkCount).toBe(4)
+        expect(fs.existsSync(path.join(gridDir, `${appShortcut.appId}_logo.png`))).toBe(true)
+
+        // Second run preserves user-owned tags/LastPlayTime/IsHidden and updates lowercase keys without duplicating
+        const existingGamePath = path.join(configDir, 'shortcuts.vdf')
+        const entriesBefore = parseShortcutsVdf(fs.readFileSync(existingGamePath))
+        const gameEntry = entriesBefore.find((e) => e.AppName === 'Halo Infinite (XenonStream)')!
+        delete gameEntry.AppName
+        gameEntry.appname = 'Halo Infinite (XenonStream)'
+        gameEntry.tags = { '0': 'Cloud Favorites' }
+        gameEntry.LastPlayTime = 1700000000
+        gameEntry.IsHidden = 1
+        fs.writeFileSync(existingGamePath, serializeShortcutsVdf(entriesBefore))
+
         const second = await addSteamShortcutWithArtwork(
             { titleId: 'halo_inf', name: 'Halo Infinite' },
             env,
             { homeDir: home, extraSteamRoots: [steamRoot], fallbackIconPath: fallbackIcon, fetchImage },
         )
         expect(second.ok).toBe(true)
-        expect(parseShortcutsVdf(fs.readFileSync(vdfPath))).toHaveLength(2)
+        const entriesAfter = parseShortcutsVdf(fs.readFileSync(vdfPath))
+        expect(entriesAfter).toHaveLength(3)
+        const updatedGame = entriesAfter.find((e) => e.appname === 'Halo Infinite (XenonStream)')!
+        expect(updatedGame).toBeDefined()
+        expect(updatedGame.AppName).toBeUndefined()
+        expect(updatedGame.tags).toEqual({ '0': 'Cloud Favorites' })
+        expect(updatedGame.LastPlayTime).toBe(1700000000)
+        expect(updatedGame.IsHidden).toBe(1)
+    })
+
+    test('detects image magic bytes, Windows registry Steam path, and Flatpak launch command', async () => {
+        expect(detectImageExtension(PNG_MAGIC)).toBe('.png')
+        expect(detectImageExtension(JPG_MAGIC)).toBe('.jpg')
+        expect(detectImageExtension(Buffer.from('NOT_AN_IMAGE'))).toBeNull()
+
+        expect(parseWindowsSteamPathRegistryOutput(
+            'HKEY_CURRENT_USER\\Software\\Valve\\Steam\r\n    SteamPath    REG_SZ    d:/games/steam\r\n',
+        )).toBe('d:\\games\\steam')
+        expect(parseWindowsSteamPathRegistryOutput('')).toBeNull()
+
+        const home = makeTempDir()
+        const customWinSteam = path.join(home, 'D_Steam')
+        fs.mkdirSync(path.join(customWinSteam, 'userdata', '999999'), { recursive: true })
+        const foundWin = findSteamUserDataDirs('win32', {}, home, [], () => customWinSteam)
+        expect(foundWin.some((p) => p.includes('999999'))).toBe(true)
+
+        const vdfUser = path.join(customWinSteam, 'userdata', '999999')
+        const res = await addSteamShortcutWithArtwork(
+            { titleId: 'halo_inf', name: 'Halo Infinite' },
+            {
+                platform: 'linux',
+                execPath: '/app/main/xenonstream-desktop',
+                env: { FLATPAK_ID: 'io.github.oscarlosu_lab.xenonstream' },
+                profile: '',
+            },
+            { homeDir: home, extraSteamRoots: [path.join(customWinSteam, 'userdata')], fetchImage: async () => null },
+        )
+        expect(res.ok).toBe(true)
+        const parsed = parseShortcutsVdf(fs.readFileSync(path.join(vdfUser, 'config', 'shortcuts.vdf')))
+        expect(parsed[0].Exe).toBe('"/usr/bin/flatpak"')
+        expect(parsed[0].LaunchOptions).toBe('run io.github.oscarlosu_lab.xenonstream --connect=xcloud_halo_inf')
     })
 })

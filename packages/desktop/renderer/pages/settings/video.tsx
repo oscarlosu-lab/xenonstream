@@ -293,9 +293,9 @@ function SettingsVideo() {
                     </p>
 
                     <p>
-                        <label>{t('settings.videoAudio.lsfgCompatLabel')}</label>
+                        <label htmlFor='setting-lsfg-compat' style={{ width: 'auto', minWidth: 0, maxWidth: 'calc(100% - 34px)' }}>{t('settings.videoAudio.lsfgCompatLabel')}</label>
                         <span style={{ minWidth: 0 }}>
-                            <input type='checkbox' aria-label={t('settings.videoAudio.lsfgCompatLabel')} checked={Boolean(settings.video_lsfg_compat)} onChange={() => {
+                            <input id='setting-lsfg-compat' type='checkbox' aria-label={t('settings.videoAudio.lsfgCompatLabel')} checked={Boolean(settings.video_lsfg_compat)} onChange={() => {
                                 setSettings({ ...settings, video_lsfg_compat: !settings.video_lsfg_compat })
                             }} />
                         </span><br />

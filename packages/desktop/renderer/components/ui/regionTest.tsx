@@ -19,10 +19,12 @@ function RegionTest() {
     const [state, setState] = React.useState<TestState>({ status: 'idle' })
     const mounted = React.useRef(true)
     const running = React.useRef(false)
+    const runIdRef = React.useRef(0)
     React.useEffect(() => {
         mounted.current = true
         return () => {
             mounted.current = false
+            runIdRef.current += 1
             if (running.current) {
                 running.current = false
                 Promise.resolve(Ipc.send('xCloud', 'cancelTestRegions')).catch(() => {})
@@ -32,12 +34,15 @@ function RegionTest() {
 
     function run() {
         if (state.status === 'running') return
+        const runId = ++runIdRef.current
         running.current = true
         setState({ status: 'running' })
         Ipc.send('xCloud', 'testRegions').then((result: { regions?: RegionResult[] }) => {
+            if (runId !== runIdRef.current) return
             running.current = false
             if (mounted.current) setState({ status: 'done', regions: result?.regions ?? [] })
         }).catch(() => {
+            if (runId !== runIdRef.current) return
             running.current = false
             if (mounted.current) setState({ status: 'error' })
         })

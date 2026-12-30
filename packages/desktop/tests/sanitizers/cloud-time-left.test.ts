@@ -56,18 +56,21 @@ describe('cloud time left', () => {
         ipc.destroy()
     })
 
-    test('sums multiple finite cloud time buckets while ignoring unlimited and invalid entries', () => {
+    test('sums multiple finite cloud time buckets and returns undefined when any bucket is unlimited', () => {
         expect(sumFiniteTimeBuckets([
             { SecondsLeft: 3600 },
             { remainingSeconds: 1800 },
             { RemainingMinutes: 30 },
-            { SecondsLeft: 99999, IsUnlimited: true },
             { SecondsLeft: -10 },
             { SecondsLeft: 1e12 },
             null,
         ])).toBe(7200)
 
         expect(sumFiniteTimeBuckets([{ SecondsLeft: 9999, isUnlimited: true }])).toBeUndefined()
+        expect(sumFiniteTimeBuckets([
+            { SecondsLeft: 3600, IsUnlimited: false },
+            { SecondsLeft: 99999, IsUnlimited: true },
+        ])).toBeUndefined()
         expect(sumFiniteTimeBuckets([])).toBeUndefined()
 
         expect(timeLeftFromMessage(message({
@@ -76,9 +79,17 @@ describe('cloud time left', () => {
             Buckets: [
                 { SecondsLeft: 3600, IsUnlimited: false },
                 { RemainingSeconds: 7200, IsUnlimited: false },
-                { SecondsLeft: 50000, IsUnlimited: true },
             ],
         }))).toBe(10800)
+
+        expect(timeLeftFromMessage(message({
+            IsTimerActive: true,
+            SecondsLeft: 3600,
+            Buckets: [
+                { SecondsLeft: 3600, IsUnlimited: false },
+                { SecondsLeft: 50000, IsUnlimited: true },
+            ],
+        }))).toBeUndefined()
 
         // Inactive timer still returns undefined even if buckets are present
         expect(timeLeftFromMessage(message({

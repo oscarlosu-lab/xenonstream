@@ -138,4 +138,34 @@ describe('testRegions request', () => {
         await expect(ipc.cancelTestRegions()).resolves.toBe(true)
         ipc.destroy()
     })
+
+    test('cancelling clears the in-flight promise so a new run starts fresh immediately', async () => {
+        jest.resetModules()
+        const resolvers: Array<(value: any[]) => void> = []
+        const signals: AbortSignal[] = []
+        const measure = jest.fn((_regions: any, _deps: any, signal: AbortSignal) => {
+            signals.push(signal)
+            return new Promise<any[]>((resolve) => {
+                resolvers.push(resolve)
+            })
+        })
+        jest.doMock('../../main/helpers/networkTest', () => ({ testRegions: measure }))
+        jest.doMock('../../main/helpers/titlemanager', () => ({ __esModule: true, default: class {} }))
+        const { default: IpcxCloud } = await import('../../main/ipc/xcloud')
+        const ipc = new IpcxCloud({ _cloudRegions: [], log: () => undefined } as any)
+
+        const firstRun = ipc.testRegions()
+        await ipc.cancelTestRegions()
+        expect(signals[0].aborted).toBe(true)
+
+        const secondRun = ipc.testRegions()
+        expect(measure).toHaveBeenCalledTimes(2)
+        expect(signals[1].aborted).toBe(false)
+
+        resolvers[0]([{ name: 'ABORTED' }])
+        resolvers[1]([{ name: 'FRESH' }])
+        await expect(firstRun).resolves.toEqual({ regions: [{ name: 'ABORTED' }] })
+        await expect(secondRun).resolves.toEqual({ regions: [{ name: 'FRESH' }] })
+        ipc.destroy()
+    })
 })

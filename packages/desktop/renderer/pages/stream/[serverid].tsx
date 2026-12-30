@@ -100,30 +100,54 @@ function Stream() {
             startingSessionRef.current = true
             beginLaunch()
 
-            // Stream is not ready yet, lets start it...
-            Ipc.send('streaming', 'startStream', {
-                type: streamType,
-                target: serverId,
-                resolution: activeResolution,
-                legacyLaunch: legacyLaunchEnabled(),
-            }).then((result:string) => {
+            const launchStream = () => {
                 if(!isMounted) {
+                    startingSessionRef.current = false
                     return
                 }
-                console.log('StartStream session:', result)
-                markLaunch('session-id-received')
-                disconnectRequestedRef.current = false
-                setSessionId(result)
+                // Stream is not ready yet, lets start it...
+                Ipc.send('streaming', 'startStream', {
+                    type: streamType,
+                    target: serverId,
+                    resolution: activeResolution,
+                    legacyLaunch: legacyLaunchEnabled(),
+                }).then((result:string) => {
+                    if(!isMounted) {
+                        return
+                    }
+                    console.log('StartStream session:', result)
+                    markLaunch('session-id-received')
+                    disconnectRequestedRef.current = false
+                    setSessionId(result)
 
-            }).catch((error) => {
-                startingSessionRef.current = false
-                if(!isMounted) {
-                    return
-                }
-                console.log('Failed to start stream:', error)
-                const cause = causeFromStartError(error)
-                endWith(cause, cause === 'notIncluded' ? undefined : error)
-            })
+                }).catch((error) => {
+                    startingSessionRef.current = false
+                    if(!isMounted) {
+                        return
+                    }
+                    console.log('Failed to start stream:', error)
+                    const cause = causeFromStartError(error)
+                    endWith(cause, cause === 'notIncluded' ? undefined : error)
+                })
+            }
+
+            // Wait briefly for any previous session stopStream to finish (e.g. 1440p -> 1080p fallback reconnect).
+            if (disconnectRequestedRef.current) {
+                let waitTimer: ReturnType<typeof setTimeout> | undefined
+                Promise.race([
+                    stopStreamRef.current.catch(() => undefined),
+                    new Promise<void>((resolve) => {
+                        waitTimer = setTimeout(resolve, 3000)
+                    }),
+                ]).finally(() => {
+                    if (waitTimer !== undefined) {
+                        clearTimeout(waitTimer)
+                        waitTimer = undefined
+                    }
+                }).then(launchStream, launchStream)
+            } else {
+                launchStream()
+            }
             return () => {
                 isMounted = false
             }
@@ -410,6 +434,8 @@ function Stream() {
         }
         peer?.addEventListener?.('connectionstatechange', peerStateHandler)
 
+        let connectionStateHandler: ((event: any) => void) | undefined
+
         if (shouldArmResolutionFallback(activeResolution, settings.video_enabled, fallbackTriggeredRef.current)) {
             fallbackWatch = startResolutionFallbackWatch({
                 hasVideoFrame: async () => {
@@ -443,12 +469,36 @@ function Stream() {
                         return
                     }
                     fallbackTriggeredRef.current = true
+                    isUnmounting = true
+                    iceSignal.cancelled = true
                     setFallbackNotice(true)
                     logStreamPath(`1440p black-screen guard: reconnecting once at ${targetHeight}p`)
+                    if (connectionStateHandler) {
+                        xPlayer.getEventBus().removeListener?.('connectionstate', connectionStateHandler)
+                    }
+                    peer?.removeEventListener?.('connectionstatechange', peerStateHandler)
+                    fallbackWatch?.stop()
+                    stopPictureWait?.()
+                    stopPictureWait = undefined
+                    stopStartupAudioProbe?.()
+                    stopStartupAudioProbe = undefined
+                    stopFrameWatch()
+                    if (keepaliveInterval !== undefined) {
+                        clearInterval(keepaliveInterval)
+                        keepaliveInterval = undefined
+                    }
+                    if (pathLogInterval !== undefined) {
+                        clearInterval(pathLogInterval)
+                        pathLogInterval = undefined
+                    }
+                    if (stopFollowingPicture !== undefined) {
+                        stopFollowingPicture()
+                        stopFollowingPicture = undefined
+                    }
+                    clearRecoveryTimer()
                     onDisconnect()
                     xPlayer.close()
                     startingSessionRef.current = false
-                    disconnectRequestedRef.current = false
                     setFallbackResolution(targetHeight)
                     setxPlayer(undefined)
                     setSessionId('')
@@ -527,7 +577,7 @@ function Stream() {
             xPlayer.close()
         })
 
-        const connectionStateHandler = (event) => {
+        connectionStateHandler = (event) => {
             if(isUnmounting){
                 return
             }
