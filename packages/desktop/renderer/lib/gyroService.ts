@@ -35,7 +35,7 @@ const FROZEN_BUFFER_MS = 450
 const FROZEN_MIN_MAG_DPS = 1.5
 const HID_PRIORITY_MS = 250
 const WINRT_PRIORITY_MS = 1000
-const NATIVE_FALLBACK_MS = 1800
+const NATIVE_FALLBACK_MS = 2500
 const STATUS_STALE_MS = 2000
 const HZ_WINDOW_MS = 1000
 
@@ -168,6 +168,7 @@ export class GyroInputService {
     private nativeDeviceModel = ''
     private nativeDiagHz = 0
     private nativeRebinds = 0
+    private lastWinRtHeartbeatMs = 0
     private winRtSampleTimes: number[] = []
     private sensorSampleTimes: number[] = []
     private motionSampleTimes: number[] = []
@@ -226,17 +227,28 @@ export class GyroInputService {
                     if (payload.type === 'ready') {
                         this.clearNativeFallbackTimer()
                         this.stopBrowserSensors()
+                        this.lastWinRtHeartbeatMs = performance.now()
                         this.nativeDeviceModel = payload.model || ''
                     } else if (payload.type === 'unavailable') {
+                        if (payload.reason === 'transient_no_sensor') {
+                            return
+                        }
+                        this.lastWinRtHeartbeatMs = 0
                         this.clearNativeFallbackTimer()
                         this.startBrowserSensors()
+                    } else if (payload.type === 'worker_exit') {
+                        this.lastWinRtHeartbeatMs = 0
                     } else if (payload.type === 'diag') {
+                        if (payload.hz > 0) {
+                            this.lastWinRtHeartbeatMs = performance.now()
+                        }
                         this.nativeDiagHz = payload.hz
                         this.nativeRebinds = payload.rebinds
                     } else if (payload.type === 'sample') {
                         this.clearNativeFallbackTimer()
                         this.stopBrowserSensors()
                         const nowMs = performance.now()
+                        this.lastWinRtHeartbeatMs = nowMs
                         this.winRtSampleTimes.push(nowMs)
                         while (this.winRtSampleTimes.length > 0 && (nowMs - this.winRtSampleTimes[0]) > HZ_WINDOW_MS) {
                             this.winRtSampleTimes.shift()
@@ -515,6 +527,7 @@ export class GyroInputService {
         this.nativeDeviceModel = ''
         this.nativeDiagHz = 0
         this.nativeRebinds = 0
+        this.lastWinRtHeartbeatMs = 0
         this.winRtSampleTimes = []
         this.sensorSampleTimes = []
         this.motionSampleTimes = []
@@ -609,7 +622,8 @@ export class GyroInputService {
             }
         }
 
-        const winRtIdle = !this.latestWinRtSample || (nowMs - this.latestWinRtSample.timestampMs) > WINRT_PRIORITY_MS
+        const lastWinRtActivityMs = Math.max(this.latestWinRtSample?.timestampMs ?? 0, this.lastWinRtHeartbeatMs)
+        const winRtIdle = !this.latestWinRtSample || (nowMs - lastWinRtActivityMs) > WINRT_PRIORITY_MS
 
         if (hidIdle && winRtIdle && this.latestWinRtSample && !this.browserSensorsStarted && this.started) {
             // Native WinRT stopped sending samples for >1 s: lazily spin up browser sensor fallback.
@@ -715,7 +729,8 @@ export class GyroInputService {
             }
             return times.length
         }
-        if (this.latestWinRtSample && (nowMs - this.latestWinRtSample.timestampMs) <= WINRT_PRIORITY_MS) {
+        const lastWinRtActivityMs = Math.max(this.latestWinRtSample?.timestampMs ?? 0, this.lastWinRtHeartbeatMs)
+        if (this.latestWinRtSample && (nowMs - lastWinRtActivityMs) <= WINRT_PRIORITY_MS) {
             const measuredHz = pruneHz(this.winRtSampleTimes)
             return {
                 supported: true,

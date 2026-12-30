@@ -768,4 +768,184 @@ describe('Gyroscope protocol, WebHID/permission security, WinRT bridge, processo
             else delete (global as any).navigator
         }
     })
+
+    test('ROG Ally X regression: filtered gravity, smooth auto-axis sign, no roll drop, and opposing wrist preservation', () => {
+        // 1) Smooth sign transition across -4.5 m/s^2 (no step flip)
+        const justAbove = resolveGyroAxes({ yawDegPerSec: 40, pitchDegPerSec: 0, rollDegPerSec: 0, gravity: { x: 0, y: -4.4, z: 7 } }, 'auto', false).yaw
+        const justBelow = resolveGyroAxes({ yawDegPerSec: 40, pitchDegPerSec: 0, rollDegPerSec: 0, gravity: { x: 0, y: -4.6, z: 7 } }, 'auto', false).yaw
+        expect(Math.abs(justAbove - justBelow)).toBeLessThan(8)
+
+        // 2) Never drops roll when yzMag < 2.0
+        const lowYz = resolveGyroAxes({ yawDegPerSec: -20, pitchDegPerSec: 0, rollDegPerSec: 237, gravity: { x: 4.1, y: -1.38, z: 0.4 } }, 'auto', false)
+        expect(lowYz.yaw).toBeGreaterThan(150)
+
+        // 3) Dominant roll stays strong despite opposing wrist yaw coupling
+        const opposing = resolveGyroAxes({ yawDegPerSec: -128.84, pitchDegPerSec: 0, rollDegPerSec: 335.08, gravity: { x: -8.63, y: 14.0, z: 6.43 } }, 'auto', false)
+        expect(opposing.yaw).toBeGreaterThan(180)
+
+        // 4) Replay exact ROG Xbox Ally X fast_pan 2G spikes (ay=19.5, low-YZ drops) through GyroProcessor
+        const proc = new GyroProcessor()
+        const cfg = sanitizeGyroConfig({
+            mode: 'right_stick',
+            activation: 'always',
+            yawAxis: 'auto',
+            sensitivity: 100,
+            deadzone: 2,
+            antiDeadzone: 12,
+            smoothing: 20,
+            invertX: false,
+            invertY: true,
+        })
+        // Seed normal handheld gravity (tilted upright)
+        proc.process({ yawDegPerSec: 0, pitchDegPerSec: 0, rollDegPerSec: 0, gravity: { x: 0, y: 7.5, z: 6.2 } }, 0.05, cfg, true)
+        const spikes = [
+            { y: -23.31, p: -64.88, r: 237.43, g: { x: 4.09, y: -1.38, z: 0.4 } },
+            { y: 53.28, p: 30.52, r: -170.1, g: { x: 7.07, y: -0.79, z: -1.76 } },
+            { y: -26.0, p: -56.64, r: 248.23, g: { x: -1.66, y: 0.62, z: 1.79 } },
+            { y: 51.94, p: 60.24, r: -184.08, g: { x: 5.6, y: -0.67, z: -0.66 } },
+            { y: -19.04, p: -53.28, r: 101.99, g: { x: 3.83, y: -0.65, z: 1.54 } },
+        ]
+        for (const s of spikes) {
+            const out = proc.process({ yawDegPerSec: s.y, pitchDegPerSec: s.p, rollDegPerSec: s.r, gravity: s.g }, 0.05, cfg, true)
+            expect(Math.sign(out.stickX)).toBe(Math.sign(s.r))
+            expect(Math.abs(out.stickX)).toBeGreaterThan(0.3)
+        }
+    })
+
+    test('ROG Ally X regression: WinSensorBridge deliveryMode, diag heartbeat watchdog keepalive, and transient NO_SENSOR retry', () => {
+        expect(parseWinRtSensorLine('READY|ROG Xbox Ally X|MTA|10|10|1|10|10|ev_th0')).toEqual({
+            type: 'ready',
+            model: 'ROG Xbox Ally X',
+            apartment: 'MTA',
+            minGyroMs: 10,
+            actualGyroMs: 10,
+            hasAccelDevice: true,
+            minAccelMs: 10,
+            actualAccelMs: 10,
+            deliveryMode: 'ev_th0',
+        })
+
+        jest.useFakeTimers()
+        let nowMs = 1000
+        const children: Array<SpawnLike & EventEmitter> = []
+        const spawnFn = jest.fn(() => {
+            const c = Object.assign(new EventEmitter(), {
+                stdout: new EventEmitter(),
+                stderr: new EventEmitter(),
+                kill: jest.fn(() => true),
+            }) as unknown as SpawnLike & EventEmitter
+            children.push(c)
+            return c
+        })
+        const bridge = new WinSensorBridge({ platform: 'win32', spawnFn, nowFn: () => nowMs })
+        const sent: NativeGyroPayload[] = []
+        const sub = Object.assign(new EventEmitter(), {
+            isDestroyed: () => false,
+            send: (_ch: string, payload: NativeGyroPayload) => { sent.push(payload) },
+        }) as NativeGyroSubscriber
+
+        try {
+            bridge.subscribe(sub)
+            expect(spawnFn).toHaveBeenCalledTimes(1)
+            children[0].stdout!.emit('data', 'READY|ROG Xbox Ally X RC73XA|MTA|10|10|1|10|10|ev_th0\n')
+
+            // 10 s of stillness with 1 Hz D| heartbeats must NOT trip the 5 s watchdog
+            for (let i = 0; i < 10; i++) {
+                nowMs += 1000
+                children[0].stdout!.emit('data', 'D|50|0|0|0|\n')
+                jest.advanceTimersByTime(1000)
+            }
+            expect(children[0].kill).not.toHaveBeenCalled()
+            expect(spawnFn).toHaveBeenCalledTimes(1)
+
+            // Transient NO_SENSOR after READY retries up to 3 times instead of locking out forever
+            children[0].stdout!.emit('data', 'NO_SENSOR\n')
+            children[0].emit('exit', 0)
+            jest.advanceTimersByTime(1600)
+            expect(spawnFn).toHaveBeenCalledTimes(2)
+            expect(bridge.getStatus().supported).toBe(true)
+
+            bridge.dispose()
+        } finally {
+            jest.useRealTimers()
+            for (const c of children) {
+                c.stdout?.removeAllListeners()
+                c.stderr?.removeAllListeners()
+                c.removeAllListeners()
+            }
+            sub.removeAllListeners()
+        }
+    })
+
+    test('ROG Ally X regression: GyroInputService diag heartbeats keep winrt_native active without flapping to generic_sensor', () => {
+        const origWindowDesc = Object.getOwnPropertyDescriptor(global, 'window')
+        const origNavDesc = Object.getOwnPropertyDescriptor(global, 'navigator')
+        let nativeListener: ((payload: NativeGyroPayload) => void) | null = null
+        let gyroCreated = false
+        let fakeNow = 1000
+        const perfSpy = jest.spyOn(performance, 'now').mockImplementation(() => fakeNow)
+
+        class MockGyroscope {
+            constructor() { gyroCreated = true }
+            addEventListener() {}
+            removeEventListener() {}
+            start() {}
+            stop() {}
+        }
+
+        const service = new GyroInputService()
+        try {
+            Object.defineProperty(global, 'navigator', { configurable: true, value: {} })
+            Object.defineProperty(global, 'window', {
+                configurable: true,
+                value: {
+                    screen: { orientation: { angle: 0 } },
+                    Gyroscope: MockGyroscope,
+                    DeviceMotionEvent: function DeviceMotionEvent() {},
+                    addEventListener: () => {},
+                    removeEventListener: () => {},
+                    XenonStream: {
+                        startNativeGyro: () => Promise.resolve({ supported: true, active: true, model: 'RC73XA' }),
+                        stopNativeGyro: () => Promise.resolve(true),
+                        onNativeGyro: (fn: (payload: NativeGyroPayload) => void) => {
+                            nativeListener = fn
+                            return () => { nativeListener = null }
+                        },
+                    },
+                },
+            })
+
+            service.start()
+            nativeListener?.({ type: 'ready', model: 'RC73XA', deliveryMode: 'ev_th0' })
+            nativeListener?.({ type: 'sample', gx: 0, gy: 0, gz: 0, ax: 0, ay: -7.5, az: -6.2, hasAccel: true, sensorTs: '1', isNew: true, ts: fakeNow })
+
+            // Advance 5 seconds sending diag heartbeats every 900 ms with no new sample events
+            for (let i = 0; i < 6; i++) {
+                fakeNow += 900
+                nativeListener?.({ type: 'diag', hz: 50, freshHz: 0, rebinds: 0, nullCount: 0 })
+                expect(service.consumeSample([], fakeNow)).toBeNull()
+                expect(gyroCreated).toBe(false)
+                expect(service.getStatus().source).toBe('winrt_native')
+            }
+
+            // A transient NO_SENSOR retry does not flap to Generic Sensor immediately
+            nativeListener?.({ type: 'unavailable', reason: 'transient_no_sensor' })
+            expect(gyroCreated).toBe(false)
+            expect(service.getStatus().source).toBe('winrt_native')
+
+            // Zero-Hz diag heartbeats must NOT keep winrt_native pinned forever
+            fakeNow += 1200
+            nativeListener?.({ type: 'diag', hz: 0, freshHz: 0, rebinds: 0, nullCount: 0 })
+            expect(service.getStatus().source).not.toBe('winrt_native')
+            expect(service.consumeSample([], fakeNow)).toBeNull()
+            expect(gyroCreated).toBe(true)
+        } finally {
+            service.stop()
+            perfSpy.mockRestore()
+            if (origWindowDesc) Object.defineProperty(global, 'window', origWindowDesc)
+            else delete (global as any).window
+            if (origNavDesc) Object.defineProperty(global, 'navigator', origNavDesc)
+            else delete (global as any).navigator
+        }
+    })
 })

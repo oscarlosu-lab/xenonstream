@@ -129,6 +129,19 @@ export function sanitizeGyroConfig(raw: Partial<Record<string, unknown>> | undef
     }
 }
 
+function smoothGravitySign(v: number): number {
+    if (!Number.isFinite(v)) {
+        return 1
+    }
+    if (v >= -3.0) {
+        return 1
+    }
+    if (v <= -6.0) {
+        return -1
+    }
+    return (v + 4.5) / 1.5
+}
+
 export function resolveGyroAxes(
     sample: GyroAngularVelocity,
     yawAxis: GyroYawAxis,
@@ -152,20 +165,30 @@ export function resolveGyroAxes(
             }
         }
     } else if (yawAxis === 'auto' && sample.gravity) {
-        // Smart Handheld Combined: ensures BOTH flat horizontal panning (yaw) and steering-wheel tilting (roll)
-        // drive horizontal aim in every handheld posture, matching Armoury Crate SE's Combined Yaw & Roll feel.
+        // Smart Handheld Combined: smooth gravity sign transition avoids flips around -4.5 m/s^2,
+        // keeps roll active even under brief low-YZ acceleration spikes, and preserves dominant-axis aim
+        // when natural wrist movement introduces opposing yaw/roll coupling.
         const { y, z } = sample.gravity
         if (Number.isFinite(y) && Number.isFinite(z)) {
             const yzMag = Math.hypot(y, z)
-            if (yzMag >= 2.0) {
-                const signY = y < -4.5 ? -1 : 1
-                const signZ = z < -4.5 ? -1 : 1
-                const wy = signY * Math.max(0.75, Math.abs(y) / yzMag)
-                const wz = signZ * Math.max(0.75, Math.abs(z) / yzMag)
-                const combined = sample.yawDegPerSec * wy + sample.rollDegPerSec * wz
-                const cap = Math.hypot(sample.yawDegPerSec, sample.rollDegPerSec) * 1.25
-                rawYaw = Math.sign(combined) * Math.min(Math.abs(combined), cap)
+            const signY = smoothGravitySign(y)
+            const signZ = smoothGravitySign(z)
+            const wy = yzMag >= 2.0 ? signY * Math.max(0.75, Math.abs(y) / yzMag) : signY * 0.75
+            const wz = yzMag >= 2.0 ? signZ * Math.max(0.75, Math.abs(z) / yzMag) : signZ * 0.75
+            const yc = sample.yawDegPerSec * wy
+            const rc = sample.rollDegPerSec * wz
+            let combined: number
+            if (yc * rc >= 0) {
+                combined = yc + rc
+            } else {
+                const absY = Math.abs(yc)
+                const absR = Math.abs(rc)
+                const dom = absY >= absR ? yc : rc
+                const dominance = Math.abs(absY - absR) / (absY + absR)
+                combined = (yc + rc) + dom * dominance * 0.65
             }
+            const cap = Math.hypot(sample.yawDegPerSec, sample.rollDegPerSec) * 1.25
+            rawYaw = Math.sign(combined) * Math.min(Math.abs(combined), cap)
         }
     }
     const rawPitch = sample.pitchDegPerSec
@@ -208,7 +231,7 @@ export interface GyroOutput {
 
 const PIXELS_PER_DEG = 1.6
 const RIGHT_STICK_FULL_DEG_PER_SEC = 100
-const STILLNESS_MAX_ABS_DPS = 6.5
+const STILLNESS_MAX_ABS_DPS = 4.5
 const STILLNESS_MAX_SPREAD_DPS = 0.65
 const STILLNESS_MAX_GRAVITY_SPREAD = 0.25
 const STILLNESS_WINDOW_MS = 1000
@@ -266,6 +289,7 @@ export class GyroProcessor {
     private autoBiasPitch = 0
     private autoBiasRoll = 0
     private autoBiasLocked = false
+    private filteredGravity: { x: number; y: number; z: number } | undefined = undefined
     private stillness: StillnessWindow = emptyStillnessWindow()
 
     reset(): void {
@@ -280,7 +304,36 @@ export class GyroProcessor {
         this.autoBiasPitch = 0
         this.autoBiasRoll = 0
         this.autoBiasLocked = false
+        this.filteredGravity = undefined
         this.stillness = emptyStillnessWindow()
+    }
+
+    private updateFilteredGravity(
+        gravity: { x: number; y: number; z: number } | undefined,
+        dtSec: number,
+    ): { x: number; y: number; z: number } | undefined {
+        if (
+            !gravity
+            || !Number.isFinite(gravity.x)
+            || !Number.isFinite(gravity.y)
+            || !Number.isFinite(gravity.z)
+        ) {
+            return undefined
+        }
+        const aMag = Math.hypot(gravity.x, gravity.y, gravity.z)
+        if (!this.filteredGravity) {
+            if (aMag >= 2.0) {
+                this.filteredGravity = { x: gravity.x, y: gravity.y, z: gravity.z }
+            }
+            return this.filteredGravity ?? gravity
+        }
+        if (aMag >= 6.5 && aMag <= 13.5) {
+            const gAlpha = 1 - Math.exp(-dtSec / 0.18)
+            this.filteredGravity.x += gAlpha * (gravity.x - this.filteredGravity.x)
+            this.filteredGravity.y += gAlpha * (gravity.y - this.filteredGravity.y)
+            this.filteredGravity.z += gAlpha * (gravity.z - this.filteredGravity.z)
+        }
+        return this.filteredGravity
     }
 
     getAutoBias(): GyroBias {
@@ -421,6 +474,8 @@ export class GyroProcessor {
             this.updateAutoBias(residualYaw, residualPitch, residualRoll, clampedDt, sample.gravity)
         }
 
+        const effectiveGravity = this.updateFilteredGravity(sample.gravity, clampedDt)
+
         if (!active || config.mode === 'off') {
             this.reset()
             return { stickX: 0, stickY: 0, mouseX: 0, mouseY: 0 }
@@ -430,7 +485,7 @@ export class GyroProcessor {
             yawDegPerSec: residualYaw - this.autoBiasYaw,
             pitchDegPerSec: residualPitch - this.autoBiasPitch,
             rollDegPerSec: residualRoll - this.autoBiasRoll,
-            gravity: sample.gravity,
+            gravity: effectiveGravity,
             rawDegPerSec: sample.rawDegPerSec,
         }
         const mapped = resolveGyroAxes(correctedSample, config.yawAxis, config.swapAxes)
