@@ -26,6 +26,17 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="1.4.5" date="2026-12-30">
+      <description>
+        <ul>
+          <li>Upgraded Windows WinRT native gyroscope polling to event-driven ReadingChanged delegates with AutoResetEvent keepalive, zeroed ReportThreshold/ReportLatency, anti-flap heartbeat, transient NO_SENSOR retries, and filtered Smart Combined Auto axes.</li>
+          <li>Added automatic 1440p to 1080p black-screen fallback (keyframe request, live downgrade, and single clean reconnect awaiting stopStream) with an in-stream notice.</li>
+          <li>Added one-click Add to Steam with grid artwork (poster/hero/header/logo), Flatpak userdata permissions, Windows registry SteamPath detection, safe atomic VDF merges, and magic-byte image validation.</li>
+          <li>Fixed case-insensitive xCloud productId/StoreId matching so lowercase catalog titles (such as DayZ, Fallout 76, and No Man's Sky) load metadata and artwork properly.</li>
+          <li>Added multi-bucket cloud play-time support (unlimited bucket safe), abortable region speed tests, lazy/async library tile images, event-driven video resize readiness, passive startup audio/input diagnostics, and experimental opt-in lsfg-vk / Lossless Scaling compatibility across all 16 languages.</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.4.4" date="2026-12-24">
       <description>
         <ul>
