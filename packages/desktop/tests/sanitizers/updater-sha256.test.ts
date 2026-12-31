@@ -5,6 +5,8 @@ import path from 'node:path'
 import { Readable } from 'node:stream'
 import {
     computeFileSha256,
+    createUpdateSnoozeUntil,
+    DEFAULT_AUTO_CHECK_COOLDOWN_MS,
     findSha256SumsAsset,
     getLocalInstallerFileName,
     isPrereleaseVersion,
@@ -13,6 +15,8 @@ import {
     retryWhileLocked,
     selectLatestRelease,
     selectReleaseAsset,
+    shouldPromptForUpdate,
+    shouldRunAutomaticUpdateCheck,
     verifyDownloadedAsset,
     writeStreamToFile,
 } from '../../main/helpers/updaterCore'
@@ -112,6 +116,21 @@ invalid-line
         const renamed = `${dest}.moved`
         fs.renameSync(dest, renamed)
         expect(fs.readFileSync(renamed).equals(payload)).toBe(true)
+    })
+
+    it('enforces snooze, skip, cooldown, and manual override policy', () => {
+        const now = Date.UTC(2026, 11, 31, 12, 0, 0)
+        const snooze = createUpdateSnoozeUntil(now)
+        expect(shouldPromptForUpdate('v2.0.0', true, '', snooze, now + 23 * 3600_000, false)).toBe(false)
+        expect(shouldPromptForUpdate('v2.0.0', true, '', snooze, now + 24 * 3600_000, false)).toBe(true)
+        expect(shouldPromptForUpdate('v2.0.0', true, '2.0.0', 0, now, false)).toBe(false)
+        expect(shouldPromptForUpdate('v2.1.0', true, '2.0.0', 0, now, false)).toBe(true)
+        expect(shouldPromptForUpdate('v2.0.0', false, '2.0.0', snooze, now, true)).toBe(true)
+        expect(shouldRunAutomaticUpdateCheck(false, 0, now)).toBe(false)
+        expect(shouldRunAutomaticUpdateCheck(true, 0, now)).toBe(true)
+        expect(shouldRunAutomaticUpdateCheck(true, now - DEFAULT_AUTO_CHECK_COOLDOWN_MS + 1000, now)).toBe(false)
+        expect(shouldRunAutomaticUpdateCheck(true, now - DEFAULT_AUTO_CHECK_COOLDOWN_MS, now)).toBe(true)
+        expect(shouldRunAutomaticUpdateCheck(true, now + 3600_000, now)).toBe(true)
     })
 
     it('rejects writeStreamToFile when the source stream errors', async () => {

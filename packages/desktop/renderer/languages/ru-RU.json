@@ -588,7 +588,8 @@
             "downloadingUpdate": "Загрузка проверенного обновления...",
             "verifyingIntegrity": "Проверка контрольной суммы SHA-256...",
             "integrityFailed": "Ошибка проверки целостности (SHA-256 не совпадает). Загрузка отменена.",
-            "installerReadyLinux": "Проверенный установщик готов:"
+            "installerReadyLinux": "Проверенный установщик готов:",
+            "skipVersionBtn": "Пропустить эту версию"
         },
         "errors": {
             "unexpected": "Что-то пошло не так",

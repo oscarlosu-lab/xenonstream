@@ -15,6 +15,8 @@ export interface AskRequest {
     notice?: boolean;
     /** Text of the button that backs out. Without it a notice only has `confirmLabel`. */
     cancelLabel?: string;
+    /** Optional 3rd action button (e.g. "Skip this version"). */
+    secondaryLabel?: string;
     /** Receives the text (empty for a plain question), or null when the user backs out. */
     resolve: (answer: string | null) => void;
 }
@@ -50,22 +52,26 @@ export function askText(message: string, confirmLabel: string, text: string, max
     })
 }
 
+export type NoticeChoice = 'confirm' | 'secondary' | 'close'
+
 export interface Notice {
     message: string;
     detail?: string;
     closeLabel: string;
     /** When set, the notice offers to do something. */
     confirmLabel?: string;
+    /** Optional 3rd action button. */
+    secondaryLabel?: string;
 }
 
-/** In-app replacement for `window.alert`. Resolves to true only when the user chose `confirmLabel`. */
-export function showNotice({ message, detail, closeLabel, confirmLabel }: Notice): Promise<boolean> {
+/** In-app replacement for `window.alert` supporting an optional 3rd action button. */
+export function showNoticeChoice({ message, detail, closeLabel, confirmLabel, secondaryLabel }: Notice): Promise<NoticeChoice> {
     const current = host
     if (!current) {
         const text = detail ? message + '\n\n' + detail : message
-        if (confirmLabel) return Promise.resolve(window.confirm(text))
+        if (confirmLabel) return Promise.resolve(window.confirm(text) ? 'confirm' : 'close')
         window.alert(text)
-        return Promise.resolve(false)
+        return Promise.resolve('close')
     }
     return new Promise((resolve) => {
         current({
@@ -74,7 +80,17 @@ export function showNotice({ message, detail, closeLabel, confirmLabel }: Notice
             notice: true,
             confirmLabel: confirmLabel ?? closeLabel,
             cancelLabel: confirmLabel ? closeLabel : undefined,
-            resolve: (answer) => resolve(confirmLabel !== undefined && answer !== null),
+            secondaryLabel,
+            resolve: (answer) => {
+                if (answer === '__secondary__') resolve('secondary')
+                else if (confirmLabel !== undefined && answer !== null) resolve('confirm')
+                else resolve('close')
+            },
         })
     })
+}
+
+/** In-app replacement for `window.alert`. Resolves to true only when the user chose `confirmLabel`. */
+export function showNotice(notice: Notice): Promise<boolean> {
+    return showNoticeChoice(notice).then((choice) => choice === 'confirm')
 }

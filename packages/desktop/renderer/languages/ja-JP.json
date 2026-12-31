@@ -588,7 +588,8 @@
             "downloadingUpdate": "検証済みアップデートをダウンロード中...",
             "verifyingIntegrity": "SHA-256 チェックサムを確認中...",
             "integrityFailed": "整合性チェックに失敗しました（SHA-256 不一致）。中止しました。",
-            "installerReadyLinux": "検証済みインストーラーの準備が完了しました:"
+            "installerReadyLinux": "検証済みインストーラーの準備が完了しました:",
+            "skipVersionBtn": "このバージョンをスキップ"
         },
         "errors": {
             "unexpected": "問題が発生しました",

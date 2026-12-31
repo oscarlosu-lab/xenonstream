@@ -588,7 +588,8 @@
             "downloadingUpdate": "Téléchargement de la mise à jour vérifiée...",
             "verifyingIntegrity": "Vérification de la somme SHA-256...",
             "integrityFailed": "Échec de la vérification d'intégrité (SHA-256 invalide). Téléchargement annulé.",
-            "installerReadyLinux": "L'installateur vérifié est prêt :"
+            "installerReadyLinux": "L'installateur vérifié est prêt :",
+            "skipVersionBtn": "Ignorer cette version"
         },
         "errors": {
             "unexpected": "Une erreur s’est produite",

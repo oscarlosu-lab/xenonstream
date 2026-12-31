@@ -17,6 +17,50 @@ export interface GithubReleaseObject {
     assets?: GithubReleaseAsset[];
 }
 
+export const DEFAULT_AUTO_CHECK_COOLDOWN_MS = 12 * 60 * 60 * 1000
+export const DEFAULT_POSTPONE_DURATION_MS = 24 * 60 * 60 * 1000
+
+export function normalizeVersion(raw: unknown): string {
+    return String(raw ?? '').trim().replace(/^[vV]+/, '')
+}
+
+export function shouldRunAutomaticUpdateCheck(
+    autoCheckEnabled: boolean,
+    lastCheckUtcMs: number,
+    nowUtcMs: number,
+    cooldownMs: number = DEFAULT_AUTO_CHECK_COOLDOWN_MS,
+): boolean {
+    if (!autoCheckEnabled) return false
+    if (!Number.isFinite(lastCheckUtcMs) || lastCheckUtcMs <= 0) return true
+    if (nowUtcMs < lastCheckUtcMs) return true
+    return (nowUtcMs - lastCheckUtcMs) >= cooldownMs
+}
+
+export function shouldPromptForUpdate(
+    latestTag: string,
+    autoCheckEnabled: boolean,
+    skippedVersion: string,
+    snoozeUntilUtcMs: number,
+    nowUtcMs: number,
+    isManualCheck: boolean,
+): boolean {
+    if (isManualCheck) return true
+    if (!autoCheckEnabled) return false
+    if (Number.isFinite(snoozeUntilUtcMs) && snoozeUntilUtcMs > 0 && nowUtcMs < snoozeUntilUtcMs) {
+        return false
+    }
+    const normSkipped = normalizeVersion(skippedVersion).toLowerCase()
+    const normLatest = normalizeVersion(latestTag).toLowerCase()
+    if (normSkipped.length > 0 && normSkipped === normLatest) {
+        return false
+    }
+    return true
+}
+
+export function createUpdateSnoozeUntil(nowUtcMs: number, durationMs: number = DEFAULT_POSTPONE_DURATION_MS): number {
+    return nowUtcMs + durationMs
+}
+
 export function isPrereleaseVersion(version: string): boolean {
     return /(?:^|[-.])(alpha|beta|rc)\b/i.test(String(version || ''))
 }

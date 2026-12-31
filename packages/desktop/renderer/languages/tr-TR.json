@@ -588,7 +588,8 @@
             "downloadingUpdate": "Doğrulanmış güncelleme indiriliyor...",
             "verifyingIntegrity": "SHA-256 sağlama toplamı doğrulanıyor...",
             "integrityFailed": "Bütünlük doğrulaması başarısız (SHA-256 uyuşmuyor). İptal edildi.",
-            "installerReadyLinux": "Doğrulanmış yükleyici hazır:"
+            "installerReadyLinux": "Doğrulanmış yükleyici hazır:",
+            "skipVersionBtn": "Bu sürümü atla"
         },
         "errors": {
             "unexpected": "Bir şeyler ters gitti",

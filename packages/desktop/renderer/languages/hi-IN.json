@@ -588,7 +588,8 @@
             "downloadingUpdate": "सत्यापित अपडेट डाउनलोड हो रहा है...",
             "verifyingIntegrity": "SHA-256 चेकसम सत्यापित हो रहा है...",
             "integrityFailed": "अपडेट अखंडता जाँच विफल (SHA-256 बेमेल)। डाउनलोड रद्द किया गया।",
-            "installerReadyLinux": "सत्यापित इंस्टॉलर तैयार है:"
+            "installerReadyLinux": "सत्यापित इंस्टॉलर तैयार है:",
+            "skipVersionBtn": "यह संस्करण छोड़ें"
         },
         "errors": {
             "unexpected": "कुछ गड़बड़ हो गई",

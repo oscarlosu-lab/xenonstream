@@ -588,7 +588,8 @@
             "downloadingUpdate": "Descargando actualización verificada...",
             "verifyingIntegrity": "Verificando suma SHA-256...",
             "integrityFailed": "Error de integridad en la actualización (SHA-256 no coincide). Descarga cancelada.",
-            "installerReadyLinux": "El instalador verificado está listo:"
+            "installerReadyLinux": "El instalador verificado está listo:",
+            "skipVersionBtn": "Omitir esta versión"
         },
         "errors": {
             "unexpected": "Algo ha salido mal",

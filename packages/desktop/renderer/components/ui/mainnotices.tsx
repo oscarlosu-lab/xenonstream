@@ -1,6 +1,6 @@
 import React from 'react'
 import Ipc from '../../lib/ipc'
-import { showNotice } from '../../lib/confirm'
+import { showNoticeChoice } from '../../lib/confirm'
 
 interface MainNotice {
     id: string;
@@ -8,6 +8,7 @@ interface MainNotice {
     detail?: string;
     closeLabel: string;
     confirmLabel?: string;
+    secondaryLabel?: string;
 }
 
 /** Shows the messages of the main process (updates, sign-in problems). They wait until the user leaves a stream. */
@@ -30,8 +31,8 @@ function MainNotices({ hold }: { hold: boolean }) {
         if (hold || waiting.length === 0) return
         setWaiting([])
         for (const notice of waiting) {
-            void showNotice(notice).then((confirmed) => {
-                return Ipc.send('app', 'noticeAnswered', { id: notice.id, confirmed })
+            void showNoticeChoice(notice).then((choice) => {
+                return Ipc.send('app', 'noticeAnswered', { id: notice.id, confirmed: choice === 'confirm', choice })
             }).catch(() => undefined)
         }
     }, [hold, waiting])

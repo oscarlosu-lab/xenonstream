@@ -588,7 +588,8 @@
             "downloadingUpdate": "Downloading verified update...",
             "verifyingIntegrity": "Verifying SHA-256 checksum...",
             "integrityFailed": "Update integrity check failed (SHA-256 mismatch). Download aborted.",
-            "installerReadyLinux": "Verified installer is ready:"
+            "installerReadyLinux": "Verified installer is ready:",
+            "skipVersionBtn": "Skip this version"
         },
         "errors": {
             "unexpected": "Something went wrong",

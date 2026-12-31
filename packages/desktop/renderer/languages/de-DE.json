@@ -588,7 +588,8 @@
             "downloadingUpdate": "Verifiziertes Update wird heruntergeladen...",
             "verifyingIntegrity": "SHA-256-Prüfsumme wird überprüft...",
             "integrityFailed": "Integritätsprüfung fehlgeschlagen (SHA-256 stimmt nicht überein). Abgebrochen.",
-            "installerReadyLinux": "Verifiziertes Installationsprogramm ist bereit:"
+            "installerReadyLinux": "Verifiziertes Installationsprogramm ist bereit:",
+            "skipVersionBtn": "Diese Version überspringen"
         },
         "errors": {
             "unexpected": "Etwas ist schiefgelaufen",

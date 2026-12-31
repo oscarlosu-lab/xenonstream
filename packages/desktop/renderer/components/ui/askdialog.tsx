@@ -134,6 +134,13 @@ function AskDialogHost() {
                             onClick={ () => finish(null) }
                         />
                     ) : null }
+                    { request.secondaryLabel !== undefined ? (
+                        <Button
+                            label={ request.secondaryLabel }
+                            className="btn"
+                            onClick={ () => finish('__secondary__') }
+                        />
+                    ) : null }
                 </form>
             </div>
         </div>

@@ -115,6 +115,12 @@ export const defaultSettings = {
     webui_port: 9003,
     webui_allow_lan: false,
 
+    // Auto-updater policy
+    updater_auto_check: true,
+    updater_skipped_version: '',
+    updater_snooze_until_utc: 0,
+    updater_last_check_utc: 0,
+
     // Remote Play public port forwarding (global default + per-console overrides)
     remote_port: 9002,
     remote_port_consoles: {},

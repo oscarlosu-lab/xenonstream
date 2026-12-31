@@ -1,7 +1,7 @@
 const showMessageBox = jest.fn()
 jest.mock('electron', () => ({ dialog: { showMessageBox: (...args: unknown[]) => showMessageBox(...args) } }))
 
-import { noticeAnswered, noticeReceived, NOTICE_PAGE_TIMEOUT_MS, showAppNotice } from '../../main/helpers/notice'
+import { noticeAnswered, noticeReceived, NOTICE_PAGE_TIMEOUT_MS, showAppNotice, showAppNoticeChoice } from '../../main/helpers/notice'
 
 describe('messages of the main process', () => {
     const send = jest.fn()
@@ -73,6 +73,30 @@ describe('messages of the main process', () => {
         expect(showMessageBox).not.toHaveBeenCalled()
     })
 
+    it('resolves to dismissed when the window closes during showAppNoticeChoice', async () => {
+        const listeners: Record<string, Array<(...args: any[]) => void>> = {}
+        const emit = (ev: string, ...args: any[]) => (listeners[ev] || []).forEach((fn) => fn(...args))
+        const mockOwner = {
+            _mainWindow: {
+                isDestroyed: () => false,
+                on: (ev: string, fn: (...args: any[]) => void) => { (listeners[ev] ??= []).push(fn) },
+                removeListener: (ev: string, fn: (...args: any[]) => void) => {
+                    listeners[ev] = (listeners[ev] || []).filter((f) => f !== fn)
+                },
+                webContents: { send },
+            },
+        }
+        const answer = showAppNoticeChoice(mockOwner, { ...question, secondaryLabel: 'Skip' })
+        noticeReceived(sentId())
+        emit('closed')
+        await expect(answer).resolves.toBe('dismissed')
+    })
+
+    it('maps native 3-button dialog response 2 to secondary', async () => {
+        showMessageBox.mockResolvedValueOnce({ response: 2 })
+        await expect(showAppNoticeChoice(undefined, { ...question, secondaryLabel: 'Skip' })).resolves.toBe('secondary')
+    })
+
     it('re-delivers an unanswered notice after a main-frame page reload', async () => {
         const wcListeners: Record<string, Array<(...args: any[]) => void>> = {}
         const emitWc = (ev: string, ...args: any[]) => (wcListeners[ev] || []).forEach((fn) => fn(...args))
@@ -101,6 +125,15 @@ describe('messages of the main process', () => {
         noticeReceived(id)
         noticeAnswered(id, true)
         await expect(answer).resolves.toBe(true)
+        expect(jest.getTimerCount()).toBe(0)
+    })
+
+    it('supports a 3-button notice choice including secondary skip', async () => {
+        const answer = showAppNoticeChoice(owner, { ...question, secondaryLabel: 'Skip' })
+        const id = sentId()
+        noticeReceived(id)
+        noticeAnswered(id, 'secondary')
+        await expect(answer).resolves.toBe('secondary')
         expect(jest.getTimerCount()).toBe(0)
     })
 })

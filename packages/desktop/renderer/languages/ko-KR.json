@@ -588,7 +588,8 @@
             "downloadingUpdate": "검증된 업데이트 다운로드 중...",
             "verifyingIntegrity": "SHA-256 체크섬 확인 중...",
             "integrityFailed": "무결성 검사에 실패했습니다(SHA-256 불일치). 중단되었습니다.",
-            "installerReadyLinux": "검증된 설치 프로그램이 준비되었습니다:"
+            "installerReadyLinux": "검증된 설치 프로그램이 준비되었습니다:",
+            "skipVersionBtn": "이 버전 건너뛰기"
         },
         "errors": {
             "unexpected": "문제가 발생했습니다",

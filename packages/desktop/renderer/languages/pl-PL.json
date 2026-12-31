@@ -588,7 +588,8 @@
             "downloadingUpdate": "Pobieranie zweryfikowanej aktualizacji...",
             "verifyingIntegrity": "Weryfikacja sumy SHA-256...",
             "integrityFailed": "Weryfikacja integralności nie powiodła się (niezgodne SHA-256). Anulowano.",
-            "installerReadyLinux": "Zweryfikowany instalator jest gotowy:"
+            "installerReadyLinux": "Zweryfikowany instalator jest gotowy:",
+            "skipVersionBtn": "Pomiń tę wersję"
         },
         "errors": {
             "unexpected": "Coś poszło nie tak",

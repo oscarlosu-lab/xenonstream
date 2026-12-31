@@ -588,7 +588,8 @@
             "downloadingUpdate": "جارٍ تنزيل التحديث الموثَّق...",
             "verifyingIntegrity": "جارٍ التحقق من المجموع الاختباري SHA-256...",
             "integrityFailed": "فشل التحقق من سلامة التحديث (عدم تطابق SHA-256). تم إلغاء التنزيل.",
-            "installerReadyLinux": "المثبّت الموثَّق جاهز:"
+            "installerReadyLinux": "المثبّت الموثَّق جاهز:",
+            "skipVersionBtn": "تخطي هذا الإصدار"
         },
         "errors": {
             "unexpected": "حدث خطأ ما",

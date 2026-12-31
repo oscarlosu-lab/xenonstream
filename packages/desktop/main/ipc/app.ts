@@ -56,8 +56,8 @@ export default class IpcApp extends IpcBase {
         return Promise.resolve(true)
     }
 
-    noticeAnswered(args:{ id:string, confirmed:boolean }){
-        noticeAnswered(args?.id, args?.confirmed)
+    noticeAnswered(args:{ id:string, confirmed:boolean, choice?:'confirm'|'secondary'|'close'|'dismissed' }){
+        noticeAnswered(args?.id, args?.choice ?? args?.confirmed)
         return Promise.resolve(true)
     }
 

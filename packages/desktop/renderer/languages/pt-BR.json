@@ -588,7 +588,8 @@
             "downloadingUpdate": "Baixando atualização verificada...",
             "verifyingIntegrity": "Verificando soma SHA-256...",
             "integrityFailed": "Falha na verificação de integridade (SHA-256 incompatível). Cancelado.",
-            "installerReadyLinux": "Instalador verificado está pronto:"
+            "installerReadyLinux": "Instalador verificado está pronto:",
+            "skipVersionBtn": "Ignorar esta versão"
         },
         "errors": {
             "unexpected": "Algo deu errado",

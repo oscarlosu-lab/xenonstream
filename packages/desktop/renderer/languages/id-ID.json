@@ -588,7 +588,8 @@
             "downloadingUpdate": "Mengunduh pembaruan terverifikasi...",
             "verifyingIntegrity": "Memverifikasi checksum SHA-256...",
             "integrityFailed": "Pemeriksaan integritas pembaruan gagal (SHA-256 tidak cocok). Unduhan dibatalkan.",
-            "installerReadyLinux": "Penginstal terverifikasi siap:"
+            "installerReadyLinux": "Penginstal terverifikasi siap:",
+            "skipVersionBtn": "Lewati versi ini"
         },
         "errors": {
             "unexpected": "Terjadi kesalahan",
