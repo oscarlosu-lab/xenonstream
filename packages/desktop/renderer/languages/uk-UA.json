@@ -588,7 +588,8 @@
             "downloadingUpdate": "Завантаження перевіреного оновлення...",
             "verifyingIntegrity": "Перевірка контрольної суми SHA-256...",
             "integrityFailed": "Помилка перевірки цілісності (SHA-256 не збігається). Скасовано.",
-            "installerReadyLinux": "Перевірений інсталятор готовий:"
+            "installerReadyLinux": "Перевірений інсталятор готовий:",
+            "skipVersionBtn": "Пропустити цю версію"
         },
         "errors": {
             "unexpected": "Щось пішло не так",
