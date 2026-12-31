@@ -70,7 +70,7 @@
     "node-loader": "^2.1.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "ts-jest": "^29.4.15",
+    "ts-jest": "^29.4.16",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.76.0",
     "xvfb-maybe": "^0.2.1"
